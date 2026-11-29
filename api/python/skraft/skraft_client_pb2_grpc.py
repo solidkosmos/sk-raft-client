@@ -107,6 +107,31 @@ class SKRaftFpgaStub(object):
                 request_serializer=skraft__client__pb2.FpgaFiSession.SerializeToString,
                 response_deserializer=skraft__client__pb2.FpgaFiSummary.FromString,
                 _registered_method=True)
+        self.FpgaExhaustiveStart = channel.unary_unary(
+                '/proto.SKRaftFpga/FpgaExhaustiveStart',
+                request_serializer=skraft__client__pb2.FpgaInjectionOptions.SerializeToString,
+                response_deserializer=skraft__client__pb2.FpgaExhaustivePosition.FromString,
+                _registered_method=True)
+        self.FpgaExhaustiveNext = channel.unary_unary(
+                '/proto.SKRaftFpga/FpgaExhaustiveNext',
+                request_serializer=skraft__client__pb2.FpgaExhaustiveNextRequest.SerializeToString,
+                response_deserializer=skraft__client__pb2.FpgaExhaustiveNextReport.FromString,
+                _registered_method=True)
+        self.FpgaExhaustiveGetPosition = channel.unary_unary(
+                '/proto.SKRaftFpga/FpgaExhaustiveGetPosition',
+                request_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+                response_deserializer=skraft__client__pb2.FpgaExhaustivePosition.FromString,
+                _registered_method=True)
+        self.FpgaSetExcludedLocations = channel.unary_unary(
+                '/proto.SKRaftFpga/FpgaSetExcludedLocations',
+                request_serializer=skraft__client__pb2.FpgaFaultLocations.SerializeToString,
+                response_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                _registered_method=True)
+        self.FpgaGetExcludedLocations = channel.unary_unary(
+                '/proto.SKRaftFpga/FpgaGetExcludedLocations',
+                request_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+                response_deserializer=skraft__client__pb2.FpgaFaultLocations.FromString,
+                _registered_method=True)
         self.FpgaConfigureSeed = channel.unary_unary(
                 '/proto.SKRaftFpga/FpgaConfigureSeed',
                 request_serializer=skraft__client__pb2.FpgaSeedOptions.SerializeToString,
@@ -174,6 +199,11 @@ class SKRaftFpgaStub(object):
                 _registered_method=True)
         self.FpgaRestoreApplication = channel.unary_unary(
                 '/proto.SKRaftFpga/FpgaRestoreApplication',
+                request_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+                response_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                _registered_method=True)
+        self.FpgaClearConfiguration = channel.unary_unary(
+                '/proto.SKRaftFpga/FpgaClearConfiguration',
                 request_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
                 response_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
                 _registered_method=True)
@@ -356,6 +386,44 @@ class SKRaftFpgaServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def FpgaExhaustiveStart(self, request, context):
+        """Exhaustive injection, one bit per call. FpgaExhaustiveStart finds the
+        bits and rewinds; FpgaExhaustiveNext injects the next bit. After the
+        last bit, and on every new connection, the run starts again from the
+        first bit.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FpgaExhaustiveNext(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FpgaExhaustiveGetPosition(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FpgaSetExcludedLocations(self, request, context):
+        """Excluded fault locations, bits, words or whole frames. The list
+        replaces the previous one; an empty list clears it. It applies to the
+        random and exhaustive injections and to the bit counts, not to
+        FpgaBitFlip.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FpgaGetExcludedLocations(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def FpgaConfigureSeed(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
@@ -447,6 +515,14 @@ class SKRaftFpgaServicer(object):
 
     def FpgaRestoreApplication(self, request, context):
         """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FpgaClearConfiguration(self, request, context):
+        """Clears the configuration memory with JPROGRAM (DONE = 0) and forgets
+        the programmed design.
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -630,6 +706,31 @@ def add_SKRaftFpgaServicer_to_server(servicer, server):
                     request_deserializer=skraft__client__pb2.FpgaFiSession.FromString,
                     response_serializer=skraft__client__pb2.FpgaFiSummary.SerializeToString,
             ),
+            'FpgaExhaustiveStart': grpc.unary_unary_rpc_method_handler(
+                    servicer.FpgaExhaustiveStart,
+                    request_deserializer=skraft__client__pb2.FpgaInjectionOptions.FromString,
+                    response_serializer=skraft__client__pb2.FpgaExhaustivePosition.SerializeToString,
+            ),
+            'FpgaExhaustiveNext': grpc.unary_unary_rpc_method_handler(
+                    servicer.FpgaExhaustiveNext,
+                    request_deserializer=skraft__client__pb2.FpgaExhaustiveNextRequest.FromString,
+                    response_serializer=skraft__client__pb2.FpgaExhaustiveNextReport.SerializeToString,
+            ),
+            'FpgaExhaustiveGetPosition': grpc.unary_unary_rpc_method_handler(
+                    servicer.FpgaExhaustiveGetPosition,
+                    request_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                    response_serializer=skraft__client__pb2.FpgaExhaustivePosition.SerializeToString,
+            ),
+            'FpgaSetExcludedLocations': grpc.unary_unary_rpc_method_handler(
+                    servicer.FpgaSetExcludedLocations,
+                    request_deserializer=skraft__client__pb2.FpgaFaultLocations.FromString,
+                    response_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            ),
+            'FpgaGetExcludedLocations': grpc.unary_unary_rpc_method_handler(
+                    servicer.FpgaGetExcludedLocations,
+                    request_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                    response_serializer=skraft__client__pb2.FpgaFaultLocations.SerializeToString,
+            ),
             'FpgaConfigureSeed': grpc.unary_unary_rpc_method_handler(
                     servicer.FpgaConfigureSeed,
                     request_deserializer=skraft__client__pb2.FpgaSeedOptions.FromString,
@@ -697,6 +798,11 @@ def add_SKRaftFpgaServicer_to_server(servicer, server):
             ),
             'FpgaRestoreApplication': grpc.unary_unary_rpc_method_handler(
                     servicer.FpgaRestoreApplication,
+                    request_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                    response_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            ),
+            'FpgaClearConfiguration': grpc.unary_unary_rpc_method_handler(
+                    servicer.FpgaClearConfiguration,
                     request_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
                     response_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
             ),
@@ -1172,6 +1278,141 @@ class SKRaftFpga(object):
             _registered_method=True)
 
     @staticmethod
+    def FpgaExhaustiveStart(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/proto.SKRaftFpga/FpgaExhaustiveStart',
+            skraft__client__pb2.FpgaInjectionOptions.SerializeToString,
+            skraft__client__pb2.FpgaExhaustivePosition.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FpgaExhaustiveNext(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/proto.SKRaftFpga/FpgaExhaustiveNext',
+            skraft__client__pb2.FpgaExhaustiveNextRequest.SerializeToString,
+            skraft__client__pb2.FpgaExhaustiveNextReport.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FpgaExhaustiveGetPosition(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/proto.SKRaftFpga/FpgaExhaustiveGetPosition',
+            google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            skraft__client__pb2.FpgaExhaustivePosition.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FpgaSetExcludedLocations(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/proto.SKRaftFpga/FpgaSetExcludedLocations',
+            skraft__client__pb2.FpgaFaultLocations.SerializeToString,
+            google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FpgaGetExcludedLocations(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/proto.SKRaftFpga/FpgaGetExcludedLocations',
+            google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            skraft__client__pb2.FpgaFaultLocations.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
     def FpgaConfigureSeed(request,
             target,
             options=(),
@@ -1537,6 +1778,33 @@ class SKRaftFpga(object):
             request,
             target,
             '/proto.SKRaftFpga/FpgaRestoreApplication',
+            google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FpgaClearConfiguration(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/proto.SKRaftFpga/FpgaClearConfiguration',
             google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
             google_dot_protobuf_dot_empty__pb2.Empty.FromString,
             options,

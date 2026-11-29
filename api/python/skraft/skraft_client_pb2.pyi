@@ -539,6 +539,48 @@ class FpgaExhaustiveInjectionReport(_message.Message):
     injected_bit_count: int
     def __init__(self, targets: _Optional[_Iterable[_Union[FpgaInjectionTarget, _Mapping]]] = ..., injected_bit_count: _Optional[int] = ...) -> None: ...
 
+class FpgaExhaustiveNextRequest(_message.Message):
+    __slots__ = ("accumulate",)
+    ACCUMULATE_FIELD_NUMBER: _ClassVar[int]
+    accumulate: bool
+    def __init__(self, accumulate: bool = ...) -> None: ...
+
+class FpgaExhaustiveNextReport(_message.Message):
+    __slots__ = ("target", "done", "total")
+    TARGET_FIELD_NUMBER: _ClassVar[int]
+    DONE_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    target: FpgaInjectionTarget
+    done: int
+    total: int
+    def __init__(self, target: _Optional[_Union[FpgaInjectionTarget, _Mapping]] = ..., done: _Optional[int] = ..., total: _Optional[int] = ...) -> None: ...
+
+class FpgaExhaustivePosition(_message.Message):
+    __slots__ = ("done", "total")
+    DONE_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    done: int
+    total: int
+    def __init__(self, done: _Optional[int] = ..., total: _Optional[int] = ...) -> None: ...
+
+class FpgaFaultLocation(_message.Message):
+    __slots__ = ("frame_address", "word_index", "bit_index", "kind")
+    FRAME_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    WORD_INDEX_FIELD_NUMBER: _ClassVar[int]
+    BIT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    frame_address: int
+    word_index: int
+    bit_index: int
+    kind: FpgaTargetKind
+    def __init__(self, frame_address: _Optional[int] = ..., word_index: _Optional[int] = ..., bit_index: _Optional[int] = ..., kind: _Optional[_Union[FpgaTargetKind, str]] = ...) -> None: ...
+
+class FpgaFaultLocations(_message.Message):
+    __slots__ = ("locations",)
+    LOCATIONS_FIELD_NUMBER: _ClassVar[int]
+    locations: _containers.RepeatedCompositeFieldContainer[FpgaFaultLocation]
+    def __init__(self, locations: _Optional[_Iterable[_Union[FpgaFaultLocation, _Mapping]]] = ...) -> None: ...
+
 class FpgaComponent(_message.Message):
     __slots__ = ("name", "path", "flip_flop_count", "children")
     NAME_FIELD_NUMBER: _ClassVar[int]
