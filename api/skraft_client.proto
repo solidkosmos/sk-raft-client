@@ -499,6 +499,10 @@ message FpgaInjectionOptions {
     // these components, as whole hierarchy levels, e.g. "top/sub".
     // Requires include_flip_flops, without other memory kinds.
     repeated string components = 7;
+    // Inject into every CRAM bit too, besides the memory kinds above. The
+    // bits of the selected memory kinds are injected as those kinds. Without
+    // any memory kind or essentials, every CRAM bit is injected anyway.
+    bool include_cram       = 8;
 }
 
 message FpgaSingleInjectionReport {
