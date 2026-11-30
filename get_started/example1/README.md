@@ -63,7 +63,7 @@ python main.py
 | `STEP1_UPSETS` | `200` | The number of upsets in step 1. Press Enter to stop step 1 earlier. |
 | `PBLOCKS` | `pblock_sr_0`, `pblock_sr_1` | The pblocks for step 3, as the XDC file names them. |
 
-To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+The notebooks `01_configuration_memory` and `02_cram_injection` in [`jupyter_lab`](../../jupyter_lab/README.md) teach the same subject step by step.
 
 ## Result
 

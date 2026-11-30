@@ -103,6 +103,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    | `-port <number>` | The TCP port of the server. The default is `50051`. |
    | `-tls-cert <file>`, `-tls-key <file>` | The TLS certificate and private key (PEM) of the server. With them, the server accepts only TLS connections. |
    | `-tls-public-key <file>` | The public key (or certificate) of the clients that the server accepts. Refer to [`application_examples/tls_program`](application_examples/tls_program/README.md). |
+   | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). Server 1.0.3 does not have this option. |
 
    `sk-raft -v` prints the version of the server. The server writes its log, `skraft.log`, and its cache in `%LOCALAPPDATA%\SolidKosmos\sk-raft` on Windows and in `~/.local/share/SolidKosmos/sk-raft` on Linux.
 3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `get_started\open_terminal.bat`. On Linux, run `sh get_started/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
@@ -114,6 +115,8 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
 
    The script prints the serial number and the part number of each board that is connected to the server. For a server on another computer, set `SK_RAFT_SERVER_IP` at the top of the script to the address of that computer. In your own scripts, `client.get_devices()` gives the same list.
 5. Run an example. Start with [`get_started`](get_started/README.md). It has prebuilt design files for the Basys 3 and the ZedBoard. Set `BOARD` at the top of the `main.py` of the example. The examples attach to the first board that the server lists, so connect only the target board to the server.
+
+   To learn SK-RAFT step by step, use the notebooks in [`jupyter_lab`](jupyter_lab/README.md). Start with `00_start_here.ipynb`.
 
 ## Application examples
 
@@ -144,6 +147,7 @@ sk-raft-client/
 ├── auxiliary_components/                 Reusable BSCAN registers, safe clock, BRAM hold pass
 ├── docs/                                 Concepts, guidelines and cheat sheet
 ├── get_started/                          Example designs and scripts, client install scripts
+├── jupyter_lab/                          Jupyter notebooks that teach SK-RAFT step by step
 └── real_campaigns/                       Complete fault-injection campaigns
 ```
 
@@ -176,7 +180,7 @@ The examples in `get_started`, `application_examples` and `real_campaigns` run i
 
 ### JupyterLab for the notebooks
 
-Examples 1 to 6 in `get_started` also have a notebook, `NOTEBOOK.ipynb`. To run them, install JupyterLab into `.venv` one time with `get_started\install_jupyter.bat` (Windows) or `sh get_started/install_jupyter.sh` (Linux). Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to [Run an example in JupyterLab](get_started/README.md#run-an-example-in-jupyterlab), also for servers without the Jupyter mode.
+The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `get_started\install_jupyter.bat` (Windows) or `sh get_started/install_jupyter.sh` (Linux). Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md), also for servers without the Jupyter mode.
 
 ### Install with commands
 

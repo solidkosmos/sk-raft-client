@@ -66,7 +66,7 @@ cd src
 python main.py
 ```
 
-To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+The notebook `06_bram_and_ecc` in [`jupyter_lab`](../../jupyter_lab/README.md) teaches the same subject step by step.
 
 ## Result
 

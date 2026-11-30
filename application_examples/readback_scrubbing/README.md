@@ -100,6 +100,8 @@ python main.py
 | `INJECT_UPSETS` | `True` | If `True`, the script injects one upset into the checked frames before each scrub cycle. |
 | `SEED` | `42` | The seed of the random injections. |
 
+The notebook `08_readback_scrubbing` in [`jupyter_lab`](../../jupyter_lab/README.md) teaches the same subject step by step.
+
 ## Result
 
 In each cycle, the script shows the corrected bits, and if it corrected the injected bit. The script also shows:

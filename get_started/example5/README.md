@@ -56,7 +56,7 @@ python main.py
 | `COMPONENT` | `"bscan_u1_operands"` | The full path of the component, as part 1 prints it. |
 | `INJECTION_PERIOD_S` | `0.5` | The time between two upsets, in seconds. |
 
-To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+The notebook `05_application_memory` in [`jupyter_lab`](../../jupyter_lab/README.md) teaches the same subject step by step.
 
 ## Result
 
