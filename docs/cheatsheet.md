@@ -186,9 +186,13 @@ The first and the last frame of a full readback are dummy frames, with the FAR o
 ## Write a frame back (correct one frame)
 
 ```python
+frames = dev.readback(ReadbackOption.READBACK)
 golden = {}
-for f in dev.readback(ReadbackOption.READBACK):
-    golden.setdefault(f.far, f)  # keep the first frame of each FAR, not the dummy frame
+for i, f in enumerate(frames):
+    # Skip the dummy frames: the first, the last, and a frame with the FAR of the frame before it.
+    if i in (0, len(frames) - 1) or (i >= 2 and f.far == frames[i - 1].far):
+        continue
+    golden[f.far] = f
 ...
 dev.write_frame(golden[far])     # restore one frame from the golden copy
 ```

@@ -56,6 +56,8 @@ python main.py
 | `COMPONENT` | `"bscan_u1_operands"` | The full path of the component, as part 1 prints it. |
 | `INJECTION_PERIOD_S` | `0.5` | The time between two upsets, in seconds. |
 
+To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+
 ## Result
 
 Sample output of a run on a Basys 3. The frame addresses and the flip-flops depend on the board, the build and the seed.

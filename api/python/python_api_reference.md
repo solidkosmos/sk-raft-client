@@ -70,21 +70,24 @@ Enter the context manager.
 #### \_\_exit\_\_
 
 ```python
-def __exit__(*exc_info) -> None
+def __exit__(exc_type, exc, tb) -> None
 ```
 
 Leave the context manager and release the device.
 
+If the block raised an error, a failed release (for example after
+the server stopped) does not replace that error.
+
 **Arguments**:
 
-- `*exc_info` - Details of any exception raised inside the block.
-  They are not used.
+- `exc_type`, `exc`, `tb` - Details of any exception raised inside the
+  block.
   
 
 **Raises**:
 
 - `ConnectionFailedError` - If the server could not release the
-  device.
+  device, and the block did not raise an error.
 
 <a id="skraft.skraft_fpga.FpgaDevice.release"></a>
 
@@ -330,6 +333,29 @@ Uses the FpgaRestoreApplication RPC.
 
 - `ConnectionFailedError` - If the application layer could not be
   restored.
+
+<a id="skraft.skraft_fpga.FpgaDevice.clear_configuration"></a>
+
+#### clear\_configuration
+
+```python
+def clear_configuration() -> None
+```
+
+Clear the configuration memory of the device.
+
+The server sends the JTAG JPROGRAM instruction and waits until the
+configuration memory is clear: INIT_COMPLETE is set and DONE is
+not set in the status register. Then the device holds no design,
+and the server forgets the programmed design. The uploaded designs
+stay on the server: program_fpga programs the last design again.
+shutdown does not do this, the design stays in the device. Uses
+the FpgaClearConfiguration RPC.
+
+**Raises**:
+
+- `ConnectionFailedError` - If the server could not clear the
+  device, for example because the clear did not end in time.
 
 <a id="skraft.skraft_fpga.FpgaDevice.readback"></a>
 
@@ -625,7 +651,8 @@ FpgaConfigureSeed RPC.
 def inject_random(
     target: TargetMemory,
     pblock: Optional[str] = None,
-    exclude_pblock: Optional[Iterable[str]] = None
+    exclude_pblock: Optional[Iterable[str]] = None,
+    component: Optional[str] = None
 ) -> FpgaRandomInjectionReport
 ```
 
@@ -646,6 +673,12 @@ the FpgaExcludePblocks and FpgaIncludePblocks RPCs.
   from the constraints (XDC) file, for example a set. If
   given, the upset is not injected into the bits of these
   pblocks. The exclusion applies to this call only.
+- `component` _Optional[str]_ - A component of the design hierarchy,
+  as in the net paths of the logic location (LL) file, for
+  example "top_component/sub_component". If given, the upset
+  is injected into a flip-flop of that component. The
+  component must be one or more whole levels of the path.
+  Use it with TargetMemory.FF only.
   
 
 **Returns**:
@@ -663,7 +696,9 @@ the FpgaExcludePblocks and FpgaIncludePblocks RPCs.
   the pblocks has not been uploaded.
 - `FrameAddressError` - If the server could not exclude the pblocks,
   or could not include them again.
-- `ConnectionFailedError` - If the server could not inject the upset.
+- `ConnectionFailedError` - If the server could not inject the upset,
+  for example because component is given with a target other
+  than TargetMemory.FF, or the component has no flip-flops.
   
 
 **Examples**:
@@ -673,6 +708,11 @@ the FpgaExcludePblocks and FpgaIncludePblocks RPCs.
   ...     TargetMemory.FF,
   ...     exclude_pblock={"pb_sr", "pb_sr2", "pb_sr3"},
   ... )
+  >>> report = dev.inject_random(
+  ...     TargetMemory.FF, component="top_component/sub_component",
+  ... )
+  >>> report.net_name
+  'top_component/sub_component/count_reg[3]'
 
 <a id="skraft.skraft_fpga.FpgaDevice.inject_exhaustive"></a>
 
@@ -710,6 +750,130 @@ Uses the FpgaExhaustiveBitFlip RPC.
   the pblock has not been uploaded.
 - `ConnectionFailedError` - If the server could not run the
   injection.
+
+<a id="skraft.skraft_fpga.FpgaDevice.exhaustive_start"></a>
+
+#### exhaustive\_start
+
+```python
+def exhaustive_start(memory: TargetMemory,
+                     pblock: Optional[str] = None,
+                     exclude_pblock: Optional[Iterable[str]] = None) -> int
+```
+
+Start an exhaustive injection, one location for each inject_next.
+
+The server finds the locations of the selected memories and rewinds
+the run to the first location. The excluded locations (see
+set_excluded_locations) are left out. The locations are found one
+time: later changes of the excluded locations or pblocks apply
+from the next exhaustive_start. A location that the previous run
+left upset, without accumulate, is corrected first. Uses the
+FpgaExhaustiveStart RPC. With exclude_pblock, it also uses the
+FpgaExcludePblocks and FpgaIncludePblocks RPCs.
+
+**Arguments**:
+
+- `memory` _TargetMemory_ - The memories to inject into. Several
+  memories can be combined.
+- `pblock` _Optional[str]_ - The name of a pblock from the
+  constraints (XDC) file. If given, only the bits inside that
+  pblock are injected.
+- `exclude_pblock` _Optional[Iterable[str]]_ - The names of pblocks
+  from the constraints (XDC) file, for example a set. If
+  given, the bits of these pblocks are not injected.
+  
+
+**Returns**:
+
+- `int` - The number of locations of the run.
+  
+
+**Raises**:
+
+- `TypeError` - If exclude_pblock is one string, or if it holds a
+  name that is not a string.
+- `ValueError` - If exclude_pblock holds the pblock given in pblock.
+- `DesignFileError` - If a design file needed for the memory or the
+  pblocks has not been uploaded.
+- `FrameAddressError` - If the server could not exclude the pblocks,
+  or could not include them again.
+- `ConnectionFailedError` - If the server could not start the run.
+  
+
+**Examples**:
+
+  >>> total = dev.exhaustive_start(TargetMemory.CRAM)
+  >>> report = dev.inject_next()
+  >>> dev.exhaustive_position()
+  (1, 2178048)
+
+<a id="skraft.skraft_fpga.FpgaDevice.inject_next"></a>
+
+#### inject\_next
+
+```python
+def inject_next(accumulate: bool = False) -> FpgaExhaustiveInjectionReport
+```
+
+Inject an upset at the next location of the exhaustive injection.
+
+Each call injects one bit only. After the last location
+(report.finished), the next call starts again from the first
+location. A new connection also starts the run again. Call
+exhaustive_start first. Uses the FpgaExhaustiveNext RPC.
+
+**Arguments**:
+
+- `accumulate` _bool_ - If False, the server corrects the upset of
+  the previous inject_next before it injects the next
+  location. If True, the upset stays: use True when you
+  correct the upsets yourself, for example with inject_at.
+  
+
+**Returns**:
+
+- `FpgaExhaustiveInjectionReport` - The injected location, the memory
+  that the upset hit, and the position in the run.
+  
+
+**Raises**:
+
+- `ConnectionFailedError` - If the server could not inject the upset,
+  for example because no exhaustive injection was started.
+  
+
+**Examples**:
+
+  >>> dev.exhaustive_start(TargetMemory.FF)
+  >>> while True:
+  ...     report = dev.inject_next()
+  ...     if report.finished:
+  ...         break
+
+<a id="skraft.skraft_fpga.FpgaDevice.exhaustive_position"></a>
+
+#### exhaustive\_position
+
+```python
+def exhaustive_position() -> tuple[int, int]
+```
+
+The position of the exhaustive injection.
+
+Uses the FpgaExhaustiveGetPosition RPC.
+
+**Returns**:
+
+  tuple[int, int]: The number of locations injected since the
+  run started or started again, and the number of locations
+  of the run. (0, 0) if no run was started.
+  
+
+**Raises**:
+
+- `ConnectionFailedError` - If the server could not return the
+  position.
 
 <a id="skraft.skraft_fpga.FpgaDevice.inject_at"></a>
 
@@ -904,6 +1068,69 @@ FpgaExcludeFars RPC.
 **Raises**:
 
 - `FrameAddressError` - If the server could not exclude the frames.
+
+<a id="skraft.skraft_fpga.FpgaDevice.set_excluded_locations"></a>
+
+#### set\_excluded\_locations
+
+```python
+def set_excluded_locations(locations: Iterable[FaultLocation]) -> None
+```
+
+Set the locations that random and exhaustive injections must not hit.
+
+The locations replace the previous ones on the server. An empty
+list clears them. They apply to inject_random, exhaustive_start
+and the bit counts (bit_count, all_bit_counts), not to inject_at.
+The server keeps them until the next call or a new connection,
+also when the device is programmed again. Uses the
+FpgaSetExcludedLocations RPC.
+
+**Arguments**:
+
+- `locations` _Iterable[FaultLocation]_ - The bits, words and frames
+  to exclude.
+  
+
+**Raises**:
+
+- `TypeError` - If a location is not a FaultLocation.
+- `FrameAddressError` - If the server could not set the locations,
+  for example because a word is out of the frame.
+  
+
+**Examples**:
+
+  >>> dev.set_excluded_locations([
+  ...     FaultLocation(0x004019A1, 63, 14, TargetMemory.CRAM),
+  ...     FaultLocation(0x0040159F, 61, 29, TargetMemory.FF),
+  ...     FaultLocation(0x004015AF),
+  ... ])
+  >>> dev.set_excluded_locations([])
+
+<a id="skraft.skraft_fpga.FpgaDevice.excluded_locations"></a>
+
+#### excluded\_locations
+
+```python
+def excluded_locations() -> list[FaultLocation]
+```
+
+The locations that random and exhaustive injections must not hit.
+
+Uses the FpgaGetExcludedLocations RPC.
+
+**Returns**:
+
+- `list[FaultLocation]` - The locations, as set_excluded_locations
+  set them. A bit excluded for CRAM or ESSENTIAL_CRAM comes
+  back as CRAM.
+  
+
+**Raises**:
+
+- `FrameAddressError` - If the server could not return the
+  locations.
 
 <a id="skraft.skraft_fpga.FpgaDevice.components"></a>
 
@@ -1147,7 +1374,7 @@ FpgaDecodeFrameAddress RPC.
 #### xadc
 
 ```python
-def xadc(sensor: XadcSensorSelector | int) -> XadcSensor
+def xadc(sensor: XadcSensorSelector | int, /) -> XadcSensor
 ```
 
 Read an XADC sensor of the device.
@@ -1191,7 +1418,7 @@ values, can be read. Uses the FpgaXadcSensor RPC.
 #### xadc\_alarm
 
 ```python
-def xadc_alarm(alarm: XadcAlarmSelector | int) -> XadcAlarm
+def xadc_alarm(alarm: XadcAlarmSelector | int, /) -> XadcAlarm
 ```
 
 Read an XADC alarm threshold of the device.
@@ -1423,8 +1650,9 @@ def connect(cls,
 
 Create a client and open a connection to the server.
 
-After connecting, the server version is checked and a warning is
-printed if it does not match the version this client expects.
+After connecting, the client prints its version and the version of
+the server. It prints a warning if their major or minor versions
+differ (X.Y of X.Y.Z).
 
 The connection uses TLS when any of the TLS files is given. This is
 needed when the server is started with -tls-cert and -tls-key.
@@ -2623,6 +2851,193 @@ def net_name() -> Optional[str]
 ```
 
 The name of the affected net, or None if it is not known.
+
+<a id="skraft.datatypes.FpgaExhaustiveInjectionReport"></a>
+
+## FpgaExhaustiveInjectionReport Objects
+
+```python
+class FpgaExhaustiveInjectionReport(FpgaInjectionReport)
+```
+
+The result of one step of an exhaustive injection.
+
+Returned by FpgaDevice.inject_next. The target is the memory that the
+upset hit: CRAM (or ESSENTIAL_CRAM, if the run targets the essential
+bits), FF, LUTRAM or BRAM.
+
+**Attributes**:
+
+- `far` _int_ - The frame address of the injection.
+- `word_index` _int_ - The index of the word inside the frame.
+- `bit_index` _int_ - The index of the bit inside the word.
+- `target` _TargetMemory_ - The memory that the upset hit.
+- `net_name` _Optional[str]_ - The name of the affected net, or None if
+  it is not known.
+- `done` _int_ - The number of locations of the run injected so far,
+  with this one. It is equal to total for the last location.
+- `total` _int_ - The number of locations of the run.
+
+<a id="skraft.datatypes.FpgaExhaustiveInjectionReport.__init__"></a>
+
+#### \_\_init\_\_
+
+```python
+def __init__(far: int, word_index: int, bit_index: int, target: TargetMemory,
+             net_name: Optional[str], done: int, total: int)
+```
+
+Create an exhaustive injection report.
+
+**Arguments**:
+
+- `far` _int_ - The frame address of the injection.
+- `word_index` _int_ - The index of the word inside the frame.
+- `bit_index` _int_ - The index of the bit inside the word.
+- `target` _TargetMemory_ - The memory that the upset hit.
+- `net_name` _Optional[str]_ - The name of the affected net, if
+  known.
+- `done` _int_ - The number of locations injected so far, with this
+  one.
+- `total` _int_ - The number of locations of the run.
+
+<a id="skraft.datatypes.FpgaExhaustiveInjectionReport.done"></a>
+
+#### done
+
+```python
+@property
+def done() -> int
+```
+
+The number of locations injected so far, with this one.
+
+<a id="skraft.datatypes.FpgaExhaustiveInjectionReport.total"></a>
+
+#### total
+
+```python
+@property
+def total() -> int
+```
+
+The number of locations of the run.
+
+<a id="skraft.datatypes.FpgaExhaustiveInjectionReport.finished"></a>
+
+#### finished
+
+```python
+@property
+def finished() -> bool
+```
+
+True if this was the last location of the run.
+
+<a id="skraft.datatypes.FaultLocation"></a>
+
+## FaultLocation Objects
+
+```python
+class FaultLocation()
+```
+
+A location that random and exhaustive injections must not hit.
+
+A location is a bit (word and bit given), a word (only word given) or a
+whole frame (neither given).
+
+**Attributes**:
+
+- `far` _int_ - The frame address.
+- `word` _Optional[int]_ - The index of the word inside the frame, or
+  None for the whole frame.
+- `bit` _Optional[int]_ - The index of the bit inside the word, or None
+  for the whole word.
+- `memory` _Optional[TargetMemory]_ - For a bit only: the memory of the
+  bit, CRAM, FF, LUTRAM or BRAM. The bit is then excluded only
+  for that memory. None excludes the bit for every memory.
+  
+
+**Examples**:
+
+  >>> FaultLocation(0x004019A1, 63, 14, TargetMemory.CRAM)
+  >>> FaultLocation(0x0040159F)
+
+<a id="skraft.datatypes.FaultLocation.__init__"></a>
+
+#### \_\_init\_\_
+
+```python
+def __init__(far: int,
+             word: Optional[int] = None,
+             bit: Optional[int] = None,
+             memory: Optional[TargetMemory] = None) -> None
+```
+
+Create a fault location.
+
+**Arguments**:
+
+- `far` _int_ - The frame address.
+- `word` _Optional[int]_ - The index of the word inside the frame.
+  If not given, the location is the whole frame.
+- `bit` _Optional[int]_ - The index of the bit inside the word. If
+  not given, the location is the whole word.
+- `memory` _Optional[TargetMemory]_ - For a bit only: the memory of
+  the bit, CRAM, FF, LUTRAM or BRAM. If not given, the bit is
+  excluded for every memory.
+  
+
+**Raises**:
+
+- `ValueError` - If a value is out of range, if bit is given without
+  word, or if memory is given without bit or is not one
+  memory.
+
+<a id="skraft.datatypes.FaultLocation.far"></a>
+
+#### far
+
+```python
+@property
+def far() -> int
+```
+
+The frame address.
+
+<a id="skraft.datatypes.FaultLocation.word"></a>
+
+#### word
+
+```python
+@property
+def word() -> Optional[int]
+```
+
+The index of the word inside the frame, or None for the frame.
+
+<a id="skraft.datatypes.FaultLocation.bit"></a>
+
+#### bit
+
+```python
+@property
+def bit() -> Optional[int]
+```
+
+The index of the bit inside the word, or None for the word.
+
+<a id="skraft.datatypes.FaultLocation.memory"></a>
+
+#### memory
+
+```python
+@property
+def memory() -> Optional[TargetMemory]
+```
+
+The memory of the bit, or None for every memory.
 
 <a id="skraft.datatypes.FpgaRandomInjectionReport"></a>
 

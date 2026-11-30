@@ -2,6 +2,27 @@
 
 The changes of each release of the SK-RAFT client. For the SK-RAFT server versions that the client supports, refer to [Compatibility](README.md#compatibility) in the README.
 
+## Unreleased
+
+### Python client (`api/python`, package `skraft`)
+
+- Exhaustive injection one location at a time: `FpgaDevice.exhaustive_start` finds the locations of the selected memories, and each `FpgaDevice.inject_next` injects the next location. `inject_next` returns an `FpgaExhaustiveInjectionReport`, with the position in the run (`done`, `total`, `finished`). By default, the server corrects the upset of the previous `inject_next` first. With `accumulate=True`, the upset stays. `FpgaDevice.exhaustive_position` gives the position.
+- Excluded locations: `FpgaDevice.set_excluded_locations` sets the bits, the words and the frames (`FaultLocation`) that `inject_random`, `exhaustive_start` and the bit counts must not use. `FpgaDevice.excluded_locations` returns them. They do not apply to `inject_at`.
+- `FpgaDevice.clear_configuration` clears the configuration memory of the device with JPROGRAM. The server forgets the programmed design, but keeps the uploaded designs.
+- These functions need a server with their RPCs (see "Protocol" below). Server 1.0.3 does not have them: the calls fail with the gRPC status `UNIMPLEMENTED`.
+
+### Protocol
+
+- `api/skraft_client.proto`: the RPCs of these functions, `FpgaExhaustiveStart`, `FpgaExhaustiveNext`, `FpgaExhaustiveGetPosition`, `FpgaSetExcludedLocations`, `FpgaGetExcludedLocations` and `FpgaClearConfiguration`, and their messages.
+
+### Examples
+
+- `get_started/install_jupyter.bat` and `.sh` install JupyterLab into `.venv`, for the notebooks of examples 1 to 6 (`NOTEBOOK.ipynb`). A server with the Jupyter mode (`sk-raft -mode=jupyter`) also starts JupyterLab. The `get_started` README tells how to run a notebook, and how it is different from `main.py`.
+- `get_started/speed_test`: a new test that measures the time of the main SK-RAFT functions on the design of example 4 (`brams_top`): the programming, the frame reads and writes, the full readback, the flip-flop and BRAM injections, and the CRAM and essential CRAM scrubbing.
+- Removed the application example `mmcm_drp_interface`.
+- Renamed the application example `sem_arbitration` to `sem_design_test`, with its Vivado projects and its top entities (`sem_design_test_7series`, `sem_design_test_us`).
+- The hardened NEORV32 SoC (`test_neo_hardened`) moved from `application_examples/` to the new folder `real_campaigns/`.
+
 ## 1.0.1 (2026-11-26)
 
 ### Python client (`api/python`, package `skraft`)
@@ -16,6 +37,10 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 - Example 1: the design `targeted_top` has two 16-bit shift registers with a feedback loop, each in its own pblock (`pblock_sr_0`, `pblock_sr_1`), with their even parities on LD0 and LD1. Before, it had two heartbeat counters. The prebuilt designs for the Basys 3 and the ZedBoard are new. Step 1 stops after 200 upsets, or earlier when you press Enter, and each step is a function of `main.py`.
 - Example 4: the script injects only into the BRAM content (block type 1). The README tells why the configuration frames (block type 0) also affect the BRAM. The BRAM of `brams_top` is now `soft_sec_bram` (pblock `pblock_soft_sec_bram`), and the prebuilt designs are new.
 - Example 6: the readback and writeback part of example 4 (`example4/readback_writeback`) is now example 6. It explains why a BRAM needs a hold register: the BRAM shares its write and read paths with the configuration layer, so an SK-RAFT access changes the BRAM output, and the built-in ECC encoder makes new parity bits for an injected bit.
+
+### Documents
+
+- Removed `docs/html-gen`, the generator of the HTML file of the documents. The documents website, [solidkosmos.github.io](https://solidkosmos.github.io/), has its own build.
 
 ## 1.0.0 (2026-11-09)
 

@@ -779,6 +779,156 @@ class FpgaInjectionReport:
         """The name of the affected net, or None if it is not known."""
         return self.__net_name
 
+
+class FpgaExhaustiveInjectionReport(FpgaInjectionReport):
+    """
+    The result of one step of an exhaustive injection.
+
+    Returned by FpgaDevice.inject_next. The target is the memory that the
+    upset hit: CRAM (or ESSENTIAL_CRAM, if the run targets the essential
+    bits), FF, LUTRAM or BRAM.
+
+    Attributes:
+        far (int): The frame address of the injection.
+        word_index (int): The index of the word inside the frame.
+        bit_index (int): The index of the bit inside the word.
+        target (TargetMemory): The memory that the upset hit.
+        net_name (Optional[str]): The name of the affected net, or None if
+            it is not known.
+        done (int): The number of locations of the run injected so far,
+            with this one. It is equal to total for the last location.
+        total (int): The number of locations of the run.
+    """
+
+    def __init__(self, far: int, word_index: int, bit_index: int,
+                 target: TargetMemory, net_name: Optional[str],
+                 done: int, total: int):
+        """
+        Create an exhaustive injection report.
+
+        Parameters:
+            far (int): The frame address of the injection.
+            word_index (int): The index of the word inside the frame.
+            bit_index (int): The index of the bit inside the word.
+            target (TargetMemory): The memory that the upset hit.
+            net_name (Optional[str]): The name of the affected net, if
+                known.
+            done (int): The number of locations injected so far, with this
+                one.
+            total (int): The number of locations of the run.
+        """
+        super().__init__(far, word_index, bit_index, target, net_name)
+        self.__done = done
+        self.__total = total
+
+    @property
+    def done(self) -> int:
+        """The number of locations injected so far, with this one."""
+        return self.__done
+
+    @property
+    def total(self) -> int:
+        """The number of locations of the run."""
+        return self.__total
+
+    @property
+    def finished(self) -> bool:
+        """True if this was the last location of the run."""
+        return self.__done >= self.__total
+
+
+class FaultLocation:
+    """
+    A location that random and exhaustive injections must not hit.
+
+    A location is a bit (word and bit given), a word (only word given) or a
+    whole frame (neither given).
+
+    Attributes:
+        far (int): The frame address.
+        word (Optional[int]): The index of the word inside the frame, or
+            None for the whole frame.
+        bit (Optional[int]): The index of the bit inside the word, or None
+            for the whole word.
+        memory (Optional[TargetMemory]): For a bit only: the memory of the
+            bit, CRAM, FF, LUTRAM or BRAM. The bit is then excluded only
+            for that memory. None excludes the bit for every memory.
+
+    Examples:
+        >>> FaultLocation(0x004019A1, 63, 14, TargetMemory.CRAM)
+        >>> FaultLocation(0x0040159F)
+    """
+
+    def __init__(self, far: int, word: Optional[int] = None,
+                 bit: Optional[int] = None,
+                 memory: Optional[TargetMemory] = None) -> None:
+        """
+        Create a fault location.
+
+        Parameters:
+            far (int): The frame address.
+            word (Optional[int]): The index of the word inside the frame.
+                If not given, the location is the whole frame.
+            bit (Optional[int]): The index of the bit inside the word. If
+                not given, the location is the whole word.
+            memory (Optional[TargetMemory]): For a bit only: the memory of
+                the bit, CRAM, FF, LUTRAM or BRAM. If not given, the bit is
+                excluded for every memory.
+
+        Raises:
+            ValueError: If a value is out of range, if bit is given without
+                word, or if memory is given without bit or is not one
+                memory.
+        """
+        if not 0 <= far <= 0xFFFFFFFF:
+            raise ValueError(f"far must be a 32-bit value, got {far}")
+        if word is not None and word < 0:
+            raise ValueError(f"word must not be negative, got {word}")
+        if bit is not None:
+            if word is None:
+                raise ValueError("a bit location needs the word index")
+            if not 0 <= bit <= 31:
+                raise ValueError(f"bit must be from 0 to 31, got {bit}")
+        if memory is not None:
+            if bit is None:
+                raise ValueError(
+                    "memory applies to a bit location only, got "
+                    f"{memory!r} without a bit"
+                )
+            if memory not in (
+                TargetMemory.CRAM, TargetMemory.ESSENTIAL_CRAM,
+                TargetMemory.FF, TargetMemory.LUTRAM, TargetMemory.BRAM,
+            ):
+                raise ValueError(
+                    f"memory must be one memory, got {memory!r}"
+                )
+
+        self.__far = far
+        self.__word = word
+        self.__bit = bit
+        self.__memory = memory
+
+    @property
+    def far(self) -> int:
+        """The frame address."""
+        return self.__far
+
+    @property
+    def word(self) -> Optional[int]:
+        """The index of the word inside the frame, or None for the frame."""
+        return self.__word
+
+    @property
+    def bit(self) -> Optional[int]:
+        """The index of the bit inside the word, or None for the word."""
+        return self.__bit
+
+    @property
+    def memory(self) -> Optional[TargetMemory]:
+        """The memory of the bit, or None for every memory."""
+        return self.__memory
+
+
 class FpgaRandomInjectionReport:
     """
     The result of a single random injection.

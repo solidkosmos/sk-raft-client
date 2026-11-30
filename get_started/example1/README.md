@@ -63,6 +63,8 @@ python main.py
 | `STEP1_UPSETS` | `200` | The number of upsets in step 1. Press Enter to stop step 1 earlier. |
 | `PBLOCKS` | `pblock_sr_0`, `pblock_sr_1` | The pblocks for step 3, as the XDC file names them. |
 
+To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+
 ## Result
 
 Sample output of a run on a Basys 3 (shortened). The frame addresses, the bit counts and the error counts depend on the board, the build and the seed.

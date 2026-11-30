@@ -58,7 +58,7 @@ To add your own board:
    ```
    cp -r xdc/custom_template xdc/<your_board_name>
    ```
-2. In each `.xdc` file of the new folder, replace the PACKAGE_PIN and IOSTANDARD placeholders. If you use pblocks, also replace the pblock ranges.
+2. In each `.xdc` file of the new folder, replace the PACKAGE_PIN and IOSTANDARD placeholders. Examples 1 to 4 and the speed test inject into the pblocks of their design. For these designs, also remove the `#` of the pblock lines and replace the pblock ranges with ranges of your device.
 3. In `create_project.tcl`, add an entry for `<your_board_name>` to `device_info`. Give only `part` and `clk_freq`. The script gets `g_family` from the Vivado `ARCHITECTURE` property of the part. For example:
    ```tcl
    my_board {part xc7a100tcsg324-1 clk_freq 100}
@@ -76,3 +76,5 @@ Two wrappers have a `g_family` generic (`"7SERIES"`, `"ULTRASCALE"` or `"ULTRASC
 - `clk_gen_wrapper`: `PLLE2_BASE`, `PLLE3_BASE` or `PLLE4_BASE`.
 
 `create_project.tcl` sets this generic for you. It reads the Vivado `ARCHITECTURE` property of the target part. Then it gives the related `g_family` value (and `clk_freq`) as a project generic, which replaces the default value in the VHDL. For a known device, you do not set this generic yourself. The script gets it from the `part` value of the device in `device_info`.
+
+`bram_readback_writeback_top` (example 6) does not use `bram_sdp_native_wrapper`. It instantiates a `RAMB36E1` directly, so it builds only for 7-series parts.

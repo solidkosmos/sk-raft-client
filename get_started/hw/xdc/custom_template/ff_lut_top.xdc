@@ -48,7 +48,7 @@ set_property BITSTREAM.SEU.ESSENTIALBITS YES [current_design]
 ## frame when it loads it.
 set_property BITSTREAM.GENERAL.PERFRAMECRC YES [current_design]
 
-## Optional: pblocks that isolate the LUTRAM from the FF shift register for
+## Needed by example 3: pblocks that isolate the LUTRAM from the FF shift register for
 ## pblock-confined fault injection (instance labels: LUTRAM / ff_sr_inst, see
 ## ff_lut_top.vhd). Set the real SLICE ranges for your part.
 # create_pblock pblock_LUTRAM

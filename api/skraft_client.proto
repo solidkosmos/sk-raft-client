@@ -42,6 +42,21 @@ service SKRaftFpga {
     rpc FpgaExhaustiveBitFlip(FpgaInjectionOptions) returns (FpgaExhaustiveInjectionReport) {}
     rpc FpgaFaultInjection(FpgaFiSession) returns (FpgaFiSummary) {}
 
+    // Exhaustive injection, one bit per call. FpgaExhaustiveStart finds the
+    // bits and rewinds; FpgaExhaustiveNext injects the next bit. After the
+    // last bit, and on every new connection, the run starts again from the
+    // first bit.
+    rpc FpgaExhaustiveStart(FpgaInjectionOptions) returns (FpgaExhaustivePosition) {}
+    rpc FpgaExhaustiveNext(FpgaExhaustiveNextRequest) returns (FpgaExhaustiveNextReport) {}
+    rpc FpgaExhaustiveGetPosition(google.protobuf.Empty) returns (FpgaExhaustivePosition) {}
+
+    // Excluded fault locations, bits, words or whole frames. The list
+    // replaces the previous one; an empty list clears it. It applies to the
+    // random and exhaustive injections and to the bit counts, not to
+    // FpgaBitFlip.
+    rpc FpgaSetExcludedLocations(FpgaFaultLocations) returns (google.protobuf.Empty) {}
+    rpc FpgaGetExcludedLocations(google.protobuf.Empty) returns (FpgaFaultLocations) {}
+
     rpc FpgaConfigureSeed(FpgaSeedOptions) returns (google.protobuf.Empty) {}
 
     // Lists the tree of the design components, from the flip-flop nets of
@@ -74,6 +89,9 @@ service SKRaftFpga {
     rpc FpgaShutdown(google.protobuf.Empty) returns (google.protobuf.Empty) {}
     rpc FpgaStartupSequence(google.protobuf.Empty) returns (google.protobuf.Empty) {}
     rpc FpgaRestoreApplication(google.protobuf.Empty) returns (google.protobuf.Empty) {}
+    // Clears the configuration memory with JPROGRAM (DONE = 0) and forgets
+    // the programmed design.
+    rpc FpgaClearConfiguration(google.protobuf.Empty) returns (google.protobuf.Empty) {}
 
     rpc FpgaReadRegister(FpgaReadRegisterRequest) returns (FpgaRegisterContent) {}
     rpc FpgaWriteRegister(FpgaWriteRegisterRequest) returns (google.protobuf.Empty) {}
@@ -490,6 +508,37 @@ message FpgaSingleInjectionReport {
 message FpgaExhaustiveInjectionReport {
     repeated FpgaInjectionTarget targets = 1;
     uint32 injected_bit_count            = 2;
+}
+
+message FpgaExhaustiveNextRequest {
+    // false: the bit of the previous FpgaExhaustiveNext is flipped back
+    // first. true: it stays flipped (the client corrects it).
+    bool accumulate = 1;
+}
+
+message FpgaExhaustiveNextReport {
+    FpgaInjectionTarget target = 1;
+    uint32 done                = 2; // bits injected so far, with this one
+    uint32 total               = 3; // bits of the run
+}
+
+message FpgaExhaustivePosition {
+    uint32 done  = 1;
+    uint32 total = 2;
+}
+
+// A fault location: a bit (word_index and bit_index set), a word (only
+// word_index set) or a whole frame (neither set). The kind applies to bits
+// only; unspecified matches every kind.
+message FpgaFaultLocation {
+    uint32 frame_address        = 1;
+    optional uint32 word_index  = 2;
+    optional uint32 bit_index   = 3;
+    FpgaTargetKind kind         = 4;
+}
+
+message FpgaFaultLocations {
+    repeated FpgaFaultLocation locations = 1;
 }
 
 message FpgaComponent {

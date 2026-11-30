@@ -24,7 +24,9 @@ from . import skraft_client_pb2_grpc
 from .datatypes import (
     BscanPrimitive,
     Design,
+    FaultLocation,
     FpgaComponent,
+    FpgaExhaustiveInjectionReport,
     FpgaFar7series,
     FpgaFarUltraScale,
     FpgaFiSession,
@@ -153,6 +155,34 @@ def _kind_from_area(target: TargetMemory) -> int:
     if selected:
         return selected[0]
     return skraft_client_pb2.FPGA_TARGET_KIND_CRAM
+
+
+def _memory_from_kind(kind: int, requested: TargetMemory) -> TargetMemory:
+    """
+    Convert the wire target kind of an injected bit into the memory hit.
+
+    Parameters:
+        kind (int): The wire target kind that the server returned.
+        requested (TargetMemory): The memories of the request. A CRAM bit
+            of a request with ESSENTIAL_CRAM is an essential bit.
+
+    Returns:
+        TargetMemory: The memory that the upset hit: CRAM, ESSENTIAL_CRAM,
+            FF, LUTRAM or BRAM. If the server gives no kind, the requested
+            memories.
+    """
+    memories = {
+        skraft_client_pb2.FPGA_TARGET_KIND_FLIP_FLOP: TargetMemory.FF,
+        skraft_client_pb2.FPGA_TARGET_KIND_LUTRAM: TargetMemory.LUTRAM,
+        skraft_client_pb2.FPGA_TARGET_KIND_BRAM: TargetMemory.BRAM,
+    }
+    if kind in memories:
+        return memories[kind]
+    if kind == skraft_client_pb2.FPGA_TARGET_KIND_CRAM:
+        if requested & TargetMemory.ESSENTIAL_CRAM:
+            return TargetMemory.ESSENTIAL_CRAM
+        return TargetMemory.CRAM
+    return requested
 
 
 def _injection_options(
@@ -326,6 +356,8 @@ class FpgaDevice:
         self.serial_number = serial_number
         self.part_number = part_number
         self._design = Design()
+        # The memories of the last exhaustive_start.
+        self._exhaustive_memory = TargetMemory.CRAM
 
     def __enter__(self) -> "FpgaDevice":
         """
@@ -681,6 +713,29 @@ class FpgaDevice:
         except grpc.RpcError as e:
             raise ConnectionFailedError(
                 f"Failed to restore application layer: {_rpc_detail(e)}"
+            ) from e
+
+    def clear_configuration(self) -> None:
+        """
+        Clear the configuration memory of the device.
+
+        The server sends the JTAG JPROGRAM instruction and waits until the
+        configuration memory is clear: INIT_COMPLETE is set and DONE is
+        not set in the status register. Then the device holds no design,
+        and the server forgets the programmed design. The uploaded designs
+        stay on the server: program_fpga programs the last design again.
+        shutdown does not do this, the design stays in the device. Uses
+        the FpgaClearConfiguration RPC.
+
+        Raises:
+            ConnectionFailedError: If the server could not clear the
+                device, for example because the clear did not end in time.
+        """
+        try:
+            self._stub.FpgaClearConfiguration(empty_pb2.Empty())
+        except grpc.RpcError as e:
+            raise ConnectionFailedError(
+                f"failed to clear the configuration: {_rpc_detail(e)}"
             ) from e
 
     def readback(self, option: ReadbackOption) -> list[FpgaFrame]:
@@ -1175,7 +1230,7 @@ class FpgaDevice:
                 reply.target.frame_address,
                 reply.target.word_index,
                 reply.target.bit_index,
-                target,
+                _memory_from_kind(reply.target.kind, target),
                 reply.target.net_name or None,
             )
         except grpc.RpcError as e:
@@ -1270,7 +1325,7 @@ class FpgaDevice:
                     t.frame_address,
                     t.word_index,
                     t.bit_index,
-                    target,
+                    _memory_from_kind(t.kind, target),
                     t.net_name or None,
                 )
                 for t in reply.targets
@@ -1281,6 +1336,158 @@ class FpgaDevice:
                 f"failed to perform exhaustive bit flip: {_rpc_detail(e)}"
             ) from e
 
+    def exhaustive_start(
+        self,
+        memory: TargetMemory,
+        pblock: Optional[str] = None,
+        exclude_pblock: Optional[Iterable[str]] = None,
+    ) -> int:
+        """
+        Start an exhaustive injection, one location for each inject_next.
+
+        The server finds the locations of the selected memories and rewinds
+        the run to the first location. The excluded locations (see
+        set_excluded_locations) are left out. The locations are found one
+        time: later changes of the excluded locations or pblocks apply
+        from the next exhaustive_start. A location that the previous run
+        left upset, without accumulate, is corrected first. Uses the
+        FpgaExhaustiveStart RPC. With exclude_pblock, it also uses the
+        FpgaExcludePblocks and FpgaIncludePblocks RPCs.
+
+        Parameters:
+            memory (TargetMemory): The memories to inject into. Several
+                memories can be combined.
+            pblock (Optional[str]): The name of a pblock from the
+                constraints (XDC) file. If given, only the bits inside that
+                pblock are injected.
+            exclude_pblock (Optional[Iterable[str]]): The names of pblocks
+                from the constraints (XDC) file, for example a set. If
+                given, the bits of these pblocks are not injected.
+
+        Returns:
+            int: The number of locations of the run.
+
+        Raises:
+            TypeError: If exclude_pblock is one string, or if it holds a
+                name that is not a string.
+            ValueError: If exclude_pblock holds the pblock given in pblock.
+            DesignFileError: If a design file needed for the memory or the
+                pblocks has not been uploaded.
+            FrameAddressError: If the server could not exclude the pblocks,
+                or could not include them again.
+            ConnectionFailedError: If the server could not start the run.
+
+        Examples:
+            >>> total = dev.exhaustive_start(TargetMemory.CRAM)
+            >>> report = dev.inject_next()
+            >>> dev.exhaustive_position()
+            (1, 2178048)
+        """
+        excluded = _pblock_names(exclude_pblock)
+        if pblock is not None and pblock in excluded:
+            raise ValueError(
+                f"exclude_pblock holds the injected pblock {pblock!r}"
+            )
+
+        self._design.require(*memory.required_design_files,
+                             *(("xdc",) if pblock or excluded else ()))
+        if excluded:
+            self._exclude_pblocks(excluded)
+
+        try:
+            request = _injection_options(memory, pblock)
+            reply = self._stub.FpgaExhaustiveStart(request)
+        except grpc.RpcError as e:
+            raise ConnectionFailedError(
+                f"failed to start the exhaustive injection: "
+                f"{_rpc_detail(e)}"
+            ) from e
+        finally:
+            # The server finds the locations of the run now, thus the
+            # pblocks are included again for the other injections.
+            if excluded:
+                self._include_pblocks(excluded)
+
+        self._exhaustive_memory = memory
+        return reply.total
+
+    def inject_next(
+        self, accumulate: bool = False
+    ) -> FpgaExhaustiveInjectionReport:
+        """
+        Inject an upset at the next location of the exhaustive injection.
+
+        Each call injects one bit only. After the last location
+        (report.finished), the next call starts again from the first
+        location. A new connection also starts the run again. Call
+        exhaustive_start first. Uses the FpgaExhaustiveNext RPC.
+
+        Parameters:
+            accumulate (bool): If False, the server corrects the upset of
+                the previous inject_next before it injects the next
+                location. If True, the upset stays: use True when you
+                correct the upsets yourself, for example with inject_at.
+
+        Returns:
+            FpgaExhaustiveInjectionReport: The injected location, the memory
+                that the upset hit, and the position in the run.
+
+        Raises:
+            ConnectionFailedError: If the server could not inject the upset,
+                for example because no exhaustive injection was started.
+
+        Examples:
+            >>> dev.exhaustive_start(TargetMemory.FF)
+            >>> while True:
+            ...     report = dev.inject_next()
+            ...     if report.finished:
+            ...         break
+        """
+        try:
+            request = skraft_client_pb2.FpgaExhaustiveNextRequest(
+                accumulate=accumulate,
+            )
+            reply = self._stub.FpgaExhaustiveNext(request)
+        except grpc.RpcError as e:
+            raise ConnectionFailedError(
+                f"failed to inject the next exhaustive location: "
+                f"{_rpc_detail(e)}"
+            ) from e
+
+        return FpgaExhaustiveInjectionReport(
+            reply.target.frame_address,
+            reply.target.word_index,
+            reply.target.bit_index,
+            _memory_from_kind(reply.target.kind, self._exhaustive_memory),
+            reply.target.net_name or None,
+            reply.done,
+            reply.total,
+        )
+
+    def exhaustive_position(self) -> tuple[int, int]:
+        """
+        The position of the exhaustive injection.
+
+        Uses the FpgaExhaustiveGetPosition RPC.
+
+        Returns:
+            tuple[int, int]: The number of locations injected since the
+                run started or started again, and the number of locations
+                of the run. (0, 0) if no run was started.
+
+        Raises:
+            ConnectionFailedError: If the server could not return the
+                position.
+        """
+        try:
+            reply = self._stub.FpgaExhaustiveGetPosition(
+                empty_pb2.Empty()
+            )
+        except grpc.RpcError as e:
+            raise ConnectionFailedError(
+                f"failed to read the exhaustive position: {_rpc_detail(e)}"
+            ) from e
+        return reply.done, reply.total
     def inject_at(self, far: int, word_index: int, bit_index: int,
                   target: TargetMemory) -> FpgaInjectionReport:
         """
@@ -1507,6 +1714,101 @@ class FpgaDevice:
             raise FrameAddressError(
                 f"failed to exclude the provided FARs: {_rpc_detail(e)}"
             ) from e
+
+    def set_excluded_locations(
+        self, locations: Iterable[FaultLocation]
+    ) -> None:
+        """
+        Set the locations that random and exhaustive injections must not hit.
+
+        The locations replace the previous ones on the server. An empty
+        list clears them. They apply to inject_random, exhaustive_start
+        and the bit counts (bit_count, all_bit_counts), not to inject_at.
+        The server keeps them until the next call or a new connection,
+        also when the device is programmed again. Uses the
+        FpgaSetExcludedLocations RPC.
+
+        Parameters:
+            locations (Iterable[FaultLocation]): The bits, words and frames
+                to exclude.
+
+        Raises:
+            TypeError: If a location is not a FaultLocation.
+            FrameAddressError: If the server could not set the locations,
+                for example because a word is out of the frame.
+
+        Examples:
+            >>> dev.set_excluded_locations([
+            ...     FaultLocation(0x004019A1, 63, 14, TargetMemory.CRAM),
+            ...     FaultLocation(0x0040159F, 61, 29, TargetMemory.FF),
+            ...     FaultLocation(0x004015AF),
+            ... ])
+            >>> dev.set_excluded_locations([])
+        """
+        messages = []
+        for location in locations:
+            if not isinstance(location, FaultLocation):
+                raise TypeError(
+                    "expected a FaultLocation, got "
+                    f"{type(location).__name__}"
+                )
+            message = skraft_client_pb2.FpgaFaultLocation(
+                frame_address=location.far,
+            )
+            if location.word is not None:
+                message.word_index = location.word
+            if location.bit is not None:
+                message.bit_index = location.bit
+            if location.memory is not None:
+                message.kind = _kind_from_area(location.memory)
+            messages.append(message)
+
+        try:
+            request = skraft_client_pb2.FpgaFaultLocations(
+                locations=messages,
+            )
+            self._stub.FpgaSetExcludedLocations(request)
+        except grpc.RpcError as e:
+            raise FrameAddressError(
+                f"failed to set the excluded locations: {_rpc_detail(e)}"
+            ) from e
+
+    def excluded_locations(self) -> list[FaultLocation]:
+        """
+        The locations that random and exhaustive injections must not hit.
+
+        Uses the FpgaGetExcludedLocations RPC.
+
+        Returns:
+            list[FaultLocation]: The locations, as set_excluded_locations
+                set them. A bit excluded for CRAM or ESSENTIAL_CRAM comes
+                back as CRAM.
+
+        Raises:
+            FrameAddressError: If the server could not return the
+                locations.
+        """
+        try:
+            reply = self._stub.FpgaGetExcludedLocations(empty_pb2.Empty())
+        except grpc.RpcError as e:
+            raise FrameAddressError(
+                f"failed to read the excluded locations: {_rpc_detail(e)}"
+            ) from e
+
+        locations = []
+        for message in reply.locations:
+            memory = None
+            if message.kind != skraft_client_pb2.FPGA_TARGET_KIND_UNSPECIFIED:
+                memory = _memory_from_kind(message.kind, TargetMemory.CRAM)
+            locations.append(FaultLocation(
+                message.frame_address,
+                message.word_index if message.HasField("word_index")
+                else None,
+                message.bit_index if message.HasField("bit_index")
+                else None,
+                memory,
+            ))
+        return locations
 
     def components(self) -> list[FpgaComponent]:
         """
