@@ -40,7 +40,7 @@ set_property BITSTREAM.SEU.ESSENTIALBITS YES [current_design]
 ## frame when it loads it.
 set_property BITSTREAM.GENERAL.PERFRAMECRC YES [current_design]
 
-## Optional: pblocks that isolate the simplex adder from the TMR adder for
+## Needed by example 2: pblocks that isolate the simplex adder from the TMR adder for
 ## pblock-confined fault injection (instance labels: sngl_add / tmr_add, see
 ## bscan_adder_top.vhd). Set the real SLICE ranges for your part.
 # create_pblock pblock_sngl_add

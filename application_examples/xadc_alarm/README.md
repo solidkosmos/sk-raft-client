@@ -133,16 +133,26 @@ While the example runs, a design that uses the XADC sees the changes: only the t
 ## Use the alarms in your own script
 
 ```python
-from skraft import SkraftFpga, TEMPERATURE_UPPER, VCCINT_LOWER
+from skraft import SkraftFpga, TEMPERATURE_UPPER, VCCINT_LOWER, XadcRegister
 
 with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
     with client.attach("210183BFD452A") as dev:
         print(dev.xadc_alarm(TEMPERATURE_UPPER).value)  # degrees Celsius
         dev.set_xadc_alarm(TEMPERATURE_UPPER, 85.0)     # degrees Celsius
         dev.set_xadc_alarm(VCCINT_LOWER, 0.97)          # volts
+        # In the default mode, the XADC disables ALM0. Set the single channel
+        # mode on the temperature sensor, as main.py does (CONFIG0, then CONFIG1).
+        config0 = dev.read_xadc_register(XadcRegister.CONFIG0)
+        config1 = dev.read_xadc_register(XadcRegister.CONFIG1)
+        dev.write_xadc_register(XadcRegister.CONFIG0, 0x1000)
+        dev.write_xadc_register(XadcRegister.CONFIG1, 0x3FDC)
         flags = dev.xadc_flags()
         print("ALM0 is on" if flags.temperature else "ALM0 is off")
+        dev.write_xadc_register(XadcRegister.CONFIG1, config1)  # the original mode
+        dev.write_xadc_register(XadcRegister.CONFIG0, config0)
 ```
+
+The single channel mode converts only the temperature, and `0x3FDC` disables the VCCINT alarm, so this mode does not use the VCCINT threshold. In a design that uses the XADC, do not change the mode: refer to "How the temperature alarm works".
 
 `dev.xadc_alarm()` returns an `XadcAlarm` with two attributes: `addr`, the DRP address of the alarm register, and `value`, the threshold in SI units. `dev.set_xadc_alarm()` sets a threshold in SI units. Both functions accept a selector of the `skraft` library, or the DRP address of the alarm register:
 

@@ -85,18 +85,20 @@ the rest of this repository (see `LICENSE.md` at the repository root):
 - `hw/src/par_generator.vhd` (entity `parity_generator`)
 - `hw/src/par_checker.vhd` (entity `parity_checker`)
 
-## SK-RAFT getting-started blocks (Apache-2.0)
+## SK-RAFT blocks (Apache-2.0)
 
-These files come from the SK-RAFT getting-started examples (`get_started/hw`)
-and keep their Apache-2.0 licence headers:
+These files keep their Apache-2.0 licence headers. This folder has no copy
+of the first four: `create_project.tcl` adds them from
+`auxiliary_components/` at the root of the repository.
 
-- `hw/src/bscan_interface.vhd` (with
-  `async_reg` attributes added on its synchronizer flops)
-- `hw/src/bscan_primitive_wrapper.vhd`
-- `hw/src/bscan_user_register_io.vhd`
+- `auxiliary_components/bscan/bscan_interface.vhd`
+- `auxiliary_components/bscan/bscan_primitive_wrapper.vhd`
+- `auxiliary_components/bscan/bscan_user_register_io.vhd`
+- `auxiliary_components/safe_clk_gen/clk_gen_wrapper.vhd`
+
+These files come from the SK-RAFT getting-started examples (`get_started/hw`):
+
 - `hw/src/examples_utilities_pkg.vhd`
-- `hw/src/clk_gen_wrapper.vhd` (extended here with a
-  `g_clkout_freq_mhz` generic for the output frequency)
 - `hw/src/secded_enc8b.vhd` (entity `secded_enc8b`) --
   8-bit Hamming (12,8) encoder used by `neorv32_dmem.vhd`. Also computes an
   overall/DED parity bit (`ded_par_o`), which is left unconnected since the

@@ -32,7 +32,7 @@ set_property BITSTREAM.SEU.ESSENTIALBITS YES [current_design]
 ## frame when it loads it.
 set_property BITSTREAM.GENERAL.PERFRAMECRC YES [current_design]
 
-## Optional: pblocks that isolate each shift register for pblock-confined
+## Needed by example 1: pblocks that isolate each shift register for pblock-confined
 ## fault injection (instance labels: shift_reg_0 / shift_reg_1, see
 ## targeted_top.vhd). Set the real SLICE ranges for your part. Example 1
 ## injects into pblock_sr_0 and pblock_sr_1 in its step 3.

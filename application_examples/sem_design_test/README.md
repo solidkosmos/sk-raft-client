@@ -67,7 +67,7 @@ Each experiment does these steps:
 4. Send `O`. The SEM goes back to observation, without a new initialization, and scans the CRAM.
 5. Show the injected bits, which of them the SEM reported, and the SEM status.
 
-The clock is stopped during the injections because SK-RAFT injects a bit as a read-modify-write of the whole frame, through the same configuration logic that the SEM uses. With the clock stopped, the frame address in each report (`PA` - Physical Address) is the FAR of the injected frame.
+The clock is stopped during the injections because SK-RAFT injects a bit as a read-modify-write of the whole frame, through the same configuration logic that the SEM uses. The frame address in a SEM report (`PA` - Physical Address) can be different from the FAR of SK-RAFT: on UltraScale, it has 7 hex digits. Thus the script matches a report with an injected bit by the word and the bit (refer to "Matching" below).
 
 The script does not reset the SEM (`R 00`). In observation, the SEM ignores `R 00`. A reset from idle works, but then the SEM initializes with the upsets in the CRAM, and it does not report them.
 

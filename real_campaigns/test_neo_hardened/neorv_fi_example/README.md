@@ -31,7 +31,7 @@ python run_injection.py
 
 | Constant | Default | Description |
 | --- | --- | --- |
-| `UART_PORT` | `"COM5"` | The serial port of the UART of the board. |
+| `UART_PORT` | `"/dev/ttyUSB1"` | The serial port of the UART of the board, for example `"COM5"` on Windows. |
 | `TARGET` | `"EBITS"` | The memory type of the campaign: `"EBITS"` (essential CRAM bits), `"BRAM"`, `"FF"` or `"LUT"`. |
 | `RUNS` | `200` | The number of runs. |
 | `PROGRESS_EVERY` | `25` | The script prints a progress line after this number of runs. |

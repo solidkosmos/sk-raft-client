@@ -4,8 +4,10 @@
 """List the FPGA boards that are connected to the SK-RAFT server.
 
 The script prints the serial number and the part number of each board.
-Set SERIAL_NUMBER in the main.py of an example to the serial number of
-your board.
+The main.py of each example attaches to the first board that the server
+lists, so connect only the target board. The notebook (NOTEBOOK.ipynb) of
+an example attaches to the board of SERIAL_NUMBER: set it to the serial
+number of your board.
 
 Usage: python list_devices.py
 """

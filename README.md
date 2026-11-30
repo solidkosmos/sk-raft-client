@@ -122,10 +122,10 @@ Each folder in [`application_examples`](application_examples) shows one use case
 | Example | Use case |
 | --- | --- |
 | [`readback_scrubbing`](application_examples/readback_scrubbing/README.md) | Use it to correct CRAM upsets from the test computer in radiation experiments, with no internal scrubber (e.g. SEM IP or ICAP logic) in the design. The script logs the frame, word and bit of each upset. You can change it, for example to check only the frames of one pblock. |
-| [`sem_design_test`](application_examples/sem_design_test/README.md) | Use it to check a design with the SEM IP before a radiation test: inject known upsets while the SEM is idle, and check that the SEM detects, corrects and reports each one at the right frame address. |
+| [`sem_design_test`](application_examples/sem_design_test/README.md) | Use it to check a design with the SEM IP before a radiation test: inject known upsets while the SEM is idle, and check that the SEM detects, corrects and reports each one, with the word and the bit of the upset. |
 | [`tls_program`](application_examples/tls_program/README.md) | Use it when the SK-RAFT server is on a network that other people also use, for example at a radiation facility. TLS encrypts the connection, and the server accepts only the clients whose public keys you gave it. |
 | [`xadc_alarm`](application_examples/xadc_alarm/README.md) | Use it to set the temperature alarm of the FPGA from the test script and read its state, with no XADC in the design. For example, set an upper limit, and stop a campaign or a beam run when the alarm goes on. The XADC checks the temperature all the time, so the script only has to read the alarm state. |
-| [`xadc_monitor`](application_examples/xadc_monitor/README.md) | Use it to record and monitor the die temperature and the supply voltages of the FPGA during a campaign or a beam run, with no XADC in the design and no extra wiring, either for safety or logging. The minimum and maximum values show the extremes between two reads. |
+| [`xadc_monitor`](application_examples/xadc_monitor/README.md) | Use it to record and monitor the die temperature and the supply voltages of the FPGA during a campaign or a beam run, with no XADC in the design and no extra wiring, either for safety or logging. The minimum and maximum values show the extremes since power-up or the last XADC reset. |
 
 ## Real campaigns
 

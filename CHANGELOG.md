@@ -26,6 +26,10 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 - Example 4: the script injects only into the BRAM content (block type 1). The README tells why the configuration frames (block type 0) also affect the BRAM. The BRAM of `brams_top` is now `soft_sec_bram` (pblock `pblock_soft_sec_bram`), and the prebuilt designs are new.
 - Example 6: the readback and writeback part of example 4 (`example4/readback_writeback`) is now example 6. It explains why a BRAM needs a hold register: the BRAM shares its write and read paths with the configuration layer, so an SK-RAFT access changes the BRAM output, and the built-in ECC encoder makes new parity bits for an injected bit.
 
+### Documents
+
+- Removed `docs/html-gen`, the generator of the HTML file of the documents. The documents website, [solidkosmos.github.io](https://solidkosmos.github.io/), has its own build.
+
 ## 1.0.0 (2026-11-09)
 
 The first release.

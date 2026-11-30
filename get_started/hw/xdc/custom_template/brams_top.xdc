@@ -48,7 +48,7 @@ set_property BITSTREAM.SEU.ESSENTIALBITS YES [current_design]
 ## frame when it loads it.
 set_property BITSTREAM.GENERAL.PERFRAMECRC YES [current_design]
 
-## Optional: a pblock that isolates the BRAM for pblock-confined fault
+## Needed by example 4 and the speed test: a pblock that isolates the BRAM for pblock-confined fault
 ## injection (instance label: soft_sec_bram, see brams_top.vhd). Set the real
 ## RAMB18/RAMB36 ranges for your part.
 # create_pblock pblock_soft_sec_bram
