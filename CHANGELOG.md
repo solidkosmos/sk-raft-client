@@ -4,6 +4,17 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 
 ## Unreleased
 
+### Python client (`api/python`, package `skraft`)
+
+- Exhaustive injection one location at a time: `FpgaDevice.exhaustive_start` finds the locations of the selected memories, and each `FpgaDevice.inject_next` injects the next location. `inject_next` returns an `FpgaExhaustiveInjectionReport`, with the position in the run (`done`, `total`, `finished`). By default, the server corrects the upset of the previous `inject_next` first. With `accumulate=True`, the upset stays. `FpgaDevice.exhaustive_position` gives the position.
+- Excluded locations: `FpgaDevice.set_excluded_locations` sets the bits, the words and the frames (`FaultLocation`) that `inject_random`, `exhaustive_start` and the bit counts must not use. `FpgaDevice.excluded_locations` returns them. They do not apply to `inject_at`.
+- `FpgaDevice.clear_configuration` clears the configuration memory of the device with JPROGRAM. The server forgets the programmed design, but keeps the uploaded designs.
+- These functions need a server with their RPCs (see "Protocol" below). Server 1.0.3 does not have them: the calls fail with the gRPC status `UNIMPLEMENTED`.
+
+### Protocol
+
+- `api/skraft_client.proto`: the RPCs of these functions, `FpgaExhaustiveStart`, `FpgaExhaustiveNext`, `FpgaExhaustiveGetPosition`, `FpgaSetExcludedLocations`, `FpgaGetExcludedLocations` and `FpgaClearConfiguration`, and their messages.
+
 ### Examples
 
 - `get_started/speed_test`: a new test that measures the time of the main SK-RAFT functions on the design of example 4 (`brams_top`): the programming, the frame reads and writes, the full readback, the flip-flop and BRAM injections, and the CRAM and essential CRAM scrubbing.
