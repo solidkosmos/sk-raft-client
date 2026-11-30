@@ -64,7 +64,7 @@ Sample output of a run on a Basys 3. The frame addresses and the flip-flops depe
 
 ```
 Example 5: the components of the design, and random flip-flop upsets in one component
-SK-RAFT client 1.0.0, server 1.0.3
+SK-RAFT client 1.x.x, server 1.x.x
 Programmed 210183BA2524A.
 
 3 top-level components:

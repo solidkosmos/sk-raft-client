@@ -96,7 +96,7 @@ Output of a run on a Basys 3, with the SK-RAFT server on the same Windows comput
 
 ```
 Speed test: the time of the SK-RAFT functions
-SK-RAFT client 1.0.1, server 1.0.3
+SK-RAFT client 1.x.x, server 1.x.x
 Board 210183BA2524A, design ../../hw/design_examples/basys3/brams_top/brams_top.bit.
 Measuring the programming...
 Measuring the frame reads and writes...

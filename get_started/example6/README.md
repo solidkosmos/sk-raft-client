@@ -115,7 +115,7 @@ The notebook `07_bram_hold_register` in [`jupyter_lab`](../../jupyter_lab/README
 Sample output of a run on a Basys 3. The values of stage 3 depend on the board and the build.
 
 ```
-SK-RAFT client 1.0.0, server 1.0.3
+SK-RAFT client 1.x.x, server 1.x.x
 Programmed 210183BA2524A
 Word 0 is written as 0x0000000000000000.
 

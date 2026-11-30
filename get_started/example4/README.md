@@ -74,7 +74,7 @@ Sample output of a run on a Basys 3 (shortened). The frame addresses, the bit co
 
 ```
 Example 4: BRAM content injection and ECC recovery
-SK-RAFT client 1.0.0, server 1.0.3
+SK-RAFT client 1.x.x, server 1.x.x
 Programmed 210183BA2524A.
 Writing known words in the BRAM...
 Wrote 1024 words into pblock_soft_sec_bram.

@@ -70,7 +70,7 @@ The notebooks `01_configuration_memory` and `02_cram_injection` in [`jupyter_lab
 Sample output of a run on a Basys 3 (shortened). The frame addresses, the bit counts and the error counts depend on the board, the build and the seed.
 
 ```
-SK-RAFT client 1.0.0, server 1.0.3
+SK-RAFT client 1.x.x, server 1.x.x
 programmed 210183BA2524A with ../../hw/design_examples/basys3/targeted_top/targeted_top.bit
 
 Step 1: random bits, anywhere. 200 upsets, or press Enter to move on.

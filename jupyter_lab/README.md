@@ -38,12 +38,6 @@ Then start the SK-RAFT server in Jupyter mode. The server also starts JupyterLab
 sk-raft -mode=jupyter
 ```
 
-Server 1.0.3 does not have the Jupyter mode. With this server, start the server with `sk-raft` in a terminal, and start JupyterLab yourself. Open a terminal with the client: on Windows, double-click `get_started\open_terminal.bat`; on Linux, type `sh get_started/open_terminal.sh` in the examples folder. Then type:
-
-```bash
-python -m jupyter lab jupyter_lab
-```
-
 JupyterLab opens in your web browser. The notebooks use the kernel **Python 3 (ipykernel)** of `.venv`.
 
 ## Rules for all the notebooks

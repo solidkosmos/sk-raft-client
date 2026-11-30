@@ -77,6 +77,8 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
 1. Install the SK-RAFT server and activate its licence. Connect the licence dongle, if you use one, and the FPGA board (its USB JTAG cable) to the server computer. Close the Vivado Hardware Manager (`hw_server`): only one program can use a JTAG cable at a time.
 2. Start the server: type `sk-raft` in a terminal, on Windows or on Linux. If the server does not see the board, refer to the troubleshooting chapter of the SK-RAFT Server User Manual.
 
+   To run the educational notebooks in [`jupyter_lab`](jupyter_lab/README.md), start the server with the Jupyter flag, `sk-raft -mode=jupyter`: the server also starts JupyterLab. To run the standard examples in [`get_started`](get_started/README.md), start the server without the flag, `sk-raft`.
+
    The server is ready when it prints:
 
    ```
@@ -103,7 +105,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    | `-port <number>` | The TCP port of the server. The default is `50051`. |
    | `-tls-cert <file>`, `-tls-key <file>` | The TLS certificate and private key (PEM) of the server. With them, the server accepts only TLS connections. |
    | `-tls-public-key <file>` | The public key (or certificate) of the clients that the server accepts. Refer to [`application_examples/tls_program`](application_examples/tls_program/README.md). |
-   | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). Server 1.0.3 does not have this option. |
+   | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). |
 
    `sk-raft -v` prints the version of the server. The server writes its log, `skraft.log`, and its cache in `%LOCALAPPDATA%\SolidKosmos\sk-raft` on Windows and in `~/.local/share/SolidKosmos/sk-raft` on Linux.
 3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `get_started\open_terminal.bat`. On Linux, run `sh get_started/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
@@ -180,7 +182,7 @@ The examples in `get_started`, `application_examples` and `real_campaigns` run i
 
 ### JupyterLab for the notebooks
 
-The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `get_started\install_jupyter.bat` (Windows) or `sh get_started/install_jupyter.sh` (Linux). Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md), also for servers without the Jupyter mode.
+The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `get_started\install_jupyter.bat` (Windows) or `sh get_started/install_jupyter.sh` (Linux). Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
 
 ### Install with commands
 
