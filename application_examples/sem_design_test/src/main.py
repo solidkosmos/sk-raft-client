@@ -275,8 +275,7 @@ EXPERIMENT_LIST = {
                   "The SEM corrects the bit and reports it."),
     2: Experiment("Two adjacent bits in one word", adjacent_bits,
                   "7 series: the SEM detects a double error (DED) and "
-                  "stops as uncorrectable. UltraScale: the SEM corrects "
-                  "both bits and reports them."),
+                  "stops as uncorrectable."),
     3: Experiment("Three bits in one frame", three_bits,
                   "The SEM cannot correct the frame and stops as "
                   "uncorrectable (7 series: SED NG, or a wrong correction "

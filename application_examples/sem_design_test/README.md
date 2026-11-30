@@ -5,17 +5,17 @@ This example shows how SK-RAFT and the Soft Error Mitigation (SEM) controller of
 ```
 SEM status after I: idle
 clock off
-injected far 00020518 (block type 0) word  50 bit  0
+injected far 00020521 (block type 0) word  38 bit  9
 clock on
 > O
   SEM| SC 04
   SEM| SED OK
-  SEM| PA 00020518
-  SEM| WD 32 BT 00
+  SEM| PA 00020521
+  SEM| WD 26 BT 09
   SEM| COR
   ...
     FAR       WORD  BIT  REPORTED
-    00020518    50    0  yes, PA 00020518
+    00020521    38    9  yes, PA 00020521
 The SEM reported 1 of 1 injected bits.
 ```
 
@@ -73,19 +73,19 @@ The script does not reset the SEM (`R 00`). In observation, the SEM ignores `R 0
 
 ## The experiments
 
-The results are from runs with `SEED` 12, the default.
+The results are from a run on the Basys 3, with `SEED` 12 (the default).
 
-| # | Target | Upsets | Result on the Basys 3 | Result on the TE0841 |
-| --- | --- | --- | --- | --- |
-| 1 | Anywhere | One single bit upset (SBU) | The SEM corrects the bit and reports it (`SED OK`, `COR`). | The SEM corrects the bit and reports it (`ECC`, `COR`). |
-| 2 | Anywhere | Two adjacent bits in one word of a frame | The SEM detects a double error (`DED`) and stops as uncorrectable. | The SEM corrects both bits and reports them. |
-| 3 | Anywhere | Three bits in one frame, in different words | The SEM cannot correct the frame. It corrects a wrong bit (word 89, bit 13), then reports `CRC` and stops as uncorrectable. | The SEM cannot correct the frame. It reports `COR` without corrected bits, then stops as uncorrectable. |
-| 4 | The SEM | One SBU | The SEM corrects the bit and reports it. | The SEM corrects the bit and reports it. |
-| 5 | The SEM | `NUM_SEM_UPSETS` (1000) SBUs, one at a time: steps 2 to 4 for each SBU | The SEM corrects 4 SBUs, then it stops answering (round 5: FAR `00400410`, word 40, bit 21). | The SEM corrects 6 SBUs, then it stops answering (round 7: FAR `00025907`, word 114, bit 16). |
+| # | Target | Upsets | Result on the Basys 3 |
+| --- | --- | --- | --- |
+| 1 | Anywhere | One single bit upset (SBU) | The SEM corrects the bit and reports it (`SED OK`, `COR`). |
+| 2 | Anywhere | Two adjacent bits in one word of a frame | The SEM detects a double error (`DED`) and stops as uncorrectable. |
+| 3 | Anywhere | Three bits in one frame, in different words | The SEM cannot correct the frame. It corrects a wrong bit (word 25, bit 31), then reports `CRC` and stops as uncorrectable. |
+| 4 | The SEM | One SBU | The SEM corrects the bit and reports it. |
+| 5 | The SEM | `NUM_SEM_UPSETS` (1000) SBUs, one at a time: steps 2 to 4 for each SBU | The SEM corrects 6 SBUs, then it stops answering (round 7: FAR `00400513`, word 38, bit 21). |
 
 "Anywhere" is a random CRAM bit of the device, outside `pblock_sem` (`exclude_pblock` of `inject_random`). "The SEM" is a random essential bit inside `pblock_sem`. Experiments 2 and 3 add the other bits to the frame of the first bit with `inject_at`.
 
-Each experiment starts with a new programming of the FPGA, so that it starts from a clean CRAM. Experiment 5 stops when the SEM reports an uncorrectable error, does not answer `O`, or sends the same report `LOOP_LIMIT` times in one round. With the same seed, the script injects the same bits in every run: on the TE0841, two runs failed on the same bit. With other seeds, the SEM on the Basys 3 also failed after 9 corrected SBUs, or repeated a wrong correction without end (a correction loop). Its status signals did not show the fatal state (all state bits set).
+Each experiment starts with a new programming of the FPGA, so that it starts from a clean CRAM. Experiment 5 stops when the SEM reports an uncorrectable error, does not answer `O`, or sends the same report `LOOP_LIMIT` times in one round. With the same seed and the same build, the script injects the same bits in every run. With other seeds, the SEM on the Basys 3 also failed after 9 corrected SBUs, or repeated a wrong correction without end (a correction loop). Its status signals did not show the fatal state (all state bits set).
 
 Other results of the tests:
 
