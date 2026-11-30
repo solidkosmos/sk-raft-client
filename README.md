@@ -174,6 +174,10 @@ Then open a terminal with the client, as above. If `.venv` does not exist, `open
 
 The examples in `get_started`, `application_examples` and `real_campaigns` run in this terminal. Some application examples and campaigns need more packages, for example `pyserial`. Their README gives the `pip install` command.
 
+### JupyterLab for the notebooks
+
+Examples 1 to 6 in `get_started` also have a notebook, `NOTEBOOK.ipynb`. To run them, install JupyterLab into `.venv` one time with `get_started\install_jupyter.bat` (Windows) or `sh get_started/install_jupyter.sh` (Linux). Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to [Run an example in JupyterLab](get_started/README.md#run-an-example-in-jupyterlab), also for servers without the Jupyter mode.
+
 ### Install with commands
 
 The SK-RAFT installation comes with a virtual environment that has the client installed. You need the commands below only to make a new virtual environment with the client, for example for your own project. Use the commands of your shell.

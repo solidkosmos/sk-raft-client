@@ -5,7 +5,7 @@ rem
 rem Install JupyterLab into the virtual environment of the SK-RAFT Python
 rem client, .venv, in the examples folder (the folder above this one). When
 rem .venv does not exist, install_client.bat makes it first, with the client.
-rem sk-raft -j (or --jupyter) runs this script when .venv has no JupyterLab,
+rem sk-raft -mode=jupyter runs this script when .venv has no JupyterLab,
 rem then starts JupyterLab from .venv. It needs the internet (pip gets
 rem JupyterLab from the Python Package Index). --no-pause: no pause at the
 rem end (sk-raft calls it so).
@@ -38,7 +38,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo JupyterLab is installed. To start it, type: sk-raft -j
+echo JupyterLab is installed. To start it, type: sk-raft -mode=jupyter
 echo.
 if not defined NOPAUSE pause
 exit /b 0

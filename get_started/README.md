@@ -4,10 +4,11 @@
 
 ```
 get_started/
-├── example1/ .. example6/               SK-RAFT client examples (src/main.py)
+├── example1/ .. example6/               SK-RAFT client examples (src/main.py, NOTEBOOK.ipynb)
 ├── speed_test/                          the time of the SK-RAFT functions (src/main.py)
 ├── list_devices.py                      lists the boards connected to the server
 ├── install_client.bat, .sh              installs the skraft client into .venv 
+├── install_jupyter.bat, .sh             installs JupyterLab into .venv, for the notebooks
 ├── open_terminal.bat, .sh               opens a terminal with .venv active
 └── hw/                                  Vivado project (create_project.tcl)
     ├── design_examples/                 design files: design_examples.zip and build output
@@ -114,4 +115,26 @@ Examples 1 to 5 inject faults until you press Enter. Then the example continues 
 Examples 1 and 2 correct each upset. Examples 3, 4, 5 and 6 program the FPGA again at the end.
 
 Each example programs the FPGA at the start. Thus you can run the examples in any order, also after you stop one with Ctrl+C. If you write your own script, program the FPGA first.
+
+### Run an example in JupyterLab
+
+Examples 1 to 6 also have a notebook, `NOTEBOOK.ipynb`, in the folder of the example. The notebook does the steps of `main.py` in cells, with the explanations of the README between them.
+
+1. Install JupyterLab into `.venv` one time. It needs internet access. On Windows, double-click `install_jupyter.bat` in this folder. On Linux, run `sh get_started/install_jupyter.sh` in the root folder of the examples. If `.venv` does not exist, the script installs the client first, with `install_client`.
+2. Start the SK-RAFT server in Jupyter mode:
+
+   ```
+   sk-raft -mode=jupyter
+   ```
+
+   The server also starts JupyterLab from `.venv`. If `.venv` has no JupyterLab, the server runs `install_jupyter` first. Server 1.0.3 does not have the Jupyter mode. With this server, start the server with `sk-raft`, and start JupyterLab yourself: in the terminal of `open_terminal`, type `jupyter lab`.
+3. In JupyterLab, open `get_started/exampleN/NOTEBOOK.ipynb`, and run the cells in order.
+
+The notebook is different from `main.py`:
+
+- Its first cells install the client from `api/python` into the kernel and extract the prebuilt design files.
+- It attaches to the board with the serial number `SERIAL_NUMBER`, not to the first board that the server lists. In the setup cell, set `SERIAL_NUMBER` to the serial number of your board (`python get_started/list_devices.py` shows it), and set `SK_RAFT_SERVER_IP` and `BOARD`.
+- Examples 1 to 5 do a fixed number of injections or trials, `N_OF_INJECTIONS`, and do not wait for the Enter key.
+- The paths of the design files are relative to the folder of the notebook.
+- No cell releases the board or closes the connection. To use the board from `main.py` or from another notebook, restart or shut down the kernel first.
 

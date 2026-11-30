@@ -44,6 +44,8 @@ python main.py
 | `PBLOCK_SIMPLEX` / `PBLOCK_TMR` | `"pblock_sngl_add"` / `"pblock_tmr_add"` | The two pblocks for the test, as the XDC file names them. |
 | `OP_LEN` | `4` | The operand width. It must be equal to the `op_len` generic of the design. |
 
+To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+
 ## Result
 
 Sample output of a run on a Basys 3 (shortened). The frame addresses, the bit counts and the error counts depend on the board, the build and the seed.

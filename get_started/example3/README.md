@@ -69,6 +69,8 @@ python main.py
 | `PATTERN` | `0xA5A5A5A5` | Part 2: the value that the script writes into each LUTRAM word. |
 | `PBLOCK_SR` / `PBLOCK_LUTRAM` | `"pblock_ff_sr_inst"` / `"pblock_LUTRAM"` | The pblocks for parts 1 and 2, as the XDC file names them. |
 
+To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+
 ## Result
 
 Sample output of a run on a Basys 3 (shortened). The frame addresses, the bit counts and the error counts depend on the board, the build and the seed.

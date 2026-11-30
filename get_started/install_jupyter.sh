@@ -5,7 +5,7 @@
 # Install JupyterLab into the virtual environment of the SK-RAFT Python
 # client, .venv, in the examples folder (the folder above this one). When
 # .venv does not exist, install_client.sh makes it first, with the client.
-# sk-raft -j (or --jupyter) runs this script when .venv has no JupyterLab,
+# sk-raft -mode=jupyter runs this script when .venv has no JupyterLab,
 # then starts JupyterLab from .venv. To run it yourself, in the examples
 # folder, type:
 #
@@ -32,4 +32,4 @@ if ! .venv/bin/python -m pip install jupyterlab; then
 fi
 
 echo ""
-echo "JupyterLab is installed. To start it, type: sk-raft -j"
+echo "JupyterLab is installed. To start it, type: sk-raft -mode=jupyter"
