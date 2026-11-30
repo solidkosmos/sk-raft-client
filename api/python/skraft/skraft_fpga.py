@@ -164,7 +164,8 @@ def _memory_from_kind(kind: int, requested: TargetMemory) -> TargetMemory:
     Parameters:
         kind (int): The wire target kind that the server returned.
         requested (TargetMemory): The memories of the request. A CRAM bit
-            of a request with ESSENTIAL_CRAM is an essential bit.
+            of a request with ESSENTIAL_CRAM and without CRAM is an
+            essential bit.
 
     Returns:
         TargetMemory: The memory that the upset hit: CRAM, ESSENTIAL_CRAM,
@@ -179,7 +180,8 @@ def _memory_from_kind(kind: int, requested: TargetMemory) -> TargetMemory:
     if kind in memories:
         return memories[kind]
     if kind == skraft_client_pb2.FPGA_TARGET_KIND_CRAM:
-        if requested & TargetMemory.ESSENTIAL_CRAM:
+        if requested & TargetMemory.ESSENTIAL_CRAM and \
+                not requested & TargetMemory.CRAM:
             return TargetMemory.ESSENTIAL_CRAM
         return TargetMemory.CRAM
     return requested
@@ -206,6 +208,7 @@ def _injection_options(
             the server.
     """
     return skraft_client_pb2.FpgaInjectionOptions(
+        include_cram=bool(target & TargetMemory.CRAM),
         essentials=bool(target & TargetMemory.ESSENTIAL_CRAM),
         include_flip_flops=bool(target & TargetMemory.FF),
         include_lutrams=bool(target & TargetMemory.LUTRAM),

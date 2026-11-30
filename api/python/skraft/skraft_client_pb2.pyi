@@ -508,7 +508,7 @@ class FpgaSeedOptions(_message.Message):
     def __init__(self, seed: _Optional[int] = ...) -> None: ...
 
 class FpgaInjectionOptions(_message.Message):
-    __slots__ = ("essentials", "include_flip_flops", "include_lutrams", "include_brams", "include_pblock", "pblock_name", "components")
+    __slots__ = ("essentials", "include_flip_flops", "include_lutrams", "include_brams", "include_pblock", "pblock_name", "components", "include_cram")
     ESSENTIALS_FIELD_NUMBER: _ClassVar[int]
     INCLUDE_FLIP_FLOPS_FIELD_NUMBER: _ClassVar[int]
     INCLUDE_LUTRAMS_FIELD_NUMBER: _ClassVar[int]
@@ -516,6 +516,7 @@ class FpgaInjectionOptions(_message.Message):
     INCLUDE_PBLOCK_FIELD_NUMBER: _ClassVar[int]
     PBLOCK_NAME_FIELD_NUMBER: _ClassVar[int]
     COMPONENTS_FIELD_NUMBER: _ClassVar[int]
+    INCLUDE_CRAM_FIELD_NUMBER: _ClassVar[int]
     essentials: bool
     include_flip_flops: bool
     include_lutrams: bool
@@ -523,7 +524,8 @@ class FpgaInjectionOptions(_message.Message):
     include_pblock: bool
     pblock_name: str
     components: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, essentials: bool = ..., include_flip_flops: bool = ..., include_lutrams: bool = ..., include_brams: bool = ..., include_pblock: bool = ..., pblock_name: _Optional[str] = ..., components: _Optional[_Iterable[str]] = ...) -> None: ...
+    include_cram: bool
+    def __init__(self, essentials: bool = ..., include_flip_flops: bool = ..., include_lutrams: bool = ..., include_brams: bool = ..., include_pblock: bool = ..., pblock_name: _Optional[str] = ..., components: _Optional[_Iterable[str]] = ..., include_cram: bool = ...) -> None: ...
 
 class FpgaSingleInjectionReport(_message.Message):
     __slots__ = ("target",)
