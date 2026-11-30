@@ -70,21 +70,24 @@ Enter the context manager.
 #### \_\_exit\_\_
 
 ```python
-def __exit__(*exc_info) -> None
+def __exit__(exc_type, exc, tb) -> None
 ```
 
 Leave the context manager and release the device.
 
+If the block raised an error, a failed release (for example after
+the server stopped) does not replace that error.
+
 **Arguments**:
 
-- `*exc_info` - Details of any exception raised inside the block.
-  They are not used.
+- `exc_type`, `exc`, `tb` - Details of any exception raised inside the
+  block.
   
 
 **Raises**:
 
 - `ConnectionFailedError` - If the server could not release the
-  device.
+  device, and the block did not raise an error.
 
 <a id="skraft.skraft_fpga.FpgaDevice.release"></a>
 
@@ -625,7 +628,8 @@ FpgaConfigureSeed RPC.
 def inject_random(
     target: TargetMemory,
     pblock: Optional[str] = None,
-    exclude_pblock: Optional[Iterable[str]] = None
+    exclude_pblock: Optional[Iterable[str]] = None,
+    component: Optional[str] = None
 ) -> FpgaRandomInjectionReport
 ```
 
@@ -646,6 +650,12 @@ the FpgaExcludePblocks and FpgaIncludePblocks RPCs.
   from the constraints (XDC) file, for example a set. If
   given, the upset is not injected into the bits of these
   pblocks. The exclusion applies to this call only.
+- `component` _Optional[str]_ - A component of the design hierarchy,
+  as in the net paths of the logic location (LL) file, for
+  example "top_component/sub_component". If given, the upset
+  is injected into a flip-flop of that component. The
+  component must be one or more whole levels of the path.
+  Use it with TargetMemory.FF only.
   
 
 **Returns**:
@@ -663,7 +673,9 @@ the FpgaExcludePblocks and FpgaIncludePblocks RPCs.
   the pblocks has not been uploaded.
 - `FrameAddressError` - If the server could not exclude the pblocks,
   or could not include them again.
-- `ConnectionFailedError` - If the server could not inject the upset.
+- `ConnectionFailedError` - If the server could not inject the upset,
+  for example because component is given with a target other
+  than TargetMemory.FF, or the component has no flip-flops.
   
 
 **Examples**:
@@ -673,6 +685,11 @@ the FpgaExcludePblocks and FpgaIncludePblocks RPCs.
   ...     TargetMemory.FF,
   ...     exclude_pblock={"pb_sr", "pb_sr2", "pb_sr3"},
   ... )
+  >>> report = dev.inject_random(
+  ...     TargetMemory.FF, component="top_component/sub_component",
+  ... )
+  >>> report.net_name
+  'top_component/sub_component/count_reg[3]'
 
 <a id="skraft.skraft_fpga.FpgaDevice.inject_exhaustive"></a>
 
@@ -1147,7 +1164,7 @@ FpgaDecodeFrameAddress RPC.
 #### xadc
 
 ```python
-def xadc(sensor: XadcSensorSelector | int) -> XadcSensor
+def xadc(sensor: XadcSensorSelector | int, /) -> XadcSensor
 ```
 
 Read an XADC sensor of the device.
@@ -1191,7 +1208,7 @@ values, can be read. Uses the FpgaXadcSensor RPC.
 #### xadc\_alarm
 
 ```python
-def xadc_alarm(alarm: XadcAlarmSelector | int) -> XadcAlarm
+def xadc_alarm(alarm: XadcAlarmSelector | int, /) -> XadcAlarm
 ```
 
 Read an XADC alarm threshold of the device.
@@ -1423,8 +1440,9 @@ def connect(cls,
 
 Create a client and open a connection to the server.
 
-After connecting, the server version is checked and a warning is
-printed if it does not match the version this client expects.
+After connecting, the client prints its version and the version of
+the server. It prints a warning if their major or minor versions
+differ (X.Y of X.Y.Z).
 
 The connection uses TLS when any of the TLS files is given. This is
 needed when the server is started with -tls-cert and -tls-key.

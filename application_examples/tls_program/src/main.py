@@ -15,15 +15,15 @@ authentication in the two directions:
 Then the example reserves one device, uploads a bitstream and programs
 the FPGA. It does nothing else.
 
-Start the server with the TLS files first:
+Start the server with the TLS files first. Give the full paths of the
+files, because the server runs in its own folder:
 
-    ./skraft-<version> -port 50051 -tls-cert server.crt \\
-        -tls-key server.key -tls-public-key client_public.pem
+    sk-raft -port 50051 -tls-cert <path>/server.crt \\
+        -tls-key <path>/server.key -tls-public-key <path>/client_public.pem
 
 README.md shows how to make the TLS files with OpenSSL.
 """
 
-import serial
 from skraft import Design, SkraftError, SkraftFpga
 
 # --------------------------------------------------------------------------- #
@@ -34,9 +34,9 @@ from skraft import Design, SkraftError, SkraftFpga
 SK_RAFT_SERVER_IP = "127.0.0.1"
 SK_RAFT_SERVER_PORT = 50051
 
-# The TLS files of the client. The paths are relative to src/. Run the
-# script from that folder.
-CERTS_DIR = "certs"
+# The TLS files of the client, in certs/ next to src/ (refer to README.md).
+# The paths are relative to src/. Run the script from that folder.
+CERTS_DIR = "../certs"
 # The certificate of the server. It holds the public key of the server.
 # The client uses it to verify the server.
 SERVER_CERT = f"{CERTS_DIR}/server.crt"
