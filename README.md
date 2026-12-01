@@ -4,55 +4,72 @@
   <img alt="SK-RAFT by SolidKosmos" src="docs/images/sk-raft-logo-light-bg.svg">
 </picture>
 
-# SK-RAFT: FPGA fault injection for AMD-Xilinx devices
+# SK-RAFT: An EDA tool for emulating SEUs in digital designs implemented on AMD-Xilinx programmable FPGA devices
 
 [![Latest release](https://img.shields.io/github/v/release/solidkosmos/sk-raft-client?label=release)](https://github.com/solidkosmos/sk-raft-client/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.md)
 [![Documentation](https://img.shields.io/badge/docs-solidkosmos.github.io-informational)](https://solidkosmos.github.io/)
 
-SK-RAFT is an EDA software tool for fault injection in AMD-Xilinx FPGAs. It emulates single-event upsets (SEUs).
+SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digital circuits implemented on AMD-Xilinx programmable FPGA devices (Field-Programmable Gate Arrays). The user connects SK-RAFT software to the FPGA via JTAG and performs any kind of reliability analysis required to understand and evaluate the effects of radiation-induced bitflips in the implemented circuit.  
+
+## How to get started?  
+
+1. **Request a 30-day Free Trial (full features, no limitations)**: [https://solidkosmos.gr/#try](https://solidkosmos.gr/#try).
+2. Install SK-RAFT
+3. Run our  [*JupyterLab* ](.\jupyter_lab\README.md) examples in *JupyterLab* or run them as standalone Python scripts from the command line.
+
+The following shows a hello world example, all written in a Python script: a simplex (no redundancy) and a TMR-based adder (get started [example 2](get_started/example2/README.md)).
+
+![example2_bscan_adder_top_abstract](.\get_started\example2\images\example2_bscan_adder_top_abstract.svg)
 
 ![SK-RAFT runs fault injection trials on a Basys 3. In each trial, it flips one essential bit of a simplex adder and one essential bit of a TMR adder. The simplex adder gives wrong results in approximately 45% of the trials. The TMR adder gives wrong results in approximately 2.6% of the trials.](docs/images/sk-raft-demo.gif)
 
-The demo uses [example 2](get_started/example2/README.md). In each trial, SK-RAFT injects one fault into a random essential bit of a simplex adder and one fault into a random essential bit of a TMR adder. Then the script examines the results of the two adders. The vulnerability factor (VF) of an adder is the number of trials with wrong results, divided by the number of trials.
+In each trial, SK-RAFT injects one fault (bitflip) into an essential bit of the simplex adder and one fault into a random essential bit of the TMR adder. The Python script then examines the SEU vulnerability of each adder, using the vulnerability factor (VF) metric:
 
-This repository contains open-source getting-started examples for the SK-RAFT server. The SK-RAFT server is proprietary SolidKosmos software and requires a valid trial or commercial licence.
+VF = # wrong results / # injected faults (bitflips)
 
-**Request Free Trial:**  [https://solidkosmos.gr/#try](https://solidkosmos.gr/#try).
+This repository contains many open-source examples, from hello-world examples to real fault-injection campaigns on a RISC-V processor. 
 
-## Main functions
+## Features
 
-- **Injection into the configuration RAM (CRAM).** The CRAM contains the FPGA configuration: CLBs, DSPs, clock managers, IOBs, and all other configurable resources. SK-RAFT can inject faults into all of the CRAM. 
-- **Injection into the application RAM (ARAM).** The ARAM contains the design data during operation: the contents of the BRAMs, the flip-flops, and the LUTRAM. 
-- **Targeted fault injection.** SK-RAFT can limit the injection to:
-  - The essential bits of the design.
-  - The essential bits of a specific Pblock.
-  - The application memories of selected components in your RTL hierarchy.
-- **Essential-bit analysis.** SK-RAFT reads the Vivado-generated EBD file and finds the essential bits of the design or specific Pblocks.
-- **Full BSCAN support.** Your script can write inputs to the design and read outputs from the design through the BSCAN user registers (USER1 to USER4). A register can have any number of bits. It does not have to be a whole number of bytes.
-- **Readback scrubbing through JTAG.** Your script can scrub the CRAM from outside the FPGA: it reads back the frames and writes the frames that changed back, through JTAG (refer to [`readback_scrubbing`](application_examples/readback_scrubbing/README.md)). This function helps during radiation tests.
-- **Programmer.** SK-RAFT can program the FPGA with a bitstream.
-- **XADC and System Monitor access.** SK-RAFT can read the temperature and voltage sensors of the XADC (7 series) and of the System Monitor (UltraScale, UltraScale+) through JTAG. It can also set and clear their alarms.
-- **TLS connection.** The client can connect to the SK-RAFT server through TLS, with the certificates of the server and of the client.
-- **Readback with GCAPTURE.** SK-RAFT can read back the FPGA's configuration frames. With GCAPTURE, the readback also contains the current values of the flip-flops.
+- Fault Injection in 
+
+  - Configuration RAM (CRAM) of any programmable tile, including CLBs, DSPs, BRAMs, IOBs, and the routing resources. CRAM stores the bits that define the digital design's functionality.
+  - Application RAM (ARAM), which is the memory that keeps the state of the circuit while operating, i.e., Flip Flop (FF), BRAM, and LUTRAM contents
+
+- Targeted faults into
+
+  - Only the Essential CRAM bits (Ebits) that can corrupt the implemented circuit. In this way, the user does not need to spend time injecting and testing faults in unused programmable resources. This saves testing time.  
+
+  - Specific PBLOCKs. The user can floorplan the design and target faults in the components of any PBLOCK. 
+
+  - ARAM (FF, BRAM, and LUTRAM) of any component specified in a hierarchical RTL design.
+
+- Sending and receiving data via BSCAN:
+
+  - Users can provide test vectors and retrieve data from a circuit via the BSCAN primitive. This allows you to check whether a bit-flip fault in a targeted memory propagates to the output and becomes an observable error.
+
+- External configuration memory scrubbing
+
+See all features in [SK-RAFT-main-functions.md](docs/SK-RAFT-main-functions.md).
 
 ## How SK-RAFT operates
 
-SK-RAFT is a server:
+SK-RAFT follows a server-client operating model:
 
-- On one side, the server connects to the AMD-Xilinx FPGA through FTDI JTAG (a USB JTAG cable).
-- On the other side, the server receives gRPC requests from clients through TCP/IP.
+- Server side: The SK-RAFT server connects to an AMD-Xilinx FPGA through FTDI JTAG (a USB JTAG cable).
+- Client side: A client (all Python-based examples in this repository) performs gRPC requests to the server through TCP/IP. 
 
-To inject a fault, your script sends a gRPC request to the server. The server does the operation on the FPGA through JTAG. Then the server sends the result back to your script. The server and your script can be on the same computer (`127.0.0.1`) or on different computers.
+For example, to inject a fault, your script sends a gRPC request to the server. The server does the operation on the FPGA through JTAG. Then the server sends the result back to your script. The server and your script can be on the same computer (localhost - `127.0.0.1`) or on different computers.
 
 ![Architecture of SK-RAFT. Your script and the skraft client send gRPC requests over TCP/IP to the SK-RAFT server. The server returns the results. The server connects over JTAG (USB) to the FPGA board, which has configuration memory, application memory, and a BSCAN interface to the user design.](docs/images/sk-raft-architecture.svg)
 
-The `skraft` Python client in this repository sends the gRPC requests for you. A typical script does these steps:
+A typical `skraft` Python client does these steps:
 
 1. Connect to the server: `SkraftFpga.connect(ip, port)`.
 2. Reserve the board with its serial number: `client.attach(serial_number)`. To find the serial numbers of the connected boards, use `client.get_devices()`.
 3. Upload the design files (bitstream, EBD, LL and XDC files) to the server: `dev.upload_design_to_server(design)`.
-4. Program the FPGA with an uploaded design: `dev.program_fpga(design)`. The server keeps each uploaded design. Thus, you can upload several designs, and then program the one to use.
+4. Program the FPGA with an uploaded design: `dev.program_fpga(design)`. The server keeps each uploaded design. This lets you upload several designs and then program the one you want to use.
 5. Inject faults, for example: `dev.inject_random(TargetMemory.ESSENTIAL_CRAM)`.
 6. Read the effect of the faults, for example through BSCAN: `dev.read_bscan(...)`.
 
@@ -74,8 +91,8 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
 
 ## Quick start
 
-1. Install the SK-RAFT server and activate its licence. Connect the licence dongle, if you use one, and the FPGA board (its USB JTAG cable) to the server computer. Close the Vivado Hardware Manager (`hw_server`): only one program can use a JTAG cable at a time.
-2. Start the server: type `sk-raft` in a terminal, on Windows or on Linux. If the server does not see the board, refer to the troubleshooting chapter of the SK-RAFT Server User Manual.
+1. Install the SK-RAFT server and activate its licence. Connect the licence dongle (if you use a hardware license instead of a software-based one) and the FPGA board (via its USB JTAG cable) to the server computer. Close the Vivado Hardware Manager (`hw_server`): only one program can use a JTAG cable at a time.
+2. Start the server: Open `SK-RAFT 1.0.10` server on Windows or on Linux (``sk-raft installation-path/sk-raft``). If the server does not see the board, refer to the troubleshooting chapter of the SK-RAFT Server User Manual.
 
    To run the educational notebooks in [`jupyter_lab`](jupyter_lab/README.md), start the server with the Jupyter flag, `sk-raft -mode=jupyter`: the server also starts JupyterLab. To run the standard examples in [`get_started`](get_started/README.md), start the server without the flag, `sk-raft`.
 
@@ -155,11 +172,11 @@ sk-raft-client/
 └── install_jupyter.bat, .sh              Installs JupyterLab into .venv
 ```
 
-## Installation
+## Setting up your virtual environment and SK-RAFT Python package
 
-The `skraft` Python client is not on PyPI. The SK-RAFT setup installs it: your examples folder has a virtual environment, `.venv`, with the client from `api/python` in it.
+The `skraft` Python package is not on PyPI. The SK-RAFT setup installs it: your examples folder has a virtual environment, `.venv`, with the client from `api/python` in it.  See [`./api/python/offline_bundle`](./api/python/offline_bundle)
 
-### Open a terminal with the client
+### How to run an example in a terminal?
 
 On Windows, double-click `get_started\open_terminal.bat`. It opens a Command Prompt in the root folder of the examples, with `.venv` active.
 
@@ -171,26 +188,19 @@ sh get_started/open_terminal.sh
 
 The script opens a shell with `.venv` active. Type `exit` to leave it.
 
-### Install the client in a clone from GitHub
+### How do I set up the virtual environment myself?
 
-A clone of this repository from GitHub has no `.venv`. Install the client one time with `create_environment` in the root folder of the repository. It makes `.venv` in the root folder of the repository and installs the client from `api/python` into it. It needs Python 3.9 or a later version and internet access.
+Run `create_environment` in the `sk-raft-client` folder. It creates a .venv in the root folder and installs the client from `api/python` into it. 
 
-- On Windows, double-click `create_environment.bat`.
-- On Linux, in the root folder of the repository, run `sh create_environment.sh`. On Ubuntu and Debian, the script needs the `python3-venv` package (`sudo apt install python3-venv`).
+- On Windows, double-click `create_environment.bat`. On Linux, in the root folder of the repository, run `sh create_environment.sh`. 
+- On Ubuntu and Debian, the script needs the `python3-venv` package (`sudo apt install python3-venv`).
+- The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `install_jupyter.bat` (Windows) or `sh install_jupyter.sh` (Linux), in the root folder of the repository. Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
 
-Then open a terminal with the client, as above. If `.venv` does not exist, `open_terminal` installs the client first.
+The examples in `get_started`, `application_examples` and `real_campaigns` run in this terminal.
 
-The examples in `get_started`, `application_examples` and `real_campaigns` run in this terminal. Some application examples and campaigns need more packages, for example `pyserial`. Their README gives the `pip install` command.
+The `create_environment` script simply executes the following
 
-### JupyterLab for the notebooks
-
-The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `install_jupyter.bat` (Windows) or `sh install_jupyter.sh` (Linux), in the root folder of the repository. Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
-
-### Install with commands
-
-The SK-RAFT installation comes with a virtual environment that has the client installed. You need the commands below only to make a new virtual environment with the client, for example for your own project. Use the commands of your shell.
-
-Linux:
+Linux: 
 
 ```bash
 cd your-project
@@ -217,30 +227,26 @@ python -m venv .venv
 pip install C:\path\to\api\python
 ```
 
-If PowerShell stops at `Activate.ps1` with the error "running scripts is disabled on this system", the execution policy of Windows blocks PowerShell scripts. Run this command one time in PowerShell, then activate again. It changes the policy only for your Windows user, and it does not need administrator rights:
+If PowerShell stops at `Activate.ps1` with the error "running scripts is disabled on this system", Windows execution policy is blocking PowerShell scripts. Run this command one time in PowerShell, then activate again. It changes the policy only for your Windows user, and it does not need administrator rights:
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-If a group policy of your organization sets the execution policy, you cannot change it. Then use Command Prompt, or use the Python of the virtual environment without activation: `.venv\Scripts\python -m pip install C:\path\to\api\python`, then `.venv\Scripts\python main.py`.
+If a group policy of your organisation sets the execution policy, you cannot change it. Then use Command Prompt, or use the Python of the virtual environment without activation: `.venv\Scripts\python -m pip install C:\path\to\api\python`, then `.venv\Scripts\python main.py`.
 
 To use local changes to the client without a new installation, use `pip install -e /path/to/api/python`.
 
-### Installation without internet access
-
-See [`./api/python/offline_bundle`](./api/python/offline_bundle)
-
 ## Compatibility
 
-The client and the SK-RAFT server have separate versions, in the form MAJOR.MINOR.PATCH. A server works with each client of the same MAJOR version whose MAJOR.MINOR is not newer than the MAJOR.MINOR of the server. The PATCH numbers do not matter. For example, server 1.4.2 works with clients 1.0.x to 1.4.x, also with client 1.4.5. It does not work with client 1.5.0 or with client 2.0.0.
+The client and the SK-RAFT server have separate versions, in the form MAJOR.MINOR.PATCH. A server works with each client of the same MAJOR version whose MAJOR.MINOR is not newer than the MAJOR.MINOR of the server. The PATCH numbers do not matter. For example, server 1.4.2 works with clients 1.0.x to 1.4.x, including 1.4.5. It does not work with client 1.5.0 or with client 2.0.0.
 
 - The version of the client: `pip show skraft`.
 - The version of the server: `sk-raft -v`, or `client.version()` from a script.
 
 When the client connects, it prints its version and the version of the server. It prints a warning when their major or minor versions (X.Y of X.Y.Z) differ.
 
-The changes of each version are in [`CHANGELOG.md`](CHANGELOG.md).
+Changes for each version are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Documentation
 
