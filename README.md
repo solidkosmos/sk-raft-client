@@ -148,9 +148,11 @@ sk-raft-client/
 ├── application_examples/                 Example designs and scripts for specific use cases
 ├── auxiliary_components/                 Reusable BSCAN registers, safe clock, BRAM hold pass
 ├── docs/                                 Concepts, guidelines and cheat sheet
-├── get_started/                          Example designs and scripts, client install scripts
+├── get_started/                          Example designs and scripts, open_terminal
 ├── jupyter_lab/                          Jupyter notebooks that teach SK-RAFT step by step
-└── real_campaigns/                       Complete fault-injection campaigns
+├── real_campaigns/                       Complete fault-injection campaigns
+├── create_environment.bat, .sh           Installs the skraft client into .venv
+└── install_jupyter.bat, .sh              Installs JupyterLab into .venv
 ```
 
 ## Installation
@@ -171,10 +173,10 @@ The script opens a shell with `.venv` active. Type `exit` to leave it.
 
 ### Install the client in a clone from GitHub
 
-A clone of this repository from GitHub has no `.venv`. Install the client one time with the scripts in `get_started`. They make `.venv` in the root folder of the repository and install the client from `api/python` into it. They need Python 3.9 or a later version and internet access.
+A clone of this repository from GitHub has no `.venv`. Install the client one time with `create_environment` in the root folder of the repository. It makes `.venv` in the root folder of the repository and installs the client from `api/python` into it. It needs Python 3.9 or a later version and internet access.
 
-- On Windows, double-click `get_started\install_client.bat`.
-- On Linux, in the root folder of the repository, run `sh get_started/install_client.sh`. On Ubuntu and Debian, the script needs the `python3-venv` package (`sudo apt install python3-venv`).
+- On Windows, double-click `create_environment.bat`.
+- On Linux, in the root folder of the repository, run `sh create_environment.sh`. On Ubuntu and Debian, the script needs the `python3-venv` package (`sudo apt install python3-venv`).
 
 Then open a terminal with the client, as above. If `.venv` does not exist, `open_terminal` installs the client first.
 
@@ -182,7 +184,7 @@ The examples in `get_started`, `application_examples` and `real_campaigns` run i
 
 ### JupyterLab for the notebooks
 
-The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `get_started\install_jupyter.bat` (Windows) or `sh get_started/install_jupyter.sh` (Linux). Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
+The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `install_jupyter.bat` (Windows) or `sh install_jupyter.sh` (Linux), in the root folder of the repository. Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
 
 ### Install with commands
 

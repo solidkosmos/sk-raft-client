@@ -27,8 +27,8 @@ Start with `00_start_here.ipynb`.
 ## Run JupyterLab
 
 1. Install JupyterLab in the virtual environment `.venv` of the examples folder, one time. The SK-RAFT setup installs the `skraft` client in this environment. The installation needs internet access.
-   - Windows: double-click `get_started\install_jupyter.bat`.
-   - Linux: in the examples folder, type `sh get_started/install_jupyter.sh`.
+   - Windows: double-click `install_jupyter.bat` in the examples folder.
+   - Linux: in the examples folder, type `sh install_jupyter.sh`.
 2. Connect the board to the server computer through its USB JTAG cable. Close the Vivado Hardware Manager: only one program can use a JTAG cable at a time.
 3. Start the SK-RAFT server and JupyterLab together. Type in a terminal:
 

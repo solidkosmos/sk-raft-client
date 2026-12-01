@@ -8,13 +8,13 @@
 #   sh get_started/open_terminal.sh
 #
 # Type exit to leave it. When the client is not installed yet,
-# install_client.sh installs it first.
+# create_environment.sh in the examples folder installs it first.
 set -u
 
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 if [ ! -f .venv/bin/activate ]; then
-    sh get_started/install_client.sh || exit 1
+    sh create_environment.sh || exit 1
     echo ""
 fi
 
