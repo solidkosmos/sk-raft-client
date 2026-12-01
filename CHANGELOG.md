@@ -9,7 +9,7 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 - Exhaustive injection one location at a time: `FpgaDevice.exhaustive_start` finds the locations of the selected memories, and each `FpgaDevice.inject_next` injects the next location. `inject_next` returns an `FpgaExhaustiveInjectionReport`, with the position in the run (`done`, `total`, `finished`). By default, the server corrects the upset of the previous `inject_next` first. With `accumulate=True`, the upset stays. `FpgaDevice.exhaustive_position` gives the position.
 - Excluded locations: `FpgaDevice.set_excluded_locations` sets the bits, the words and the frames (`FaultLocation`) that `inject_random`, `exhaustive_start` and the bit counts must not use. `FpgaDevice.excluded_locations` returns them. They do not apply to `inject_at`.
 - `FpgaDevice.clear_configuration` clears the configuration memory of the device with JPROGRAM. The server forgets the programmed design, but keeps the uploaded designs.
-- These functions need a server with their RPCs (see "Protocol" below). Server 1.0.3 does not have them: the calls fail with the gRPC status `UNIMPLEMENTED`.
+- These functions need a server with their RPCs (see "Protocol" below). On a server without these RPCs, the calls fail with the gRPC status `UNIMPLEMENTED`.
 
 ### Protocol
 
@@ -17,7 +17,8 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 
 ### Examples
 
-- `get_started/install_jupyter.bat` and `.sh` install JupyterLab into `.venv`, for the notebooks of examples 1 to 6 (`NOTEBOOK.ipynb`). A server with the Jupyter mode (`sk-raft -mode=jupyter`) also starts JupyterLab. The `get_started` README tells how to run a notebook, and how it is different from `main.py`.
+- `jupyter_lab`: a new folder with ten Jupyter notebooks, `00_start_here` to `09_xadc_sensors`, that teach SK-RAFT step by step on the prebuilt designs of `get_started`. They replace the notebooks of examples 1 to 6 (`get_started/exampleN/NOTEBOOK.ipynb`), which are removed. The README of each example names the notebook of its subject.
+- `get_started/install_jupyter.bat` and `.sh` install JupyterLab into `.venv`, for the notebooks. A server with the Jupyter mode (`sk-raft -mode=jupyter`) also starts JupyterLab.
 - `get_started/speed_test`: a new test that measures the time of the main SK-RAFT functions on the design of example 4 (`brams_top`): the programming, the frame reads and writes, the full readback, the flip-flop and BRAM injections, and the CRAM and essential CRAM scrubbing.
 - Removed the application example `mmcm_drp_interface`.
 - Renamed the application example `sem_arbitration` to `sem_design_test`, with its Vivado projects and its top entities (`sem_design_test_7series`, `sem_design_test_us`).

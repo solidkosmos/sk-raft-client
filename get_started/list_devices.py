@@ -5,9 +5,8 @@
 
 The script prints the serial number and the part number of each board.
 The main.py of each example attaches to the first board that the server
-lists, so connect only the target board. The notebook (NOTEBOOK.ipynb) of
-an example attaches to the board of SERIAL_NUMBER: set it to the serial
-number of your board.
+lists, so connect only the target board. The notebooks in jupyter_lab/
+attach to the board of SERIAL_NUMBER, or to the first board if it is None.
 
 Usage: python list_devices.py
 """

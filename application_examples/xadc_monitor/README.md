@@ -74,6 +74,8 @@ python main_zuboard_1cg.py   # ZUBoard 1CG
 | `ZYNQ` | `True` in `main_zedboard.py`, `False` in the other scripts | `True` adds the PS supplies (`vpint`, `vpaux`, `vddr`). Set it only for a Zynq-7000 device. The server reads these sensors only in Zynq-7000 devices: on other devices, the script stops with an error. |
 | `READ_PERIOD_S` | `1.0` | The time between two reads, in seconds. |
 
+The notebook `09_xadc_sensors` in [`jupyter_lab`](../../jupyter_lab/README.md) teaches the same subject step by step.
+
 ## Result
 
 The script only reads the sensors. It does not change the configuration of the FPGA. Thus you can run it before or after the other examples, with no reprogramming.

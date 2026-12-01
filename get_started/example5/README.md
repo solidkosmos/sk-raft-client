@@ -56,7 +56,7 @@ python main.py
 | `COMPONENT` | `"bscan_u1_operands"` | The full path of the component, as part 1 prints it. |
 | `INJECTION_PERIOD_S` | `0.5` | The time between two upsets, in seconds. |
 
-To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+The notebook `05_application_memory` in [`jupyter_lab`](../../jupyter_lab/README.md) teaches the same subject step by step.
 
 ## Result
 
@@ -64,7 +64,7 @@ Sample output of a run on a Basys 3. The frame addresses and the flip-flops depe
 
 ```
 Example 5: the components of the design, and random flip-flop upsets in one component
-SK-RAFT client 1.0.0, server 1.0.3
+SK-RAFT client 1.x.x, server 1.x.x
 Programmed 210183BA2524A.
 
 3 top-level components:

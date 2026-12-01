@@ -69,7 +69,7 @@ python main.py
 | `PATTERN` | `0xA5A5A5A5` | Part 2: the value that the script writes into each LUTRAM word. |
 | `PBLOCK_SR` / `PBLOCK_LUTRAM` | `"pblock_ff_sr_inst"` / `"pblock_LUTRAM"` | The pblocks for parts 1 and 2, as the XDC file names them. |
 
-To run the example in JupyterLab, open `NOTEBOOK.ipynb` in this folder. Refer to [Run an example in JupyterLab](../README.md#run-an-example-in-jupyterlab).
+The notebook `05_application_memory` in [`jupyter_lab`](../../jupyter_lab/README.md) teaches the same subject step by step.
 
 ## Result
 
