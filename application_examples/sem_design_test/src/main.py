@@ -367,7 +367,10 @@ def run(dev: FpgaDevice, sem: SemUart, number: int) -> None:
     if "O>" not in sem.wait_for("O>"):
         raise RuntimeError(f"the SEM did not start in {WAIT_S} s")
 
+    # The seed of SK-RAFT for its random picks, and the seed of Python for
+    # the random picks of the script (experiment 3).
     dev.configure_seed(SEED)
+    random.seed(SEED)
     injected = caught = 0
     for n in range(1, experiment.rounds + 1):
         if experiment.rounds > 1:

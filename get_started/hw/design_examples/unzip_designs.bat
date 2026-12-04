@@ -15,9 +15,12 @@ if not exist "%ZIP%" (
     exit /b 1
 )
 
-where tar >nul 2>&1
-if %errorlevel%==0 (
-    tar -xf "%ZIP%"
+rem The tar of Windows (bsdtar) opens ZIP files. Another tar on the PATH,
+rem for example GNU tar of Git, MSYS2 or Cygwin, cannot. Thus call the
+rem tar of Windows by its full path.
+set "TAR=%SystemRoot%\System32\tar.exe"
+if exist "%TAR%" (
+    "%TAR%" -xf "%ZIP%"
 ) else (
     powershell -NoProfile -Command "Expand-Archive -Force -LiteralPath '%ZIP%' -DestinationPath '.'"
 )

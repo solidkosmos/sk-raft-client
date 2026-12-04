@@ -12,8 +12,10 @@ The SK-RAFT server is proprietary SolidKosmos software and needs a trial or comm
 
 ## Install
 
+The client is not on PyPI. The SK-RAFT setup installs it in the virtual environment `.venv` of the examples folder. To install it yourself, in the root folder of [sk-raft-client](https://github.com/solidkosmos/sk-raft-client), type:
+
 ```bash
-pip install skraft
+pip install api/python
 ```
 
 The client needs Python 3.9 or a later version.

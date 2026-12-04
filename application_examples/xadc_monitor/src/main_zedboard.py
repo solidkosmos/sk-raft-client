@@ -90,7 +90,16 @@ stop = threading.Event()
 
 def watch_for_enter() -> None:
     stop.clear()
-    threading.Thread(target=lambda: (input(), stop.set()), daemon=True).start()
+    threading.Thread(target=wait_for_enter, daemon=True).start()
+
+
+def wait_for_enter() -> None:
+    try:
+        input()
+    except EOFError:
+        # No input (stdin is closed): stop after the first reading.
+        pass
+    stop.set()
 
 
 # The script writes the lines again in place with ANSI escape sequences.

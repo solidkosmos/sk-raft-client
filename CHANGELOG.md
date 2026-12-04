@@ -25,6 +25,10 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 - Removed the application example `mmcm_drp_interface`.
 - Renamed the application example `sem_arbitration` to `sem_design_test`, with its Vivado projects and its top entities (`sem_design_test_7series`, `sem_design_test_us`).
 - The hardened NEORV32 SoC (`test_neo_hardened`) moved from `application_examples/` to the new folder `real_campaigns/`.
+- `sem_design_test` and the ZedBoard and ZUBoard scripts of `xadc_monitor` find the board by its part number and attach to it. Set the part number (`part_number` of the board in `sem_design_test`, `PART_NUMBER` in `xadc_monitor`), not a serial number.
+- `sem_design_test`: experiment 3 also sets the seed of the Python random generator, so that each run injects the same bits.
+- `xadc_monitor`: when the standard input is closed, the scripts stop after the first reading. Before, they did not stop.
+- `get_started/hw/design_examples/unzip_designs.bat` calls the tar of Windows by its full path. Before, a GNU tar first on the PATH (Git, MSYS2, Cygwin) could not open the ZIP file.
 
 ### Documentation
 
