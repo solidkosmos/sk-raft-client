@@ -7,8 +7,6 @@ get_started/
 ├── example1/ .. example6/               SK-RAFT client examples (src/main.py)
 ├── speed_test/                          the time of the SK-RAFT functions (src/main.py)
 ├── list_devices.py                      lists the boards connected to the server
-├── open_terminal.bat, .sh               opens a terminal with .venv active (it runs
-│                                        ../create_environment first if .venv is missing)
 └── hw/                                  Vivado project (create_project.tcl)
     ├── design_examples/                 design files: design_examples.zip and build output
     ├── sources_1/new/                   VHDL sources
@@ -33,7 +31,7 @@ Each example operates with one design. The README of each example shows how to c
 ## Requirements
 
 - Tested with Vivado 2025.2. 
-- Python 3.9 or a later version, with the `skraft` package (`api/python`). The SK-RAFT setup installs it in the virtual environment `.venv` of the examples folder. Open a terminal for the examples with `open_terminal.bat` in this folder (Windows), or with `sh get_started/open_terminal.sh` in the root folder of the examples (Linux). In a clone of the repository from GitHub, install the client first with `create_environment.bat` or `sh create_environment.sh`, in the root folder of the repository. Refer to [Installation](../README.md#installation).
+- Python 3.9 or a later version, with the `skraft` package (`api/python`). The SK-RAFT setup installs it in the virtual environment `.venv` of the examples folder. Open a terminal for the examples with `open_terminal.bat` in the `scripts` folder of the repository (Windows), or with `sh scripts/open_terminal.sh` in the root folder of the examples (Linux). In a clone of the repository from GitHub, install the client first with `scripts\create_environment.bat` or `sh scripts/create_environment.sh`. Refer to [Installation](../README.md#installation).
 - SK-RAFT server
 - Target FPGA board connected via JTAG to the SK-RAFT server.
 - The design files are listed in each example's README. The script uploads these files to the server.

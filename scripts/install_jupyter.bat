@@ -3,9 +3,9 @@ rem SPDX-License-Identifier: Apache-2.0
 rem Copyright (C) 2026 SOLIDKOSMOS S.A.
 rem
 rem Install JupyterLab into the virtual environment of the SK-RAFT Python
-rem client, .venv, in the examples folder (the folder of this script). When
-rem .venv does not exist, create_environment.bat makes it first, with the
-rem client.
+rem client, .venv, in the examples folder (the folder above the scripts
+rem folder of this script). When .venv does not exist, create_environment.bat
+rem makes it first, with the client.
 rem sk-raft -mode=jupyter runs this script when .venv has no JupyterLab,
 rem then starts JupyterLab from .venv. It needs the internet (pip gets
 rem JupyterLab from the Python Package Index). --no-pause: no pause at the
@@ -14,9 +14,9 @@ setlocal
 set "NOPAUSE="
 if /i "%~1"=="--no-pause" set "NOPAUSE=1"
 
-cd /d "%~dp0."
+cd /d "%~dp0.."
 if errorlevel 1 (
-    echo Error: cannot open the examples folder %~dp0
+    echo Error: cannot open the examples folder %~dp0..
     if not defined NOPAUSE pause
     exit /b 1
 )

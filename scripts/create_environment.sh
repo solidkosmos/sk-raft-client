@@ -3,22 +3,23 @@
 # Copyright (C) 2026 SOLIDKOSMOS S.A.
 #
 # Install the SK-RAFT Python client (api/python) into a virtual environment,
-# .venv, in the examples folder (the folder of this script). Do this one time,
-# after the installation of SK-RAFT. In the examples folder, type:
+# .venv, in the examples folder (the folder above the scripts folder of this
+# script). Do this one time, after the installation of SK-RAFT. In the
+# examples folder, type:
 #
-#   sh create_environment.sh
+#   sh scripts/create_environment.sh
 #
 # It needs Python 3.9 or a later version with its venv module, and the
 # internet (pip gets grpcio and protobuf from the Python Package Index). Then
-# type sh get_started/open_terminal.sh to use the client.
+# type sh scripts/open_terminal.sh to use the client.
 set -u
 
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 if [ ! -f api/python/pyproject.toml ]; then
     echo "Error: there is no api/python in $here. This script must stay in" \
-        "the root folder of the SK-RAFT client, next to the api" \
-        "folder. Do not copy it to another place." >&2
+        "the scripts folder of the SK-RAFT client. Do not copy it to" \
+        "another place." >&2
     exit 1
 fi
 if ! command -v python3 >/dev/null 2>&1; then
@@ -53,4 +54,4 @@ fi
 
 echo ""
 echo "The SK-RAFT Python client is installed."
-echo "To use it, type: sh \"$here/get_started/open_terminal.sh\""
+echo "To use it, type: sh \"$here/scripts/open_terminal.sh\""

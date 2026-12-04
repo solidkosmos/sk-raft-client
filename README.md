@@ -127,7 +127,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    | `-mode=gui` | The server also starts the web GUI. |
 
    `sk-raft -v` prints the version of the server. The server writes its log, `skraft.log`, and its cache in `%LOCALAPPDATA%\SolidKosmos\sk-raft` on Windows and in `~/.local/share/SolidKosmos/sk-raft` on Linux.
-3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `get_started\open_terminal.bat`. On Linux, run `sh get_started/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
+3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `scripts\open_terminal.bat`. On Linux, run `sh scripts/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
 4. Make sure that the server finds your board:
 
    ```bash
@@ -167,11 +167,13 @@ sk-raft-client/
 ├── application_examples/                 Example designs and scripts for specific use cases
 ├── auxiliary_components/                 Reusable BSCAN registers, safe clock, BRAM hold pass
 ├── docs/                                 Concepts, guidelines and cheat sheet
-├── get_started/                          Example designs and scripts, open_terminal
+├── get_started/                          Example designs and scripts
 ├── jupyter_lab/                          Jupyter notebooks that teach SK-RAFT step by step
 ├── real_campaigns/                       Complete fault-injection campaigns
-├── create_environment.bat, .sh           Installs the skraft client into .venv
-└── install_jupyter.bat, .sh              Installs JupyterLab into .venv
+└── scripts/                              Setup and terminal scripts:
+    ├── create_environment.bat, .sh       installs the skraft client into .venv
+    ├── install_jupyter.bat, .sh          installs JupyterLab into .venv
+    └── open_terminal.bat, .sh            opens a terminal with .venv active
 ```
 
 ## Setting up your virtual environment and SK-RAFT Python package
@@ -180,23 +182,23 @@ The `skraft` Python package is not on PyPI. The SK-RAFT setup installs it: your 
 
 ### How to run an example in a terminal?
 
-On Windows, double-click `get_started\open_terminal.bat`. It opens a Command Prompt in the root folder of the examples, with `.venv` active.
+On Windows, double-click `scripts\open_terminal.bat`. It opens a Command Prompt in the root folder of the examples, with `.venv` active.
 
 On Linux, in the root folder of the examples:
 
 ```bash
-sh get_started/open_terminal.sh
+sh scripts/open_terminal.sh
 ```
 
 The script opens a shell with `.venv` active. Type `exit` to leave it.
 
 ### How do I set up the virtual environment myself?
 
-Run `create_environment` in the `sk-raft-client` folder. It creates a .venv in the root folder and installs the client from `api/python` into it. 
+Run `create_environment` in the `scripts` folder of `sk-raft-client`. It creates a .venv in the root folder and installs the client from `api/python` into it. 
 
-- On Windows, double-click `create_environment.bat`. On Linux, in the root folder of the repository, run `sh create_environment.sh`. 
+- On Windows, double-click `scripts\create_environment.bat`. On Linux, in the root folder of the repository, run `sh scripts/create_environment.sh`. 
 - On Ubuntu and Debian, the script needs the `python3-venv` package (`sudo apt install python3-venv`).
-- The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `install_jupyter.bat` (Windows) or `sh install_jupyter.sh` (Linux), in the root folder of the repository. Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
+- The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `scripts\install_jupyter.bat` (Windows) or `sh scripts/install_jupyter.sh` (Linux), in the root folder of the repository. Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
 
 The examples in `get_started`, `application_examples` and `real_campaigns` run in this terminal.
 
