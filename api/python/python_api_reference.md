@@ -292,9 +292,11 @@ FpgaConfigureLatency RPC.
 def shutdown()
 ```
 
-Shut down the device.
+Stop the design in the device with the JTAG shutdown sequence.
 
-Uses the FpgaShutdown RPC.
+The configuration stays in the device: clear_configuration clears
+it. startup_sequence starts the design again. Uses the FpgaShutdown
+RPC.
 
 **Raises**:
 
@@ -309,9 +311,10 @@ Uses the FpgaShutdown RPC.
 def startup_sequence()
 ```
 
-Run the startup sequence on the device.
+Start the design in the device with the JTAG startup sequence.
 
-Uses the FpgaStartupSequence RPC.
+Use it, for example, after shutdown. Uses the FpgaStartupSequence
+RPC.
 
 **Raises**:
 
@@ -325,9 +328,14 @@ Uses the FpgaStartupSequence RPC.
 def restore_application_layer()
 ```
 
-Restore the application layer of the device.
+Load the flip-flops from the configuration memory (GRESTORE).
 
-Uses the FpgaRestoreApplication RPC.
+The flip-flops are the application layer. Only the flip-flops are
+loaded. They get the values that the configuration memory holds now.
+These are not necessarily the initial values of the design: for
+example, read back with ReadbackOption.READBACK_CAPTURE, change the
+flip-flop values in the frames, write the frames with write_frame,
+then call this method. Uses the FpgaRestoreApplication RPC.
 
 **Raises**:
 
@@ -547,11 +555,16 @@ def all_bit_counts(pblock: Optional[str] = None) -> dict[str, int]
 
 Get every bit count for the loaded design in one call.
 
-Without a pblock, the counts cover the whole device and come from
-the FpgaGetAllBitCounts RPC. With a pblock, each count only includes
-the bits that fall inside that pblock, and each memory type is
-requested separately. A memory type whose design file has not been
-uploaded gives a count of 0.
+Without a pblock, the counts come from the FpgaGetAllBitCounts RPC:
+the CRAM, essential CRAM, BRAM, flip-flop and LUTRAM bits of the
+whole device, and the CRAM and essential CRAM bits of all the
+pblocks together (pblock_bits and pblock_essential_bits). A memory
+type whose design file has not been uploaded gives a count of 0.
+
+With a pblock, each count includes only the bits inside that
+pblock, and each memory type is requested separately. Then
+pblock_bits and pblock_essential_bits are the CRAM and essential
+CRAM bits of that pblock.
 
 **Arguments**:
 
@@ -767,10 +780,10 @@ The server finds the locations of the selected memories and rewinds
 the run to the first location. The excluded locations (see
 set_excluded_locations) are left out. The locations are found one
 time: later changes of the excluded locations or pblocks apply
-from the next exhaustive_start. A location that the previous run
-left upset, without accumulate, is corrected first. Uses the
-FpgaExhaustiveStart RPC. With exclude_pblock, it also uses the
-FpgaExcludePblocks and FpgaIncludePblocks RPCs.
+from the next exhaustive_start. If accumulate of inject_next is
+False, the server corrects the upset before the next inject_next
+call. Uses the FpgaExhaustiveStart RPC. With exclude_pblock, it
+also uses the FpgaExcludePblocks and FpgaIncludePblocks RPCs.
 
 **Arguments**:
 
@@ -1054,11 +1067,11 @@ FpgaExtractFarsFromBitstream RPC.
 def exclude_frames(fars: list[int]) -> None
 ```
 
-Exclude frame addresses from feature operations.
+Exclude frames from the random and exhaustive injections.
 
-Excluded frames are skipped by feature operations. Injection at a
-single location with inject_at is not affected. Uses the
-FpgaExcludeFars RPC.
+Injection at a single location with inject_at is not affected.
+program_fpga and SkraftFpga.attach clear the list of excluded
+frames. Uses the FpgaExcludeFars RPC.
 
 **Arguments**:
 
@@ -1245,12 +1258,18 @@ Write a value into a USER register through a BSCAN primitive.
 The register can have any width. The server shifts exactly
 size_in_bits bits of the value into it. Uses the FpgaWriteBscan RPC.
 
+Caution: the server shifts only the size_in_bits low bits of the
+value into the register. The client checks only that the value fits
+in whole bytes. For example, with the value 0xFF and size_in_bits 7,
+the most significant bit of the byte is not shifted in, and no error
+is raised.
+
 **Arguments**:
 
 - `bscan` _BscanPrimitive_ - The BSCAN primitive that gives access to
   the register.
 - `value` _int_ - The value to write. It must not be negative and
-  must fit in the register.
+  must fit in size_in_bits bits.
   
 
 **Returns**:
@@ -1260,8 +1279,8 @@ size_in_bits bits of the value into it. Uses the FpgaWriteBscan RPC.
 
 **Raises**:
 
-- `OverflowError` - If the value is negative or too large for the
-  register.
+- `OverflowError` - If the value is negative or does not fit in the
+  whole bytes of the register.
 - `BscanError` - If the register could not be written.
 
 <a id="skraft.skraft_fpga.FpgaDevice.read_bscan"></a>
@@ -1299,7 +1318,7 @@ Uses the FpgaReadBscan RPC.
 def read_register(reg_addr: int) -> int
 ```
 
-Read a register of the device.
+Read a configuration register of the device.
 
 Uses the FpgaReadRegister RPC.
 
@@ -1326,7 +1345,7 @@ Uses the FpgaReadRegister RPC.
 def write_register(reg_addr: int, value: int)
 ```
 
-Write a value into a register of the device.
+Write a value into a configuration register of the device.
 
 Uses the FpgaWriteRegister RPC.
 
@@ -1781,9 +1800,11 @@ def attach(serial_number: str) -> FpgaDevice
 
 Reserve a device by its serial number.
 
-The serial number is the one Vivado shows for the device. If the
-reservation fails, any programmers opened during the attempt are
-closed again. Uses the FpgaConnect and FpgaSelectDevice RPCs.
+The serial number is the one of the JTAG cable of the board, as
+get_devices lists it. Vivado shows it in the name of the hardware
+target, for example Digilent/210183BFD452A. If the reservation
+fails, any programmers opened during the attempt are closed again.
+Uses the FpgaConnect and FpgaSelectDevice RPCs.
 
 **Arguments**:
 
@@ -2717,16 +2738,22 @@ def write(value: int) -> None
 
 Write a value into the register.
 
+Caution: the server shifts only the size_in_bits low bits of the
+value into the register. The client checks only that the value fits
+in whole bytes. For example, with the value 0xFF and size_in_bits 7,
+the most significant bit of the byte is not shifted in, and no error
+is raised.
+
 **Arguments**:
 
 - `value` _int_ - The value to write. It must not be negative and
-  must fit in the register.
+  must fit in size_in_bits bits.
   
 
 **Raises**:
 
-- `OverflowError` - If the value is negative or too large for the
-  register.
+- `OverflowError` - If the value is negative or does not fit in the
+  whole bytes of the register.
 - `BscanError` - If the register could not be written.
 
 <a id="skraft.datatypes.Bscan.read"></a>
