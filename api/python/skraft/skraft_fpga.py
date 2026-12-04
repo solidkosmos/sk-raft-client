@@ -2595,6 +2595,8 @@ class SkraftFpga:
                 devices.
         """
         try:
+            print("Getting devices, " \
+                  "this may take a while if the devices are not cached...")
             reply = self._stub.FpgaGetDevices(empty_pb2.Empty())
 
             return [
@@ -2633,6 +2635,8 @@ class SkraftFpga:
                 numbers of the connected devices.
         """
         try:
+            print("Attaching to device, " \
+                  "this may take a while if device is not cached...")
             self._stub.FpgaConnect(empty_pb2.Empty())
             reply = self._stub.FpgaSelectDevice(
                 skraft_client_pb2.FpgaDeviceDetails(
