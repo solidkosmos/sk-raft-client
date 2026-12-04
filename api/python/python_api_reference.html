@@ -380,9 +380,11 @@ the devices.</li>
 <h5 id="attach">attach</h5>
 <div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> attach(serial_number: <span class="bu">str</span>) <span class="op">-&gt;</span> FpgaDevice</span></code></pre></div>
 <p>Reserve a device by its serial number.</p>
-<p>The serial number is the one Vivado shows for the device. If the
-reservation fails, any programmers opened during the attempt are closed
-again. Uses the FpgaConnect and FpgaSelectDevice RPCs.</p>
+<p>The serial number is the one of the JTAG cable of the board, as
+get_devices lists it. Vivado shows it in the name of the hardware
+target, for example Digilent/210183BFD452A. If the reservation fails,
+any programmers opened during the attempt are closed again. Uses the
+FpgaConnect and FpgaSelectDevice RPCs.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
 <li><code>serial_number</code> <em>str</em> - The serial number of the
@@ -547,8 +549,9 @@ latency.</li>
 <p><a id="skraft.skraft_fpga.FpgaDevice.shutdown"></a></p>
 <h4 id="shutdown">shutdown</h4>
 <div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> shutdown()</span></code></pre></div>
-<p>Shut down the device.</p>
-<p>Uses the FpgaShutdown RPC.</p>
+<p>Stop the design in the device with the JTAG shutdown sequence.</p>
+<p>The configuration stays in the device: clear_configuration clears it.
+startup_sequence starts the design again. Uses the FpgaShutdown RPC.</p>
 <p><strong>Raises</strong>:</p>
 <ul>
 <li><code>ConnectionFailedError</code> - If the server could not shut
@@ -557,8 +560,9 @@ down the device.</li>
 <p><a id="skraft.skraft_fpga.FpgaDevice.startup_sequence"></a></p>
 <h4 id="startup_sequence">startup_sequence</h4>
 <div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> startup_sequence()</span></code></pre></div>
-<p>Run the startup sequence on the device.</p>
-<p>Uses the FpgaStartupSequence RPC.</p>
+<p>Start the design in the device with the JTAG startup sequence.</p>
+<p>Use it, for example, after shutdown. Uses the FpgaStartupSequence
+RPC.</p>
 <p><strong>Raises</strong>:</p>
 <ul>
 <li><code>ConnectionFailedError</code> - If the startup sequence
@@ -567,8 +571,13 @@ fails.</li>
 <p><a id="skraft.skraft_fpga.FpgaDevice.restore_application_layer"></a></p>
 <h4 id="restore_application_layer">restore_application_layer</h4>
 <div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> restore_application_layer()</span></code></pre></div>
-<p>Restore the application layer of the device.</p>
-<p>Uses the FpgaRestoreApplication RPC.</p>
+<p>Load the flip-flops from the configuration memory (GRESTORE).</p>
+<p>The flip-flops are the application layer. Only the flip-flops are
+loaded. They get the values that the configuration memory holds now.
+These are not necessarily the initial values of the design: for example,
+read back with ReadbackOption.READBACK_CAPTURE, change the flip-flop
+values in the frames, write the frames with write_frame, then call this
+method. Uses the FpgaRestoreApplication RPC.</p>
 <p><strong>Raises</strong>:</p>
 <ul>
 <li><code>ConnectionFailedError</code> - If the application layer could
@@ -778,11 +787,15 @@ the bits.</li>
 <h4 id="all_bit_counts">all_bit_counts</h4>
 <div class="sourceCode" id="cb36"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> all_bit_counts(pblock: Optional[<span class="bu">str</span>] <span class="op">=</span> <span class="va">None</span>) <span class="op">-&gt;</span> <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">int</span>]</span></code></pre></div>
 <p>Get every bit count for the loaded design in one call.</p>
-<p>Without a pblock, the counts cover the whole device and come from the
-FpgaGetAllBitCounts RPC. With a pblock, each count only includes the
-bits that fall inside that pblock, and each memory type is requested
-separately. A memory type whose design file has not been uploaded gives
-a count of 0.</p>
+<p>Without a pblock, the counts come from the FpgaGetAllBitCounts RPC:
+the CRAM, essential CRAM, BRAM, flip-flop and LUTRAM bits of the whole
+device, and the CRAM and essential CRAM bits of all the pblocks together
+(pblock_bits and pblock_essential_bits). A memory type whose design file
+has not been uploaded gives a count of 0.</p>
+<p>With a pblock, each count includes only the bits inside that pblock,
+and each memory type is requested separately. Then pblock_bits and
+pblock_essential_bits are the CRAM and essential CRAM bits of that
+pblock.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
 <li><code>pblock</code> <em>Optional[str]</em> - The name of a pblock
@@ -954,10 +967,10 @@ injection.</li>
 the run to the first location. The excluded locations (see
 set_excluded_locations) are left out. The locations are found one time:
 later changes of the excluded locations or pblocks apply from the next
-exhaustive_start. A location that the previous run left upset, without
-accumulate, is corrected first. Uses the FpgaExhaustiveStart RPC. With
-exclude_pblock, it also uses the FpgaExcludePblocks and
-FpgaIncludePblocks RPCs.</p>
+exhaustive_start. If accumulate of inject_next is False, the server
+corrects the upset before the next inject_next call. Uses the
+FpgaExhaustiveStart RPC. With exclude_pblock, it also uses the
+FpgaExcludePblocks and FpgaIncludePblocks RPCs.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
 <li><code>memory</code> <em>TargetMemory</em> - The memories to inject
@@ -1101,10 +1114,10 @@ campaign.</li>
 <p><a id="skraft.skraft_fpga.FpgaDevice.exclude_frames"></a></p>
 <h4 id="exclude_frames">exclude_frames</h4>
 <div class="sourceCode" id="cb46"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> exclude_frames(fars: <span class="bu">list</span>[<span class="bu">int</span>]) <span class="op">-&gt;</span> <span class="va">None</span></span></code></pre></div>
-<p>Exclude frame addresses from feature operations.</p>
-<p>Excluded frames are skipped by feature operations. Injection at a
-single location with inject_at is not affected. Uses the FpgaExcludeFars
-RPC.</p>
+<p>Exclude frames from the random and exhaustive injections.</p>
+<p>Injection at a single location with inject_at is not affected.
+program_fpga and SkraftFpga.attach clear the list of excluded frames.
+Uses the FpgaExcludeFars RPC.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
 <li><code>fars</code> <em>list[int]</em> - The frame addresses to
@@ -2272,12 +2285,17 @@ the BSCAN user registers (USER1 to USER4).</p>
 <p>Write a value into a USER register through a BSCAN primitive.</p>
 <p>The register can have any width. The server shifts exactly
 size_in_bits bits of the value into it. Uses the FpgaWriteBscan RPC.</p>
+<p>Caution: the server shifts only the size_in_bits low bits of the
+value into the register. The client checks only that the value fits in
+whole bytes. For example, with the value 0xFF and size_in_bits 7, the
+most significant bit of the byte is not shifted in, and no error is
+raised.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
 <li><code>bscan</code> <em>BscanPrimitive</em> - The BSCAN primitive
 that gives access to the register.</li>
 <li><code>value</code> <em>int</em> - The value to write. It must not be
-negative and must fit in the register.</li>
+negative and must fit in size_in_bits bits.</li>
 </ul>
 <p><strong>Returns</strong>:</p>
 <ul>
@@ -2286,8 +2304,8 @@ write.</li>
 </ul>
 <p><strong>Raises</strong>:</p>
 <ul>
-<li><code>OverflowError</code> - If the value is negative or too large
-for the register.</li>
+<li><code>OverflowError</code> - If the value is negative or does not
+fit in the whole bytes of the register.</li>
 <li><code>BscanError</code> - If the register could not be written.</li>
 </ul>
 <p><a id="skraft.skraft_fpga.FpgaDevice.read_bscan"></a></p>
@@ -2415,15 +2433,20 @@ valid range.</li>
 <h5 id="write">write</h5>
 <div class="sourceCode" id="cb158"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb158-1"><a href="#cb158-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> write(value: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="va">None</span></span></code></pre></div>
 <p>Write a value into the register.</p>
+<p>Caution: the server shifts only the size_in_bits low bits of the
+value into the register. The client checks only that the value fits in
+whole bytes. For example, with the value 0xFF and size_in_bits 7, the
+most significant bit of the byte is not shifted in, and no error is
+raised.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
 <li><code>value</code> <em>int</em> - The value to write. It must not be
-negative and must fit in the register.</li>
+negative and must fit in size_in_bits bits.</li>
 </ul>
 <p><strong>Raises</strong>:</p>
 <ul>
-<li><code>OverflowError</code> - If the value is negative or too large
-for the register.</li>
+<li><code>OverflowError</code> - If the value is negative or does not
+fit in the whole bytes of the register.</li>
 <li><code>BscanError</code> - If the register could not be written.</li>
 </ul>
 <p><a id="skraft.datatypes.Bscan.read"></a></p>
@@ -2448,7 +2471,7 @@ the status register.</p>
 <p><a id="skraft.skraft_fpga.FpgaDevice.read_register"></a></p>
 <h4 id="read_register">read_register</h4>
 <div class="sourceCode" id="cb160"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb160-1"><a href="#cb160-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_register(reg_addr: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="bu">int</span></span></code></pre></div>
-<p>Read a register of the device.</p>
+<p>Read a configuration register of the device.</p>
 <p>Uses the FpgaReadRegister RPC.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
@@ -2467,7 +2490,7 @@ read.</li>
 <p><a id="skraft.skraft_fpga.FpgaDevice.write_register"></a></p>
 <h4 id="write_register">write_register</h4>
 <div class="sourceCode" id="cb161"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb161-1"><a href="#cb161-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> write_register(reg_addr: <span class="bu">int</span>, value: <span class="bu">int</span>)</span></code></pre></div>
-<p>Write a value into a register of the device.</p>
+<p>Write a value into a configuration register of the device.</p>
 <p>Uses the FpgaWriteRegister RPC.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>

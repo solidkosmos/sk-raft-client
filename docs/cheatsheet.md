@@ -227,7 +227,7 @@ Refer to [`readback_scrubbing`](../application_examples/readback_scrubbing/READM
 ## Exclude frames from injection
 
 ```python
-dev.exclude_frames([0x00400F9F, 0x00400FA0])   # the feature operations skip these frames; inject_at does not
+dev.exclude_frames([0x00400F9F, 0x00400FA0])   # random and exhaustive injections skip these frames; inject_at does not
 ```
 
 ## Campaigns on the server
