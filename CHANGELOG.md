@@ -31,6 +31,7 @@ From this version, the SK-RAFT server and the client have the same version. The 
 - `sem_design_test`: experiment 3 also sets the seed of the Python random generator, so that each run injects the same bits.
 - `xadc_monitor`: when the standard input is closed, the scripts stop after the first reading. Before, they did not stop.
 - `get_started/hw/design_examples/unzip_designs.bat` calls the tar of Windows by its full path. Before, a GNU tar first on the PATH (Git, MSYS2, Cygwin) could not open the ZIP file.
+- `readback_scrubbing`: the SBU, MBU and MCU model of upset events of Agiakatsikas et al. (IEEE Transactions on Reliability, 2024). `INJECTION_TYPE` and `UPSET_SIZE` select the injected event. After each scrub cycle, the script classifies the corrected bits as SBU, MBU or MCU events, with their shape (frames x bits), and the report gives the count of each type and shape. The functions `upset_shape`, `inject_upset`, `classify_upsets` and `classify_event` do not use the scrubber, so other scripts can use them.
 
 ### Documentation
 
