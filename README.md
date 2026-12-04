@@ -6,8 +6,7 @@
 
 # SK-RAFT: An EDA tool for emulating SEUs in digital designs implemented on AMD-Xilinx programmable FPGA devices
 
-[![Latest release](https://img.shields.io/github/v/release/solidkosmos/sk-raft-client?label=release)](https://github.com/solidkosmos/sk-raft-client/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.md)
+[![Beta](https://img.shields.io/badge/beta-v1.0.13--beta.2-orange)](https://solidkosmos.gr/#try)
 [![API reference](https://img.shields.io/badge/API%20reference-solidkosmos.github.io-informational)](https://solidkosmos.github.io/)
 
 SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digital circuits implemented on AMD-Xilinx programmable FPGA devices (Field-Programmable Gate Arrays). The user connects SK-RAFT software to the FPGA via JTAG and performs any kind of reliability analysis required to understand and evaluate the effects of radiation-induced bitflips in the implemented circuit.  
@@ -175,7 +174,8 @@ sk-raft-client/
 └── scripts/                              Setup and terminal scripts:
     ├── create_environment.bat, .sh       installs the skraft client into .venv
     ├── install_jupyter.bat, .sh          installs JupyterLab into .venv
-    └── open_terminal.bat, .sh            opens a terminal with .venv active
+    ├── open_terminal.bat, .sh            opens a terminal with .venv active
+    └── release.py                        writes the version from a tag, commits and tags
 ```
 
 ## Setting up your virtual environment and SK-RAFT Python package
@@ -245,12 +245,12 @@ To use local changes to the client without a new installation, use `pip install 
 
 ## Compatibility
 
-The client and the SK-RAFT server have separate versions, in the form MAJOR.MINOR.PATCH. A server works with each client of the same MAJOR version whose MAJOR.MINOR is not newer than the MAJOR.MINOR of the server. The PATCH numbers do not matter. For example, server 1.4.2 works with clients 1.0.x to 1.4.x, including 1.4.5. It does not work with client 1.5.0 or with client 2.0.0.
+The SK-RAFT server and the SK-RAFT client have the same version, in the form MAJOR.MINOR.PATCH, for example 1.0.13-beta.2. Use a client and a server of the same version. A client and a server with the same MAJOR.MINOR also work together. The PATCH numbers and the pre-release labels (for example `-beta.2`) do not matter.
 
-- The version of the client: `pip show skraft`.
+- The version of the client: `pip show skraft`, or `skraft.__version__` from a script.
 - The version of the server: `sk-raft -v`, or `client.version()` from a script.
 
-When the client connects, it prints its version and the version of the server. It prints a warning when their major or minor versions (X.Y of X.Y.Z) differ.
+When the client connects, it prints its version and the version of the server. It prints a warning when their MAJOR.MINOR differ.
 
 Changes for each version are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -273,6 +273,9 @@ To report a bug in the client, the examples or the documents, open an issue in t
 SolidKosmos does not accept pull requests from persons outside SolidKosmos.
 
 ## License
+
+[![Client license: Apache-2.0](https://img.shields.io/badge/client%20license-Apache--2.0-blue)](LICENSE.md)
+[![Server license: Proprietary](https://img.shields.io/badge/server%20license-proprietary-red)](https://solidkosmos.gr/#try)
 
 - The Python client (`api/python`), the examples (`get_started/`, `application_examples/` and `real_campaigns/`), the auxiliary components (`auxiliary_components/`) and the documents (`docs/`) are open source under the Apache License 2.0. Refer to [`LICENSE.md`](LICENSE.md) and [`NOTICE.md`](NOTICE.md).
 - Exception: the NEORV32 files in `real_campaigns/test_neo_hardened` are under the BSD 3-Clause License. Refer to [`NOTICE.md`](NOTICE.md).
