@@ -93,9 +93,9 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
 ## Quick start
 
 1. Install the SK-RAFT server and activate its licence. Connect the licence dongle (if you use a hardware license instead of a software-based one) and the FPGA board (via its USB JTAG cable) to the server computer. Close the Vivado Hardware Manager (`hw_server`): only one program can use a JTAG cable at a time.
-2. Start the server: Open `SK-RAFT 1.0.10` server on Windows or on Linux (``sk-raft installation-path/sk-raft``). If the server does not see the board, refer to the troubleshooting chapter of the SK-RAFT Server User Manual.
+2. Start the server. On Windows, open one of the SK-RAFT shortcuts: `sk-raft server`, `sk-raft jupyter (grpc server)` or `sk-raft gui (grpc server)`. On Linux, run `installation-path/sk-raft`. If the server does not see the board, refer to the troubleshooting chapter of the SK-RAFT Server User Manual.
 
-   To run the educational notebooks in [`jupyter_lab`](jupyter_lab/README.md), start the server with the Jupyter flag, `sk-raft -mode=jupyter`: the server also starts JupyterLab. To run the standard examples in [`get_started`](get_started/README.md), start the server without the flag, `sk-raft`.
+   To run the educational notebooks in [`jupyter_lab`](jupyter_lab/README.md), start the server with the Jupyter flag, `sk-raft -mode=jupyter` (the shortcut `sk-raft jupyter (grpc server)`): the server also starts JupyterLab. To run the standard examples in [`get_started`](get_started/README.md), start the server without the flag, `sk-raft` (the shortcut `sk-raft server`).
 
    The server is ready when it prints:
 
@@ -126,8 +126,10 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). |
    | `-mode=gui` | The server also starts the web GUI. |
 
+   The server runs in one mode at a time. To change the mode, stop the server and start it again with the other mode.
+
    `sk-raft -v` prints the version of the server. The server writes its log, `skraft.log`, and its cache in `%LOCALAPPDATA%\SolidKosmos\sk-raft` on Windows and in `~/.local/share/SolidKosmos/sk-raft` on Linux.
-3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `scripts\open_terminal.bat`. On Linux, run `sh scripts/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
+3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `scripts\open_terminal.bat`. On Linux, run `sh scripts/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Setting up your virtual environment](#how-do-i-set-up-the-virtual-environment-myself).
 4. Make sure that the server finds your board:
 
    ```bash
@@ -266,7 +268,7 @@ The other documents are Markdown files in this repository:
 
 ## Report a problem
 
-To report a bug in the client, the examples or the documents, open an issue in the Issues tab of this repository. Use the "Bug report" template. For more information, refer to [`CONTRIBUTING.md`](CONTRIBUTING.md).
+To report a bug in the client, the examples or the documents, open an issue in the Issues tab of this repository. Use the "Bug report" template. For more information, refer to [`CONTRIBUTING.md`](https://github.com/solidkosmos/sk-raft-client/blob/main/CONTRIBUTING.md).
 
 SolidKosmos does not accept pull requests from persons outside SolidKosmos.
 
