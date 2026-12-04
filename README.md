@@ -123,6 +123,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    | `-tls-cert <file>`, `-tls-key <file>` | The TLS certificate and private key (PEM) of the server. With them, the server accepts only TLS connections. |
    | `-tls-public-key <file>` | The public key (or certificate) of the clients that the server accepts. Refer to [`application_examples/tls_program`](application_examples/tls_program/README.md). |
    | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). |
+   | `-mode=gui` | The server also starts the web GUI. |
 
    `sk-raft -v` prints the version of the server. The server writes its log, `skraft.log`, and its cache in `%LOCALAPPDATA%\SolidKosmos\sk-raft` on Windows and in `~/.local/share/SolidKosmos/sk-raft` on Linux.
 3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `get_started\open_terminal.bat`. On Linux, run `sh get_started/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
