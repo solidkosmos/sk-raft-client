@@ -16,9 +16,11 @@ Jupyter notebooks that introduce SK-RAFT and fault injection on AMD-Xilinx FPGAs
    1. Windows: Double-click on the sk-raft jupyter shortcut in the start menu
    2. Linux: run `sk-raft -mode=jupyter`
 3. In the file browser of JupyterLab (on the left), open the `jupyter_lab` folder. Double-click `00_start_here.ipynb`. If JupyterLab asks for a kernel, select **Python 3 (ipykernel)**.
-4. See the following Quick start with JupyterLab actions table if you haven't worked with Jupyter notebooks before.
+4. If you have not used Jupyter notebooks before, do the short tutorial **How to use JupyterLab** at the start of `00_start_here`. The [Quick start](#quick-start-with-jupyterlab) table below lists the main actions.
 
 ## Quick start with JupyterLab 
+
+The notebook `00_start_here` starts with a short tutorial, **How to use JupyterLab**: it shows how to run the cells, how the kernel keeps the variables, and how to stop and restart. This table lists the main actions:
 
 | Action | How |
 |---|---|
