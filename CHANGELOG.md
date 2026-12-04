@@ -26,6 +26,11 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 - Renamed the application example `sem_arbitration` to `sem_design_test`, with its Vivado projects and its top entities (`sem_design_test_7series`, `sem_design_test_us`).
 - The hardened NEORV32 SoC (`test_neo_hardened`) moved from `application_examples/` to the new folder `real_campaigns/`.
 
+### Documentation
+
+- `api/python/python_api_reference.html`: the Python API reference as one HTML page, the same page as [solidkosmos.github.io](https://solidkosmos.github.io/). The website now has only the API reference. The concepts, guidelines, examples and cheat sheet are in this repository.
+- `KNOWN_ISSUES.md`: the known issues of SK-RAFT.
+
 ## 1.0.1 (2026-11-26)
 
 ### Python client (`api/python`, package `skraft`)

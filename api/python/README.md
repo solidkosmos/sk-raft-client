@@ -47,8 +47,8 @@ The client and the SK-RAFT server have separate versions, in the form MAJOR.MINO
 
 ## Documentation
 
-- The documentation: concepts, guidelines, examples, cheat sheet and the API reference: [solidkosmos.github.io](https://solidkosmos.github.io).
-- The examples and the source code: [github.com/solidkosmos/sk-raft-client](https://github.com/solidkosmos/sk-raft-client).
+- The API reference: [solidkosmos.github.io](https://solidkosmos.github.io).
+- The concepts, guidelines, examples, cheat sheet and the source code: [github.com/solidkosmos/sk-raft-client](https://github.com/solidkosmos/sk-raft-client).
 - The changes of each version: [CHANGELOG.md](https://github.com/solidkosmos/sk-raft-client/blob/main/CHANGELOG.md).
 
 ## License
