@@ -54,9 +54,9 @@ from skraft import (
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
 SK_RAFT_SERVER_PORT = 50051
-# If you do not know the serial number of your target device,
-# use the get_devices() call to find it.
-SERIAL_NUMBER = "210248781184"
+# The part number of the device of the ZedBoard. The script searches the
+# connected devices for it and attaches to the first one.
+PART_NUMBER = "XC7Z020"
 
 # The ZedBoard has a Zynq-7000 device. Thus ZYNQ is True, and the script
 # also reads the supplies of the Processing System (PS).
@@ -129,14 +129,39 @@ def sensor_lines(dev, voltages) -> list[str]:
     return lines
 
 
+def find_device(client: SkraftFpga, part_number: str) -> str:
+    """Find the target device among the connected devices.
+
+    Parameters:
+        client (SkraftFpga): The connection to the server.
+        part_number (str): The part number of the target device.
+
+    Returns:
+        str: The serial number of the first connected device with this part
+            number.
+
+    Raises:
+        RuntimeError: If no connected device has this part number.
+    """
+    devices = client.get_devices()
+    for device in devices:
+        if device.part_number.upper() == part_number.upper():
+            return device.serial_number
+    found = ", ".join(f"{d.part_number} ({d.serial_number})"
+                      for d in devices) or "none"
+    raise RuntimeError(f"no {part_number} is connected to the server. "
+                       f"Connected devices: {found}")
+
+
 def main() -> int:
     voltages = VOLTAGES + PS_VOLTAGES if ZYNQ else VOLTAGES
     try:
         # SK-RAFT: open the connection. Then attach to the target device.
         with SkraftFpga.connect(ip=SK_RAFT_SERVER_IP,
                                 port=SK_RAFT_SERVER_PORT) as client:
-
-            with client.attach(SERIAL_NUMBER) as dev:
+            # Search for the target device, then attach to it.
+            serial_number = find_device(client, PART_NUMBER)
+            with client.attach(serial_number) as dev:
                 print(f"Device: serial number {dev.serial_number}, "
                       f"part number {dev.part_number}")
                 print("Reading the XADC once per second. "
@@ -159,7 +184,7 @@ def main() -> int:
                     written = len(lines)
                     if stop.wait(READ_PERIOD_S):
                         break
-    except SkraftError as e:
+    except (SkraftError, RuntimeError) as e:
         print(f"Example failed: {e}")
         return 1
     except KeyboardInterrupt:

@@ -14,7 +14,8 @@ with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
     for d in client.get_devices():               # connected boards
         print(d.serial_number, d.part_number)
 
-    with client.attach("210183BFD452A") as dev:  # reserve one board
+    serial_number = client.get_devices()[0].serial_number  # the first board
+    with client.attach(serial_number) as dev:    # reserve it
         dev.configure_seed(42)                   # repeatable random injections (set after attach)
         ...
 ```

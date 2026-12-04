@@ -85,8 +85,9 @@ class Board:
     top: str
     # The XDC file in <folder>/hw/xdc/
     xdc: str
-    # The serial number of the device (see get_devices())
-    serial_number: str
+    # The part number of the device. The script attaches to the first
+    # connected device with this part number (see get_devices()).
+    part_number: str
     # The COM port of the USB-UART of the board (see Device Manager)
     uart_port: str
     # The width of USER2 in bits
@@ -104,7 +105,7 @@ BOARDS = {
         folder="basys3",
         top="sem_design_test_7series",
         xdc="basys3.xdc",
-        serial_number="210183BA252EA",
+        part_number="XC7A35T",
         uart_port="/dev/ttyUSB1",
         # USER2 bit 0 = icap_grant
         grant_bits=1,
@@ -120,7 +121,7 @@ BOARDS = {
         folder="te0841",
         top="sem_design_test_us",
         xdc="te0841_ku040.xdc",
-        serial_number="251633000000A",
+        part_number="XCKU040",
         uart_port="COM7",
         # USER2 bit 0 = cap_gnt, bit 1 = cap_rel (the script keeps it 0)
         grant_bits=2,
@@ -398,25 +399,54 @@ def run(dev: FpgaDevice, sem: SemUart, number: int) -> None:
     print(f"Expected: {experiment.expected}")
 
 
+def find_device(client: SkraftFpga, part_number: str) -> str:
+    """Find the device of the board among the connected devices.
+
+    Parameters:
+        client (SkraftFpga): The connection to the server.
+        part_number (str): The part number of the device, for example
+            "XC7A35T".
+
+    Returns:
+        str: The serial number of the first connected device with this part
+            number.
+
+    Raises:
+        RuntimeError: If no connected device has this part number.
+    """
+    devices = client.get_devices()
+    for device in devices:
+        if device.part_number.upper() == part_number.upper():
+            return device.serial_number
+    found = ", ".join(f"{d.part_number} ({d.serial_number})"
+                      for d in devices) or "none"
+    raise RuntimeError(f"no {part_number} is connected to the server. "
+                       f"Connected devices: {found}")
+
+
 def main() -> int:
     """Run the experiments."""
     print(f"SEM design test experiments ({BOARD.folder})")
     try:
         with SkraftFpga.connect(
             ip=SK_RAFT_SERVER_IP, port=SK_RAFT_SERVER_PORT
-        ) as client, client.attach(BOARD.serial_number) as dev:
-            # Setup the SEED for deterministic behaviour. 
-            dev.configure_seed(0)
+        ) as client:
+            # Search for the device of the board, then attach to it.
+            serial_number = find_device(client, BOARD.part_number)
+            print(f"Attaching to {BOARD.part_number} ({serial_number})")
+            with client.attach(serial_number) as dev:
+                # Setup the SEED for deterministic behaviour.
+                dev.configure_seed(0)
 
-            sem = SemUart(BOARD.uart_port, QUIET_S)
-            dev.upload_design_to_server(design)
-            for number in EXPERIMENTS:
-                run(dev, sem, number)
+                sem = SemUart(BOARD.uart_port, QUIET_S)
+                dev.upload_design_to_server(design)
+                for number in EXPERIMENTS:
+                    run(dev, sem, number)
 
-            # Program the design again: the experiments leave upsets in the
-            # CRAM
-            dev.program_fpga(design)
-            print("\nProgrammed the design again: the CRAM is clean.")
+                # Program the design again: the experiments leave upsets in
+                # the CRAM
+                dev.program_fpga(design)
+                print("\nProgrammed the design again: the CRAM is clean.")
     except (SkraftError, RuntimeError, serial.SerialException) as e:
         print(f"\nStopped: {e}")
         return 1

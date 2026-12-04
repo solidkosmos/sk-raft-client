@@ -20,11 +20,16 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 ### Examples
 
 - `jupyter_lab`: a new folder with ten Jupyter notebooks, `00_start_here` to `09_xadc_sensors`, that teach SK-RAFT step by step on the prebuilt designs of `get_started`. They replace the notebooks of examples 1 to 6 (`get_started/exampleN/NOTEBOOK.ipynb`), which are removed. The README of each example names the notebook of its subject.
-- The scripts that install into `.venv` are in the root folder of the repository: `create_environment.bat` and `.sh` (before, `get_started/install_client.bat` and `.sh`) install the client, and `install_jupyter.bat` and `.sh` install JupyterLab, for the notebooks. A server with the Jupyter mode (`sk-raft -mode=jupyter`) also starts JupyterLab. `get_started/open_terminal` stays in `get_started`.
+- The setup and terminal scripts are in the new folder `scripts/`: `create_environment.bat` and `.sh` (before, `get_started/install_client.bat` and `.sh`) install the client into `.venv`, `install_jupyter.bat` and `.sh` install JupyterLab, for the notebooks, and `open_terminal.bat` and `.sh` (before, in `get_started`) open a terminal with `.venv` active. A server with the Jupyter mode (`sk-raft -mode=jupyter`) also starts JupyterLab: it needs `scripts/install_jupyter` at its new path.
 - `get_started/speed_test`: a new test that measures the time of the main SK-RAFT functions on the design of example 4 (`brams_top`): the programming, the frame reads and writes, the full readback, the flip-flop and BRAM injections, and the CRAM and essential CRAM scrubbing.
 - Removed the application example `mmcm_drp_interface`.
 - Renamed the application example `sem_arbitration` to `sem_design_test`, with its Vivado projects and its top entities (`sem_design_test_7series`, `sem_design_test_us`).
 - The hardened NEORV32 SoC (`test_neo_hardened`) moved from `application_examples/` to the new folder `real_campaigns/`.
+
+### Documentation
+
+- `api/python/python_api_reference.html`: the Python API reference as one HTML page, the same page as [solidkosmos.github.io](https://solidkosmos.github.io/). The website now has only the API reference. The concepts, guidelines, examples and cheat sheet are in this repository.
+- `KNOWN_ISSUES.md`: the known issues of SK-RAFT.
 
 ## 1.0.1 (2026-11-26)
 

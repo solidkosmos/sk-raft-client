@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/solidkosmos/sk-raft-client?label=release)](https://github.com/solidkosmos/sk-raft-client/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE.md)
-[![Documentation](https://img.shields.io/badge/docs-solidkosmos.github.io-informational)](https://solidkosmos.github.io/)
+[![API reference](https://img.shields.io/badge/API%20reference-solidkosmos.github.io-informational)](https://solidkosmos.github.io/)
 
 SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digital circuits implemented on AMD-Xilinx programmable FPGA devices (Field-Programmable Gate Arrays). The user connects SK-RAFT software to the FPGA via JTAG and performs any kind of reliability analysis required to understand and evaluate the effects of radiation-induced bitflips in the implemented circuit.  
 
@@ -16,11 +16,11 @@ SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digi
 
 1. **Request a 30-day Free Trial (full features, no limitations)**: [https://solidkosmos.gr/#try](https://solidkosmos.gr/#try).
 2. Install SK-RAFT
-3. Run our  [*JupyterLab* ](.\jupyter_lab\README.md) examples in *JupyterLab* or run them as standalone Python scripts from the command line.
+3. Run our  [*JupyterLab*](jupyter_lab/README.md) examples in *JupyterLab* or run them as standalone Python scripts from the command line.
 
 The following shows a hello world example, all written in a Python script: a simplex (no redundancy) and a TMR-based adder (get started [example 2](get_started/example2/README.md)).
 
-![example2_bscan_adder_top_abstract](.\get_started\example2\images\example2_bscan_adder_top_abstract.svg)
+![example2_bscan_adder_top_abstract](get_started/example2/images/example2_bscan_adder_top_abstract.svg)
 
 ![SK-RAFT runs fault injection trials on a Basys 3. In each trial, it flips one essential bit of a simplex adder and one essential bit of a TMR adder. The simplex adder gives wrong results in approximately 45% of the trials. The TMR adder gives wrong results in approximately 2.6% of the trials.](docs/images/sk-raft-demo.gif)
 
@@ -79,7 +79,8 @@ Example:
 from skraft import Design, SkraftFpga, TargetMemory
 
 with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
-    with client.attach("210183BFD452A") as dev:
+    serial_number = client.get_devices()[0].serial_number  # the first board
+    with client.attach(serial_number) as dev:
         design = Design(bit="top.bit", ebd="top.ebd")
         dev.upload_design_to_server(design)
         dev.program_fpga(design)
@@ -123,9 +124,10 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    | `-tls-cert <file>`, `-tls-key <file>` | The TLS certificate and private key (PEM) of the server. With them, the server accepts only TLS connections. |
    | `-tls-public-key <file>` | The public key (or certificate) of the clients that the server accepts. Refer to [`application_examples/tls_program`](application_examples/tls_program/README.md). |
    | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). |
+   | `-mode=gui` | The server also starts the web GUI. |
 
    `sk-raft -v` prints the version of the server. The server writes its log, `skraft.log`, and its cache in `%LOCALAPPDATA%\SolidKosmos\sk-raft` on Windows and in `~/.local/share/SolidKosmos/sk-raft` on Linux.
-3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `get_started\open_terminal.bat`. On Linux, run `sh get_started/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
+3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `scripts\open_terminal.bat`. On Linux, run `sh scripts/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Installation](#installation).
 4. Make sure that the server finds your board:
 
    ```bash
@@ -165,11 +167,13 @@ sk-raft-client/
 ├── application_examples/                 Example designs and scripts for specific use cases
 ├── auxiliary_components/                 Reusable BSCAN registers, safe clock, BRAM hold pass
 ├── docs/                                 Concepts, guidelines and cheat sheet
-├── get_started/                          Example designs and scripts, open_terminal
+├── get_started/                          Example designs and scripts
 ├── jupyter_lab/                          Jupyter notebooks that teach SK-RAFT step by step
 ├── real_campaigns/                       Complete fault-injection campaigns
-├── create_environment.bat, .sh           Installs the skraft client into .venv
-└── install_jupyter.bat, .sh              Installs JupyterLab into .venv
+└── scripts/                              Setup and terminal scripts:
+    ├── create_environment.bat, .sh       installs the skraft client into .venv
+    ├── install_jupyter.bat, .sh          installs JupyterLab into .venv
+    └── open_terminal.bat, .sh            opens a terminal with .venv active
 ```
 
 ## Setting up your virtual environment and SK-RAFT Python package
@@ -178,23 +182,23 @@ The `skraft` Python package is not on PyPI. The SK-RAFT setup installs it: your 
 
 ### How to run an example in a terminal?
 
-On Windows, double-click `get_started\open_terminal.bat`. It opens a Command Prompt in the root folder of the examples, with `.venv` active.
+On Windows, double-click `scripts\open_terminal.bat`. It opens a Command Prompt in the root folder of the examples, with `.venv` active.
 
 On Linux, in the root folder of the examples:
 
 ```bash
-sh get_started/open_terminal.sh
+sh scripts/open_terminal.sh
 ```
 
 The script opens a shell with `.venv` active. Type `exit` to leave it.
 
 ### How do I set up the virtual environment myself?
 
-Run `create_environment` in the `sk-raft-client` folder. It creates a .venv in the root folder and installs the client from `api/python` into it. 
+Run `create_environment` in the `scripts` folder of `sk-raft-client`. It creates a .venv in the root folder and installs the client from `api/python` into it. 
 
-- On Windows, double-click `create_environment.bat`. On Linux, in the root folder of the repository, run `sh create_environment.sh`. 
+- On Windows, double-click `scripts\create_environment.bat`. On Linux, in the root folder of the repository, run `sh scripts/create_environment.sh`. 
 - On Ubuntu and Debian, the script needs the `python3-venv` package (`sudo apt install python3-venv`).
-- The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `install_jupyter.bat` (Windows) or `sh install_jupyter.sh` (Linux), in the root folder of the repository. Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
+- The notebooks in [`jupyter_lab`](jupyter_lab/README.md) need JupyterLab in `.venv`. Install it one time with `scripts\install_jupyter.bat` (Windows) or `sh scripts/install_jupyter.sh` (Linux), in the root folder of the repository. Then start the server in Jupyter mode, `sk-raft -mode=jupyter`, which also starts JupyterLab. Refer to the [README of `jupyter_lab`](jupyter_lab/README.md).
 
 The examples in `get_started`, `application_examples` and `real_campaigns` run in this terminal.
 
@@ -250,13 +254,14 @@ Changes for each version are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Documentation
 
-To read all the documents on one website, go to [solidkosmos.github.io](https://solidkosmos.github.io/).
+The Python API reference is a web page at [solidkosmos.github.io](https://solidkosmos.github.io/). The same page is in this repository: [`api/python/python_api_reference.html`](api/python/python_api_reference.html).
 
-The documents are also Markdown files in this repository:
+The other documents are Markdown files in this repository:
 
 - [`docs/concepts.md`](docs/concepts.md): the concepts of SK-RAFT.
 - [`docs/general_guidelines.md`](docs/general_guidelines.md): the setup rules for injection into the application memory.
 - [`docs/cheatsheet.md`](docs/cheatsheet.md): code snippets of the common routines.
+- [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md): the known issues of SK-RAFT.
 - The README of each folder in `get_started`, `application_examples` and `real_campaigns`.
 
 ## Report a problem

@@ -136,7 +136,8 @@ While the example runs, a design that uses the XADC sees the changes: only the t
 from skraft import SkraftFpga, TEMPERATURE_UPPER, VCCINT_LOWER, XadcRegister
 
 with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
-    with client.attach("210183BFD452A") as dev:
+    serial_number = client.get_devices()[0].serial_number  # the first board
+    with client.attach(serial_number) as dev:
         print(dev.xadc_alarm(TEMPERATURE_UPPER).value)  # degrees Celsius
         dev.set_xadc_alarm(TEMPERATURE_UPPER, 85.0)     # degrees Celsius
         dev.set_xadc_alarm(VCCINT_LOWER, 0.97)          # volts
