@@ -9,7 +9,7 @@
 [![Beta](https://img.shields.io/badge/beta-v1.0.13--beta.2-orange)](https://solidkosmos.gr/#try)
 [![API reference](https://img.shields.io/badge/API%20reference-solidkosmos.github.io-informational)](https://solidkosmos.github.io/)
 
-SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digital circuits implemented on AMD-Xilinx programmable FPGA devices (Field-Programmable Gate Arrays). The user connects SK-RAFT software to the FPGA via JTAG and performs any kind of reliability analysis required to understand and evaluate the effects of radiation-induced bitflips in the implemented circuit.  
+SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digital circuits implemented on AMD-Xilinx programmable FPGA (Field-Programmable Gate Array) devices. The user connects the SK-RAFT software to the FPGA via JTAG and performs the reliability analysis needed to understand and evaluate the effects of radiation-induced bit flips in the implemented circuit.  
 
 ## How to get started?  
 
@@ -23,7 +23,7 @@ The following shows a hello world example, all written in a Python script: a sim
 
 ![SK-RAFT runs fault injection trials on a Basys 3. In each trial, it flips one essential bit of a simplex adder and one essential bit of a TMR adder. The simplex adder gives wrong results in approximately 45% of the trials. The TMR adder gives wrong results in approximately 2.6% of the trials.](docs/images/sk-raft-demo.gif)
 
-In each trial, SK-RAFT injects one fault (bitflip) into an essential bit of the simplex adder and one fault into a random essential bit of the TMR adder. The Python script then examines the SEU vulnerability of each adder, using the vulnerability factor (VF) metric:
+In each trial, SK-RAFT injects one random fault (bitflip) into an essential configuration bit of the simplex adder and one into a random essential configuration bit of the TMR adder. The Python script then assesses each adder's SEU vulnerability using the vulnerability factor (VF) metric:
 
 VF = # wrong results / # injected faults (bitflips)
 
@@ -33,20 +33,20 @@ This repository contains many open-source examples, from hello-world examples to
 
 - Fault Injection in 
 
-  - Configuration RAM (CRAM) of any programmable tile, including CLBs, DSPs, BRAMs, IOBs, and the routing resources. CRAM stores the bits that define the digital design's functionality.
-  - Application RAM (ARAM), which is the memory that keeps the state of the circuit while operating, i.e., Flip Flop (FF), BRAM, and LUTRAM contents
+  - Configuration RAM (CRAM) of any programmable tile, including CLBs, DSPs, BRAMs, IOBs, and routing resources. CRAM stores the bits that define the digital design's functionality.
+  - Application RAM (ARAM) is the memory that retains the circuit's state during operation, i.e., Flip Flop (FF), BRAM, and LUTRAM contents
 
 - Targeted faults into
 
   - Only the Essential CRAM bits (Ebits) that can corrupt the implemented circuit. In this way, the user does not need to spend time injecting and testing faults in unused programmable resources. This saves testing time.  
 
-  - Specific PBLOCKs. The user can floorplan the design and target faults in the components of any PBLOCK. 
+  - Specific PBLOCKs. The user can floorplan the design and target faults within any PBLOCK. 
 
-  - ARAM (FF, BRAM, and LUTRAM) of any component specified in a hierarchical RTL design.
+  - CRAM and ARAM (FF, BRAM, and LUTRAM) of any component specified in a hierarchical RTL design.
 
 - Sending and receiving data via BSCAN:
 
-  - Users can provide test vectors and retrieve data from a circuit via the BSCAN primitive. This allows you to check whether a bit-flip fault in a targeted memory propagates to the output and becomes an observable error.
+  - Users can provide test vectors and retrieve data from a circuit using the BSCAN primitive. This allows you to check whether a bit-flip fault in a targeted memory propagates to the output, making it observable.
 
 - External configuration memory scrubbing
 
@@ -56,10 +56,10 @@ See all features in [SK-RAFT-main-functions.md](docs/SK-RAFT-main-functions.md).
 
 SK-RAFT follows a server-client operating model:
 
-- Server side: The SK-RAFT server connects to an AMD-Xilinx FPGA through FTDI JTAG (a USB JTAG cable).
-- Client side: A client (all Python-based examples in this repository) performs gRPC requests to the server through TCP/IP. 
+- Server side: The SK-RAFT server connects to an AMD-Xilinx FPGA via an FTDI JTAG cable.
+- Client side: A client (all Python-based examples in this repository) makes gRPC requests to the server over TCP/IP. 
 
-For example, to inject a fault, your script sends a gRPC request to the server. The server does the operation on the FPGA through JTAG. Then the server sends the result back to your script. The server and your script can be on the same computer (localhost - `127.0.0.1`) or on different computers.
+For example, to inject a fault, your script sends a gRPC request to the server. The server performs the operation on the FPGA via JTAG. The server then returns the result to your script. The server and your script can run on the same computer (localhost, 127.0.0.1) or on different computers.
 
 ![Architecture of SK-RAFT. Your script and the skraft client send gRPC requests over TCP/IP to the SK-RAFT server. The server returns the results. The server connects over JTAG (USB) to the FPGA board, which has configuration memory, application memory, and a BSCAN interface to the user design.](docs/images/sk-raft-architecture.svg)
 
@@ -91,7 +91,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
 
 ## Quick start
 
-1. Install the SK-RAFT server and activate its licence. Connect the licence dongle (if you use a hardware license instead of a software-based one) and the FPGA board (via its USB JTAG cable) to the server computer. Close the Vivado Hardware Manager (`hw_server`): only one program can use a JTAG cable at a time.
+1. Install the SK-RAFT server and activate its licence. Connect the licence dongle (if using a hardware licence instead of a software licence) and the FPGA board (via its USB JTAG cable) to the server computer. Close the Vivado Hardware Manager (hw_server). Only one instance of SK-RAFT can use a board via JTAG at a time.
 2. Start the server. On Windows, open one of the SK-RAFT shortcuts: `sk-raft server`, `sk-raft jupyter (grpc server)` or `sk-raft gui (grpc server)`. On Linux, run `installation-path/sk-raft`. If the server does not see the board, refer to the troubleshooting chapter of the SK-RAFT Server User Manual.
 
    To run the educational notebooks in [`jupyter_lab`](jupyter_lab/README.md), start the server with the Jupyter flag, `sk-raft -mode=jupyter` (the shortcut `sk-raft jupyter (grpc server)`): the server also starts JupyterLab. To run the standard examples in [`get_started`](get_started/README.md), start the server without the flag, `sk-raft` (the shortcut `sk-raft server`).
@@ -128,14 +128,14 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    The server runs in one mode at a time. To change the mode, stop the server and start it again with the other mode.
 
    `sk-raft -v` prints the version of the server. The server writes its log, `skraft.log`, and its cache in `%LOCALAPPDATA%\SolidKosmos\sk-raft` on Windows and in `~/.local/share/SolidKosmos/sk-raft` on Linux.
-3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `scripts\open_terminal.bat`. On Linux, run `sh scripts/open_terminal.sh`. Run the commands of the next steps in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Setting up your virtual environment](#how-do-i-set-up-the-virtual-environment-myself).
+3. Open a terminal with the `skraft` Python client. The SK-RAFT setup installs the client in a virtual environment of your examples folder. On Windows, double-click `scripts\open_terminal.bat`. On Linux, run `sh scripts/open_terminal.sh`. Run the commands in the terminal that opens. If you cloned this repository from GitHub, install the client first: refer to [Setting up your virtual environment](#how-do-i-set-up-the-virtual-environment-myself).
 4. Make sure that the server finds your board:
 
    ```bash
    python get_started/list_devices.py
    ```
 
-   The script prints the serial number and the part number of each board that is connected to the server. For a server on another computer, set `SK_RAFT_SERVER_IP` at the top of the script to the address of that computer. In your own scripts, `client.get_devices()` gives the same list.
+   The script prints the serial number and part number of each board connected to the server. 
 5. Run an example. Start with [`get_started`](get_started/README.md). It has prebuilt design files for the Basys 3 and the ZedBoard. Set `BOARD` at the top of the `main.py` of the example. The examples attach to the first board that the server lists, so connect only the target board to the server.
 
    To learn SK-RAFT step by step, use the notebooks in [`jupyter_lab`](jupyter_lab/README.md). Start with `00_start_here.ipynb`.
@@ -266,6 +266,10 @@ The other documents are Markdown files in this repository:
 - [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md): the known issues of SK-RAFT.
 - The README of each folder in `get_started`, `application_examples` and `real_campaigns`.
 
+## Known issues
+
+For the known issues of SK-RAFT, refer to [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
+
 ## Report a problem
 
 To report a bug in the client, the examples or the documents, open an issue in the Issues tab of this repository. Use the "Bug report" template. For more information, refer to [`CONTRIBUTING.md`](https://github.com/solidkosmos/sk-raft-client/blob/main/CONTRIBUTING.md).
@@ -274,8 +278,7 @@ SolidKosmos does not accept pull requests from persons outside SolidKosmos.
 
 ## License
 
-[![Client license: Apache-2.0](https://img.shields.io/badge/client%20license-Apache--2.0-blue)](LICENSE.md)
-[![Server license: Proprietary](https://img.shields.io/badge/server%20license-proprietary-red)](https://solidkosmos.gr/#try)
+[![Server license: Proprietary](https://img.shields.io/badge/server%20license-proprietary-red)](https://solidkosmos.gr/#try)[![Client license: Apache-2.0](https://img.shields.io/badge/client%20license-Apache--2.0-blue)](LICENSE.md)
 
 - The Python client (`api/python`), the examples (`get_started/`, `application_examples/` and `real_campaigns/`), the auxiliary components (`auxiliary_components/`) and the documents (`docs/`) are open source under the Apache License 2.0. Refer to [`LICENSE.md`](LICENSE.md) and [`NOTICE.md`](NOTICE.md).
 - Exception: the NEORV32 files in `real_campaigns/test_neo_hardened` are under the BSD 3-Clause License. Refer to [`NOTICE.md`](NOTICE.md).
