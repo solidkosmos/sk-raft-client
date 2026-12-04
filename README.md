@@ -20,7 +20,7 @@ SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digi
 
 The following shows a hello world example, all written in a Python script: a simplex (no redundancy) and a TMR-based adder (get started [example 2](get_started/example2/README.md)).
 
-![example2_bscan_adder_top_abstract](.\get_started\example2\images\example2_bscan_adder_top_abstract.svg)
+![example2_bscan_adder_top_abstract](get_started/example2/images/example2_bscan_adder_top_abstract.svg)
 
 ![SK-RAFT runs fault injection trials on a Basys 3. In each trial, it flips one essential bit of a simplex adder and one essential bit of a TMR adder. The simplex adder gives wrong results in approximately 45% of the trials. The TMR adder gives wrong results in approximately 2.6% of the trials.](docs/images/sk-raft-demo.gif)
 
