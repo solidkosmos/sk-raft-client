@@ -113,7 +113,7 @@ Other results of the tests:
 ## Run the example
 
 1. At the top of `src/main.py`, set `BOARD` and `SK_RAFT_SERVER_IP`.
-2. In `BOARDS`, set `serial_number` and `uart_port` for your board.
+2. In `BOARDS`, set `uart_port` for your board. The script searches the connected devices for the part number of the board (`part_number`) and attaches to the first one. Connect only one board of each part to the server.
 3. Run the script:
 
    ```bash
@@ -124,7 +124,7 @@ Other results of the tests:
 | --- | --- | --- |
 | `BOARD` | `BOARDS["basys3"]` | The board: `BOARDS["basys3"]` or `BOARDS["te0841"]`. |
 | `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `50051` | The address of the SK-RAFT server. |
-| `serial_number`, `uart_port` (in `BOARDS`) | for each board | The serial number of the board (`get_devices()` gives the connected boards) and the COM port of its USB-UART. |
+| `part_number`, `uart_port` (in `BOARDS`) | for each board | The part number of the device (`XC7A35T`, `XCKU040`): the script attaches to the first connected device with this part number. The COM port of the USB-UART of the board. |
 | `EXPERIMENTS` | `(1, 2, 3, 4, 5)` | The experiments to run, in this order. |
 | `SEM_PBLOCK` | `"pblock_sem"` | The pblock of the SEM in the XDC files. |
 | `SEED` | `12` | The seed of the random picks. With the same seed, each experiment hits the same bits in every run. |
