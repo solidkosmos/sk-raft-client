@@ -21,6 +21,7 @@ from google.protobuf import empty_pb2
 
 from . import skraft_client_pb2
 from . import skraft_client_pb2_grpc
+from ._version import __version__
 from .datatypes import (
     BscanPrimitive,
     Design,
@@ -61,7 +62,8 @@ from .exceptions import (
 )
 
 
-SK_RAFT_VERSION = "1.0.1"
+# The version of SK-RAFT. It is in _version.py.
+SK_RAFT_VERSION = __version__
 
 # The size of each chunk that the client streams during a design file upload.
 _UPLOAD_CHUNK_SIZE = 1 << 20

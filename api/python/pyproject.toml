@@ -1,8 +1,8 @@
 [project]
 name = "skraft"
-# Keep the same version in SK_RAFT_VERSION (skraft/skraft_fpga.py):
-# connect() prints it.
-version = "1.0.1"
+# The version is in skraft/_version.py. scripts/release.py writes it from
+# the git tag.
+dynamic = ["version"]
 description = "Python client of the SK-RAFT FPGA fault-injection server"
 readme = "README.md"
 license = "Apache-2.0"
@@ -33,3 +33,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["skraft"]
+
+[tool.setuptools.dynamic]
+version = { attr = "skraft._version.__version__" }

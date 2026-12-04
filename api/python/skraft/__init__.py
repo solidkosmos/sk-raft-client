@@ -3,6 +3,7 @@
 
 """SK-RAFT FPGA control client."""
 
+from ._version import __version__
 from .skraft_fpga import FpgaDevice, SkraftFpga
 from .datatypes import (
     Bscan,
@@ -91,6 +92,7 @@ from .exceptions import (
 )
 
 __all__ = [
+    "__version__",
     "SkraftFpga",
     "FpgaDevice",
     "Bscan",

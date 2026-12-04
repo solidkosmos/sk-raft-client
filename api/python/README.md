@@ -45,7 +45,7 @@ with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
 
 ## Versions
 
-The client and the SK-RAFT server have separate versions, in the form MAJOR.MINOR.PATCH. A server works with each client of the same MAJOR version whose MAJOR.MINOR is not newer than the MAJOR.MINOR of the server. The PATCH numbers do not matter. For example, server 1.4.2 works with clients 1.0.x to 1.4.x. It does not work with client 1.5.0 or with client 2.0.0. When the client connects, it prints its version and the version of the server, and a warning when their major or minor versions differ.
+The SK-RAFT server and the client have the same version, in the form MAJOR.MINOR.PATCH, for example 1.0.13-beta.2. Use a client and a server of the same version. A client and a server with the same MAJOR.MINOR also work together. When the client connects, it prints its version and the version of the server, and a warning when their MAJOR.MINOR differ.
 
 ## Documentation
 

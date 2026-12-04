@@ -1,8 +1,10 @@
 # Changelog
 
-The changes of each release of the SK-RAFT client. For the SK-RAFT server versions that the client supports, refer to [Compatibility](README.md#compatibility) in the README.
+The changes of each release of the SK-RAFT client. The SK-RAFT server and the client have the same version. Refer to [Compatibility](README.md#compatibility) in the README.
 
-## Unreleased
+## 1.0.13-beta.2 (2026-12-04)
+
+From this version, the SK-RAFT server and the client have the same version. The client version goes from 1.0.1 to 1.0.13-beta.2.
 
 ### Python client (`api/python`, package `skraft`)
 
