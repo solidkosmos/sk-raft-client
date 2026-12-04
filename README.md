@@ -261,6 +261,7 @@ The documents are also Markdown files in this repository:
 - [`docs/concepts.md`](docs/concepts.md): the concepts of SK-RAFT.
 - [`docs/general_guidelines.md`](docs/general_guidelines.md): the setup rules for injection into the application memory.
 - [`docs/cheatsheet.md`](docs/cheatsheet.md): code snippets of the common routines.
+- [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md): the known issues of SK-RAFT.
 - The README of each folder in `get_started`, `application_examples` and `real_campaigns`.
 
 ## Report a problem
