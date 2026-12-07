@@ -123,7 +123,7 @@ Other results of the tests:
 | Constant | Default | Description |
 | --- | --- | --- |
 | `BOARD` | `BOARDS["basys3"]` | The board: `BOARDS["basys3"]` or `BOARDS["te0841"]`. |
-| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `50051` | The address of the SK-RAFT server. |
+| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `3210` | The address of the SK-RAFT server. |
 | `part_number`, `uart_port` (in `BOARDS`) | for each board | The part number of the device (`XC7A35T`, `XCKU040`): the script attaches to the first connected device with this part number. The COM port of the USB-UART of the board. |
 | `EXPERIMENTS` | `(1, 2, 3, 4, 5)` | The experiments to run, in this order. |
 | `SEM_PBLOCK` | `"pblock_sem"` | The pblock of the SEM in the XDC files. |

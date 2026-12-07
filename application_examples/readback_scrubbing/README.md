@@ -154,7 +154,7 @@ python main.py
 
 | Constant | Default | Description |
 | --- | --- | --- |
-| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `50051` | The address of the SK-RAFT server. |
+| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `3210` | The address of the SK-RAFT server. |
 | `SCRUB_TARGET` | `TargetMemory.CRAM` | The frames to scrub: `TargetMemory.CRAM` (the whole CRAM) or `TargetMemory.ESSENTIAL_CRAM` (only the frames with essential bits). |
 | `FRAMES_PER_READBACK` | `0` | The number of frames that the scrubber reads back at a time: `0` for all the frames, or N for N frames. N must be smaller than the number of frames of the device. |
 | `BOARD` | `"basys3"` | Only for the essential CRAM: the board of the default design (`basys3` or `zedboard`). |

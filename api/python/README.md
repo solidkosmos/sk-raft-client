@@ -29,7 +29,7 @@ import time
 
 from skraft import Design, SkraftFpga, TargetMemory
 
-with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
+with SkraftFpga.connect(ip="127.0.0.1", port=3210) as client:
     serial_number = client.get_devices()[0].serial_number
     with client.attach(serial_number) as dev:
         design = Design(bit="top.bit", ebd="top.ebd")

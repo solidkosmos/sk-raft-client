@@ -71,7 +71,7 @@ from skraft import (
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # The frames that the scrubber checks and corrects:
 #   TargetMemory.CRAM: all the frames of the CRAM. The script scrubs the

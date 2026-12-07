@@ -43,7 +43,7 @@ from skraft import (
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # The distance between the thresholds and the temperature at the start,
 # in degrees Celsius. During the example, the temperature of the die

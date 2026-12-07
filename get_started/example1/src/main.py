@@ -45,7 +45,7 @@ from skraft import (
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # The design for all steps: targeted_top, two 16-bit shift registers
 # with a feedback loop. LD0 and LD1 show their parities.

@@ -120,7 +120,7 @@ python main.py
 
 | Constant | Default | Description |
 | --- | --- | --- |
-| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `50051` | The address of the SK-RAFT server. |
+| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `3210` | The address of the SK-RAFT server. |
 | `MARGIN_C` | `5.0` | The distance between the thresholds and the temperature at the start, in degrees Celsius. The temperature must change by less than this value during the example. |
 | `READ_PERIOD_S` | `0.5` | The time between two reads, in seconds. |
 
@@ -135,7 +135,7 @@ While the example runs, a design that uses the XADC sees the changes: only the t
 ```python
 from skraft import SkraftFpga, TEMPERATURE_UPPER, VCCINT_LOWER, XadcRegister
 
-with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
+with SkraftFpga.connect(ip="127.0.0.1", port=3210) as client:
     serial_number = client.get_devices()[0].serial_number  # the first board
     with client.attach(serial_number) as dev:
         print(dev.xadc_alarm(TEMPERATURE_UPPER).value)  # degrees Celsius

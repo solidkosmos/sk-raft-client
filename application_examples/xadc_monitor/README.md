@@ -69,7 +69,7 @@ python main_zuboard_1cg.py   # ZUBoard 1CG
 
 | Constant | Default | Description |
 | --- | --- | --- |
-| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `50051` | The address of the SK-RAFT server. |
+| `SK_RAFT_SERVER_IP` / `SK_RAFT_SERVER_PORT` | `"127.0.0.1"` / `3210` | The address of the SK-RAFT server. |
 | `PART_NUMBER` | `"XC7Z020"` in `main_zedboard.py`, `"XCZU1CG"` in `main_zuboard_1cg.py` | The part number of the target device. The script attaches to the first connected device with this part number. `main_basys3.py` has no `PART_NUMBER`: it attaches to the first board that the server lists. |
 | `ZYNQ` | `True` in `main_zedboard.py`, `False` in the other scripts | `True` adds the PS supplies (`vpint`, `vpaux`, `vddr`). Set it only for a Zynq-7000 device. The server reads these sensors only in Zynq-7000 devices: on other devices, the script stops with an error. |
 | `READ_PERIOD_S` | `1.0` | The time between two reads, in seconds. |
@@ -85,7 +85,7 @@ The script only reads the sensors. It does not change the configuration of the F
 ```python
 from skraft import SkraftFpga, TEMPERATURE, VCCINT, MAX_VCCINT
 
-with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
+with SkraftFpga.connect(ip="127.0.0.1", port=3210) as client:
     serial_number = client.get_devices()[0].serial_number  # the first board
     with client.attach(serial_number) as dev:
         print(dev.serial_number, dev.part_number)

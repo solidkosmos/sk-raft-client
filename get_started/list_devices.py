@@ -17,7 +17,7 @@ from skraft import SkraftError, SkraftFpga
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 
 def main() -> int:

@@ -86,13 +86,13 @@ Give the server the full paths of the TLS files. The server runs in its own fold
 On Windows (the paths are an example):
 
 ```bat
-sk-raft -port 50051 -tls-cert C:\sk-raft\certs\server.crt -tls-key C:\sk-raft\certs\server.key -tls-public-key C:\sk-raft\certs\client_public.pem
+sk-raft -port 3210 -tls-cert C:\sk-raft\certs\server.crt -tls-key C:\sk-raft\certs\server.key -tls-public-key C:\sk-raft\certs\client_public.pem
 ```
 
 On Linux, with the files in `~/sk-raft/certs/`:
 
 ```bash
-sk-raft -port 50051 \
+sk-raft -port 3210 \
     -tls-cert ~/sk-raft/certs/server.crt -tls-key ~/sk-raft/certs/server.key \
     -tls-public-key ~/sk-raft/certs/client_public.pem
 ```
@@ -114,7 +114,7 @@ With the `skraft` package:
 from skraft import SkraftFpga
 
 client = SkraftFpga.connect(
-    ip="192.168.1.50", port=50051,
+    ip="192.168.1.50", port=3210,
     tls_server_cert="certs/server.crt",   # verify the server
     tls_cert="certs/client.crt",          # public key of the client
     tls_key="certs/client.key",           # private key of the client
@@ -135,7 +135,7 @@ credentials = grpc.ssl_channel_credentials(
     private_key=read("certs/client.key"),
     certificate_chain=read("certs/client.crt"),
 )
-channel = grpc.secure_channel("192.168.1.50:50051", credentials)
+channel = grpc.secure_channel("192.168.1.50:3210", credentials)
 ```
 
 ## Requirements
@@ -174,7 +174,7 @@ If `connect()` raises `ConnectionFailedError`, do these checks:
 To test the TLS connection without Python, use `openssl s_client` from the client computer:
 
 ```bash
-openssl s_client -connect 192.168.1.50:50051 -alpn h2 -tls1_2 \
+openssl s_client -connect 192.168.1.50:3210 -alpn h2 -tls1_2 \
     -CAfile certs/server.crt -verify_return_error -verify_ip 192.168.1.50 \
     -cert certs/client.crt -key certs/client.key -brief </dev/null
 ```

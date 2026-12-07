@@ -18,7 +18,7 @@ the FPGA. It does nothing else.
 Start the server with the TLS files first. Give the full paths of the
 files, because the server runs in its own folder:
 
-    sk-raft -port 50051 -tls-cert <path>/server.crt \\
+    sk-raft -port 3210 -tls-cert <path>/server.crt \\
         -tls-key <path>/server.key -tls-public-key <path>/client_public.pem
 
 README.md shows how to make the TLS files with OpenSSL.
@@ -32,7 +32,7 @@ from skraft import Design, SkraftError, SkraftFpga
 # The address of the server. It must be one of the subjectAltName entries
 # of server.crt, else the client refuses the server.
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # The TLS files of the client, in certs/ next to src/ (refer to README.md).
 # The paths are relative to src/. Run the script from that folder.

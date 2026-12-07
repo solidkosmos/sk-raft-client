@@ -37,7 +37,7 @@ from skraft import BscanPrimitive, Design, SkraftError, SkraftFpga, TargetMemory
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # The design: a single BRAM behind an ECC read path.
 # The script gives all three files at the start:

@@ -56,7 +56,7 @@ from skraft import (
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 # The part number of the device of the ZUBoard 1CG. The script searches the
 # connected devices for it and attaches to the first one.
 PART_NUMBER = "XCZU1CG"

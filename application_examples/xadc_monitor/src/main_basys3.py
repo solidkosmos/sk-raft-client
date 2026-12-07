@@ -52,7 +52,7 @@ from skraft import (
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # Set ZYNQ to True for a Zynq-7000 device (for example, the ZedBoard).
 # Then the script also reads the supplies of the Processing System (PS).

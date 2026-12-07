@@ -3216,7 +3216,7 @@ or the read or upload of a design file failed.</p>
 <h2 id="example">Example</h2>
 <div class="sourceCode" id="cb205"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb205-1"><a href="#cb205-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> skraft <span class="im">import</span> Design, SkraftFpga, TargetMemory</span>
 <span id="cb205-2"><a href="#cb205-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb205-3"><a href="#cb205-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> SkraftFpga.<span class="ex">connect</span>(ip<span class="op">=</span><span class="st">&quot;127.0.0.1&quot;</span>, port<span class="op">=</span><span class="dv">50051</span>) <span class="im">as</span> client:</span>
+<span id="cb205-3"><a href="#cb205-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> SkraftFpga.<span class="ex">connect</span>(ip<span class="op">=</span><span class="st">&quot;127.0.0.1&quot;</span>, port<span class="op">=</span><span class="dv">3210</span>) <span class="im">as</span> client:</span>
 <span id="cb205-4"><a href="#cb205-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> client.attach(<span class="st">&quot;210183BFD452A&quot;</span>) <span class="im">as</span> dev:</span>
 <span id="cb205-5"><a href="#cb205-5" aria-hidden="true" tabindex="-1"></a>        design <span class="op">=</span> Design(bit<span class="op">=</span><span class="st">&quot;top.bit&quot;</span>, ebd<span class="op">=</span><span class="st">&quot;top.ebd&quot;</span>)</span>
 <span id="cb205-6"><a href="#cb205-6" aria-hidden="true" tabindex="-1"></a>        dev.upload_design_to_server(design)</span>

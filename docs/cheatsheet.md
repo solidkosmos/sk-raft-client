@@ -9,7 +9,7 @@ All snippets after the first one use `dev`, the device that `client.attach()` gi
 ```python
 from skraft import SkraftFpga, SkraftError
 
-with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
+with SkraftFpga.connect(ip="127.0.0.1", port=3210) as client:
     print(client.version())                      # server version
     for d in client.get_devices():               # connected boards
         print(d.serial_number, d.part_number)
@@ -23,7 +23,7 @@ with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
 With TLS (the server runs with `-tls-cert` and `-tls-key`):
 
 ```python
-client = SkraftFpga.connect(ip="10.0.0.5", port=50051,
+client = SkraftFpga.connect(ip="10.0.0.5", port=3210,
                             tls_server_cert="server.crt",          # verify the server
                             tls_cert="client.crt", tls_key="client.key")  # only if the server checks the client
 ```

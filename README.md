@@ -77,7 +77,7 @@ Example:
 ```python
 from skraft import Design, SkraftFpga, TargetMemory
 
-with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
+with SkraftFpga.connect(ip="127.0.0.1", port=3210) as client:
     serial_number = client.get_devices()[0].serial_number  # the first board
     with client.attach(serial_number) as dev:
         design = Design(bit="top.bit", ebd="top.ebd")
@@ -111,7 +111,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
     Host       windows/amd64, go1.27.3, PID XXXXX
     Log file   C:\path\to\skraft.log
     Designs    C:\path\to\designs
-    Listening  [::]:50051, TLS false, client key false
+    Listening  [::]:3210, TLS false, client key false
     ================================================================
    ```
 
@@ -119,7 +119,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
 
    | Option | Description |
    | --- | --- |
-   | `-port <number>` | The TCP port of the server. The default is `50051`. |
+   | `-port <number>` | The TCP port of the server. The default is `3210`. |
    | `-tls-cert <file>`, `-tls-key <file>` | The TLS certificate and private key (PEM) of the server. With them, the server accepts only TLS connections. |
    | `-tls-public-key <file>` | The public key (or certificate) of the clients that the server accepts. Refer to [`application_examples/tls_program`](application_examples/tls_program/README.md). |
    | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). |
