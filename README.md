@@ -13,7 +13,7 @@ SK-RAFT is an EDA software tool for emulating Single Event Upsets (SEUs) in digi
 
 ## How to get started?  
 
-1. **Request a 30-day Free Trial (full features, no limitations)**: [https://solidkosmos.gr/#try](https://solidkosmos.gr/#try).
+1. **Request a 31-day Free Trial (full features, no limitations)**: [https://solidkosmos.gr/#try](https://solidkosmos.gr/#try).
 2. Install SK-RAFT
 3. Run our  [*JupyterLab*](jupyter_lab/README.md) examples in *JupyterLab* or run them as standalone Python scripts from the command line.
 
