@@ -15,7 +15,7 @@ The two layers use the **same write path** and the **same read path** of the BRA
 
 ## Effect 1: a configuration read changes the BRAM output
 
-When the configuration layer reads a BRAM content frame, each BRAM with bits in that frame does a read. The output latch of the BRAM then holds the data of that read, not the word that your design read before the clock stopped. (Stop the clock of the design during each injection into the application memory: refer to rule 2 of the [general guidelines](../../docs/general_guidelines.md#2-stop-the-clock-during-application-memory-injection).) The stored content does not change.
+When the configuration layer reads a BRAM content frame, each BRAM with bits in that frame does a read. The output latch of the BRAM then holds the data of that read, not the word that your design read before the clock stopped. (Stop the clock of the design during each injection into the application memory: refer to rule 2 of the [general guidelines](../../docs/design-rules.md#2-stop-the-clock-during-application-memory-injection).) The stored content does not change.
 
 - **The operations that cause it:** each readback of a BRAM content frame (with or without capture), each injection into a BRAM (SK-RAFT reads the frame, flips the bit and writes the frame back) and each revert.
 - **The BRAMs that it affects:** all the BRAMs that have bits in the frames that SK-RAFT reads. One content frame holds bits of more than one BRAM of the column. Thus an injection into one BRAM also changes the output of the other BRAMs in that frame.
@@ -42,7 +42,7 @@ A hold register is a flip-flop behind `DO`, on the opposite clock edge of the BR
 2. While the clock is stopped, SK-RAFT reads and writes the content frames, and the output latch changes. The hold register does not load, because it gets no clock edge.
 3. When the clock starts, the BRAM reads first (rising edge). Then the hold register loads the new word (falling edge).
 
-Thus your design never sees the changed output latch. The BRAM hold register pass adds the hold registers to your netlist. You do not change your source. Refer to [`auxiliary_components/bram_hold_pass`](../../auxiliary_components/bram_hold_pass/README.md) for the pass and its requirements, and to rule 3 of the [general guidelines](../../docs/general_guidelines.md). Example 4 builds its design with the pass.
+Thus your design never sees the changed output latch. The BRAM hold register pass adds the hold registers to your netlist. You do not change your source. Refer to [`auxiliary_components/bram_hold_pass`](../../auxiliary_components/bram_hold_pass/README.md) for the pass and its requirements, and to rule 3 of the [general guidelines](../../docs/design-rules.md). Example 4 builds its design with the pass.
 
 A BRAM port with the output register (`DO_REG = 1`) needs no hold register: the output register keeps the word while the clock is stopped.
 

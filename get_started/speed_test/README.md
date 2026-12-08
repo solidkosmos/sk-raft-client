@@ -8,7 +8,7 @@ The script runs each test several times. It prints the minimum, the median, the 
 
 The test uses [`brams_top`](../hw/sources_1/new/brams_top.vhd), the design of [example 4](../example4/README.md): one BRAM in the pblock `pblock_soft_sec_bram`, with flip-flops around it (the ECC, the hold register and the BSCAN registers). Thus the test can measure the injection into the flip-flops and into the BRAM content.
 
-The script uses the clock enable of the design (BSCAN USER1). It stops the clock during the flip-flop and BRAM injections, as the [general guidelines](../../docs/general_guidelines.md#2-stop-the-clock-during-application-memory-injection) require.
+The script uses the clock enable of the design (BSCAN USER1). It stops the clock during the flip-flop and BRAM injections, as the [general guidelines](../../docs/design-rules.md#2-stop-the-clock-during-application-memory-injection) require.
 
 ## Tests
 

@@ -1,6 +1,6 @@
-# SK-RAFT injection setup: general guidelines
+# Design rules
 
-The rules that a design must obey for correct fault injection with SK-RAFT, and the reasons for them. For the general concepts (CRAM, ARAM, essential bits), refer to [`concepts.md`](concepts.md). For code snippets of the common routines, refer to [`cheatsheet.md`](cheatsheet.md).
+The rules that a design must follow for correct fault injection with SK-RAFT, and the reasons for them. For the general concepts (CRAM, ARAM, essential bits), refer to [`concepts.md`](concepts.md). For code snippets of the common routines, refer to [`cheatsheet.md`](cheatsheet.md).
 
 ## 1. Use a safe-startup clock source
 
