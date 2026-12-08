@@ -7,8 +7,8 @@ Start the server with one of the shortcuts in the Start menu (Linux: the applica
 | Shortcut | Mode | What starts |
 | --- | --- | --- |
 | **sk-raft server** | `server` | The server only. Use it for your scripts and the examples. |
-| **sk-raft jupyter** | `jupyter` | The server and JupyterLab, on the notebooks in [`jupyter_lab`](../jupyter_lab/README.md). |
-| **sk-raft gui** | `gui` | The server and the SK-RAFT GUI, at <http://127.0.0.1:8080> in your web browser. The GUI keeps its data (uploaded designs, alarms) in `%LOCALAPPDATA%\SolidKosmos\sk-raft-gui` (Linux: `~/.local/share/sk-raft-gui`). |
+| **sk-raft jupyter** | `jupyter` | The server and JupyterLab, on the notebooks in [`jupyter_lab`](../jupyter_lab/README.md), usually at port 8888 (another port: `-jupyter-port`). |
+| **sk-raft gui** | `gui` | The server and the SK-RAFT GUI, at <http://127.0.0.1:8080> in your web browser (another port: `-gui-port`). The GUI keeps its data (uploaded designs, alarms) in `%LOCALAPPDATA%\SolidKosmos\sk-raft-gui` (Linux: `~/.local/share/sk-raft-gui`). |
 
 The server runs in one mode at a time. To change mode, stop it and start it again.
 
@@ -31,15 +31,28 @@ At start-up, the server prints its [header](#header), checks the licence (withou
 
 ## Command-line options
 
+```
+sk-raft [options] [folder, notebook or GUI arguments]
+```
+
 | Option | Description |
 | --- | --- |
-| `-mode <mode>` | `server` (default), `jupyter` or `gui`. Also written `-mode=jupyter`. |
-| `-port <number>` | TCP port, from 3200 to 3249. Default: 3210. |
-| `-tls-cert <file>` | TLS certificate of the server (PEM). Use together with `-tls-key`. |
-| `-tls-key <file>` | TLS private key of the server (PEM). With `-tls-cert`, the server accepts only TLS connections. |
-| `-tls-public-key <file>` | Public key or certificate (PEM) of the clients that the server accepts. Needs `-tls-cert` and `-tls-key`. |
+| `-mode <mode>` | What to start, one mode at a time: `server` (the server only, the default), `jupyter` (the server and JupyterLab) or `gui` (the server and the GUI). Also written `-mode=jupyter`. |
+| `-port <number>` | The TCP port of the server, from 3210 to 3249. Default: 3210. |
+| `-jupyter-port <number>` | The port of JupyterLab, with `-mode=jupyter`. Default: the port that JupyterLab selects, 8888 or the next free one. |
+| `-gui-port <number>` | The port of the GUI, with `-mode=gui`. Default: the port in `config.yml` of the GUI, 8080. |
+| `-inject-all-frames` | Also inject into the frames that SK-RAFT leaves out by default: the I/O blocks (IOB) and the hard blocks (for example PCIe). An upset there can change the behaviour of the I/O pins ([Device support](device-support.md#limitations-on-all-families)). |
+| `-tls-cert <file>` | The TLS certificate of the server (PEM). Use together with `-tls-key`. |
+| `-tls-key <file>` | The TLS private key of the server (PEM). With `-tls-cert`, the server accepts only TLS connections. |
+| `-tls-public-key <file>` | The public key or certificate (PEM) of the clients that the server accepts. Needs `-tls-cert` and `-tls-key`. |
 | `-v` | Prints the version and stops. |
 | `-h` | Prints the options and stops. |
+
+**Arguments after the options.** With `-mode=jupyter`, give a folder or a notebook for JupyterLab to open; the default is `jupyter_lab` of your copy of the client. With `-mode=gui`, the arguments go to the GUI (`sk-raft-gui` in the folder of the version). For example:
+
+```
+sk-raft -mode=jupyter -jupyter-port 8890 C:\work\my_notebooks
+```
 
 Only one SK-RAFT server runs at a time. If another program uses port 3210, the server stops with `failed to listen`. Start it with `-port`, and set the same port in `SK_RAFT_SERVER_PORT` at the top of the `main.py` of each example. TLS is described in [Connection](connection.md#tls).
 
@@ -49,9 +62,9 @@ The server keeps its files in the default per-user folders of the operating syst
 
 | File | Windows | Linux |
 | --- | --- | --- |
-| Log, `skraft.log` | `%LOCALAPPDATA%\SolidKosmos\sk-raft\logs` | `~/.local/state/sk-raft` |
-| Uploaded designs, one folder per design | `%LOCALAPPDATA%\SolidKosmos\sk-raft\designs` | `~/.local/state/sk-raft/designs` |
-| Cache: frame addresses of each part, one file per part | `%LOCALAPPDATA%\SolidKosmos\sk-raft\cache` | `~/.local/state/sk-raft/skraft_cache` |
+| Log, `skraft.log` | `%LOCALAPPDATA%\SolidKosmos\sk-raft\logs` | `~/.local/share/SolidKosmos/sk-raft/logs` |
+| Uploaded designs, one folder per design | `%LOCALAPPDATA%\SolidKosmos\sk-raft\designs` | `~/.local/share/SolidKosmos/sk-raft/designs` |
+| Cache: frame addresses of each part, one file per part | `%LOCALAPPDATA%\SolidKosmos\sk-raft\cache` | `~/.local/share/SolidKosmos/sk-raft/cache` |
 
 The [header](#header) shows the full paths to the log and the designs folder. The server appends to the log at each run, and keeps uploaded designs after the client disconnects, so a client can program a design again without uploading it. The first list or attach of a part creates its cache file ([Performance](#performance)).
 
@@ -81,7 +94,7 @@ At start-up, the server prints:
 | Line | Content |
 | --- | --- |
 | Server | Version, build and build time. Include them when you report a problem. |
-| Licence | `FULL` (dongle or temporary key) or `TRIAL`, the licence features, and the days left for a licence with an end date. |
+| Licence | `FULL` (dongle or temporary key) or `TRIAL`, the paid options that the licence includes (`Features`), and the days left for a licence with an end date. |
 | Host | Operating system, Go runtime and process ID. |
 | Log file | Full path of the log. |
 | Designs | Full path of the uploaded designs. |
@@ -120,7 +133,7 @@ A script that is still connected gets an error at its next call, for example `UN
 
 ## Performance
 
-These times were measured with the design `targeted_top` of the getting-started examples (16 LUTs, 55 flip-flops), with the server and the Python client on the same computer: AMD Ryzen 7 5825U, 16 GB RAM, Windows 11, JTAG clock 15 MHz. List and attach times were measured with SK-RAFT 1.0.3 on 18/11/2026. The other values are medians: on the Basys 3, PYNQ-Z2, and ZUBoard 1CG (09/11/2026), and on the TE0841 with SK-RAFT 1.0.3 (8/11/2026).
+Measured with SK-RAFT 1.0.3 in November 2026, with the design `targeted_top` of the getting-started examples (16 LUTs, 55 flip-flops), and with the server and the Python client on one computer: AMD Ryzen 7 5825U, 16 GB RAM, Windows 11, JTAG clock 15 MHz. The values are medians. Your times depend on your computer, board and SK-RAFT version: measure them with [`get_started/speed_test`](../get_started/speed_test/README.md).
 
 | | Basys 3 | PYNQ-Z2 | ZUBoard 1CG | TE0841 |
 | --- | --- | --- | --- | --- |
@@ -150,4 +163,3 @@ What this means in practice:
 - **Full readback** takes about 0.3 to 0.4 ms per frame, so it grows with the size of the device.
 - **Flip-flop injection** takes about 2.5 times longer on UltraScale and UltraScale+ than on 7 series.
 
-To measure your own setup, run [`get_started/speed_test`](../get_started/speed_test/README.md).

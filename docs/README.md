@@ -1,6 +1,6 @@
 # SK-RAFT documentation
 
-This folder is the SK-RAFT user manual. The same pages are in `SK-RAFT_Manual.pdf`, which comes with the installer (Start menu: **SK-RAFT Manual**).
+This folder is the SK-RAFT user manual. The same pages are in `SK-RAFT_Manual.pdf`, which comes with the installer (Start menu: **SK-RAFT Manual**). After you change a page, build the PDF again with `scripts/build_manual.py` ([`manual`](manual/README.md)).
 
 New to SK-RAFT? Start with [Get started](get-started.md).
 
@@ -22,6 +22,6 @@ New to SK-RAFT? Start with [Get started](get-started.md).
 
 Also in this repository:
 
-- [Python API reference](../api/python/python_api_reference.md), generated from the code. The same reference is at [solidkosmos.github.io](https://solidkosmos.github.io/).
+- [Python API reference](https://solidkosmos.github.io/), online. The same reference, generated from the code, is in [`api/python/python_api_reference.md`](../api/python/python_api_reference.md).
 - [gRPC protocol](../api/README.md), for clients in other languages.
 - [Known issues](../KNOWN_ISSUES.md) and [changelog](../CHANGELOG.md).

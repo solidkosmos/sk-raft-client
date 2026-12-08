@@ -1777,27 +1777,27 @@ the frames.</li>
 <li><code>FrameAddressError</code> - If the server could not provide the
 list.</li>
 </ul>
-<p><a id="skraft.skraft_fpga.FpgaDevice.extract_fars_from_bitstream"></a></p>
-<h4 id="extract_fars_from_bitstream">extract_fars_from_bitstream</h4>
-<div class="sourceCode" id="cb100"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> extract_fars_from_bitstream(bitstream: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">int</span>]</span></code></pre></div>
-<p>Extract every frame address from a bitstream.</p>
+<p><a id="skraft.skraft_fpga.FpgaDevice.extract_fars_from_partial_bitstream"></a></p>
+<h4 id="extract_fars_from_partial_bitstream">extract_fars_from_partial_bitstream</h4>
+<div class="sourceCode" id="cb100"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> extract_fars_from_partial_bitstream(bitstream: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">int</span>]</span></code></pre></div>
+<p>Extract every frame address from a partial bitstream.</p>
 <p>The bitstream is sent to the server only for this operation, so the
 bitstream uploaded with upload_design_to_server is not changed. It must
 be generated with per-frame CRC. Uses the FpgaExtractFarsFromBitstream
 RPC.</p>
 <p><strong>Arguments</strong>:</p>
 <ul>
-<li><code>bitstream</code> <em>str</em> - The local path of the
+<li><code>bitstream</code> <em>str</em> - The local path of the partial
 bitstream file.</li>
 </ul>
 <p><strong>Returns</strong>:</p>
 <ul>
-<li><code>list[int]</code> - The frame addresses found in the
+<li><code>list[int]</code> - The frame addresses found in the partial
 bitstream.</li>
 </ul>
 <p><strong>Raises</strong>:</p>
 <ul>
-<li><code>DesignFileError</code> - If the bitstream cannot be read.</li>
+<li><code>DesignFileError</code> - If the partial bitstream cannot be read.</li>
 <li><code>FrameAddressError</code> - If the frame addresses could not be
 extracted.</li>
 </ul>

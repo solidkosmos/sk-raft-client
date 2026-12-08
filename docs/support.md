@@ -22,7 +22,7 @@ The server and the client have the same version number, `MAJOR.MINOR.PATCH`, for
 | Client | `pip show skraft`, or `skraft.__version__` in a script |
 | Server | `sk-raft -v`, `client.version()` in a script, or the [header](server.md#header) |
 
-When the client connects, it prints both versions and warns if their `MAJOR.MINOR` differ. The installer always copies the client of its own version, and the GitHub repository has a tag for each version.
+When the client connects, it prints both versions and warns if their `MAJOR.MINOR` differ. The installer always copies the client of its own version.
 
 A newer client that calls a function the server does not have gets the gRPC status `UNIMPLEMENTED`.
 

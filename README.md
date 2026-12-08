@@ -22,7 +22,7 @@ This repository is the SK-RAFT Client: the `skraft` Python package, examples, no
    - **Linux:** select **sk-raft jupyter** in the applications menu, or type in a terminal:
      `/opt/SolidKosmos/sk-raft/bin/v<version>/sk-raft -mode=jupyter`
 
-   The server starts in a terminal window, and JupyterLab opens in your web browser. In the file browser of JupyterLab, open `jupyter_lab/00_start_here.ipynb`.
+   The server starts in a terminal window, and JupyterLab opens in your web browser. JupyterLab opens on the `jupyter_lab` folder: open `00_start_here.ipynb`.
 
 The full steps are in [Get started](docs/get-started.md).
 
@@ -44,7 +44,7 @@ The user manual is in [`docs`](docs/README.md). The same pages are in `SK-RAFT_M
 | Understand what SK-RAFT does | [Introduction](docs/introduction.md), [Concepts](docs/concepts.md) |
 | Check my device and board | [Device support](docs/device-support.md) |
 | Prepare my own design | [Design rules](docs/design-rules.md) |
-| Find the code for a task | [Cheat sheet](docs/cheatsheet.md), [Python API reference](api/python/python_api_reference.md) |
+| Find the code for a task | [Cheat sheet](docs/cheatsheet.md), [Python API reference](https://solidkosmos.github.io/) |
 | Choose an example | [Examples](docs/examples.md) |
 | Fix a problem | [Troubleshooting](docs/troubleshooting.md), [Known issues](KNOWN_ISSUES.md) |
 

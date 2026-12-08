@@ -17,7 +17,7 @@ A board with a supported AMD device. [Device support](device-support.md) lists t
 
 ## JTAG cable
 
-SK-RAFT accesses the FPGA through a USB JTAG interface with an FTDI chip, through the FTDI D2XX driver. Most development boards have one on board, for example the Basys 3 and the ZedBoard. Interfaces without an FTDI chip are not supported.
+SK-RAFT accesses the FPGA through a USB JTAG interface with an FTDI chip, using the FTDI D2XX driver. Most development boards have one on board, for example the Basys 3 and the ZedBoard. Interfaces without an FTDI chip are not supported.
 
 The installer sets up the access to the cable:
 
@@ -32,10 +32,10 @@ The server runs only with a valid SK-RAFT licence.
 
 | Licence | Description |
 | --- | --- |
-| Full | A purchased SK-RAFT USB dongle (Dinkey Pro). Plug it into the server computer before you start the server. |
+| Full | A purchased SK-RAFT USB dongle (Dinkey Pro). Plug it into the server computer before you start the server. Application memory injection and pblock injection are paid options. |
 | Trial | A free SK-RAFT USB trial dongle, or an online trial key for one computer. The trial lasts 31 days from activation and gives the full product: all functions and all devices. The online trial key requires an internet connection each time the server starts. |
 
-Two functions need a licence feature: **application memory injections** (flip-flops, LUTRAM, BRAM) and **pblock injections**. The header that the server prints at start-up lists the features of your licence ([Server](server.md#header)).
+**Paid options.** With a purchased licence, two functions are options that you buy in addition: **application memory injection** (flip-flops, LUTRAM, BRAM) and **pblock injection**. The trial includes them. The header that the server prints at start-up lists the options of your licence, in its line `Features` ([Server](server.md#header)).
 
 To activate a licence, refer to [Installation](installation.md#activate-sk-raft).
 

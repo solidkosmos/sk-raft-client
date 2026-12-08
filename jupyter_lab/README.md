@@ -9,7 +9,7 @@ Connect a Basys 3 or a ZedBoard, close the Vivado Hardware Manager, and start th
 - **Windows:** open the Start menu, type `sk-raft jupyter` and press Enter (the shortcut is in **All apps > SolidKosmos**).
 - **Linux:** select **sk-raft jupyter** in the applications menu, or type `/opt/SolidKosmos/sk-raft/bin/v<version>/sk-raft -mode=jupyter` in a terminal.
 
-JupyterLab opens in your web browser. Open `jupyter_lab/00_start_here.ipynb`. If JupyterLab asks for a kernel, select **Python 3 (ipykernel)**.
+JupyterLab opens in your web browser. It opens on this folder: open `00_start_here.ipynb`. If JupyterLab asks for a kernel, select **Python 3 (ipykernel)**.
 
 The requirements and the full first steps are in [Get started](../docs/get-started.md#run-the-notebooks-recommended).
 
