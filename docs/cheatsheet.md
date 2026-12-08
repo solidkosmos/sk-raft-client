@@ -1,6 +1,6 @@
-# SK-RAFT cheat sheet
+# Cheat sheet
 
-Short code snippets for the routines that you use most with the `skraft` Python client. For the rules of the injection setup, refer to [`general_guidelines.md`](general_guidelines.md). For each method and its parameters, refer to the [Python API reference](../api/python/python_api_reference.md).
+Short code snippets for the routines that you use most with the `skraft` Python client. For the rules of the injection setup, refer to [`design-rules.md`](design-rules.md). For each method and its parameters, refer to the [Python API reference](../api/python/python_api_reference.md).
 
 All snippets after the first one use `dev`, the device that `client.attach()` gives.
 
@@ -129,7 +129,7 @@ dev.inject_at(report.far, report.word_index, report.bit_index, TargetMemory.BRAM
 dev.write_bscan(USER_CLK_EN, 1)
 ```
 
-A BRAM port without an output register (`DO_REG = 0`) needs the BRAM hold register pass. Refer to [`general_guidelines.md`](general_guidelines.md#3-bram-injection-changes-the-bram-output).
+A BRAM port without an output register (`DO_REG = 0`) needs the BRAM hold register pass. Refer to [`design-rules.md`](design-rules.md#3-bram-injection-changes-the-bram-output).
 
 ## Inject into one bit from the LL file
 
