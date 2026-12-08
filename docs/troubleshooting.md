@@ -96,7 +96,6 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 
 | Message | Cause | What to do |
 | --- | --- | --- |
-| `this function is not in your SK-RAFT licence` | Your purchased licence does not include this paid option: application memory injection or pblock injection ([Requirements](requirements.md#licence)). | Contact SolidKosmos to add the option to your licence. |
 | `the SK-RAFT licence ends in <n> days` (warning) | The licence has an end date. | Renew the licence before the end date. |
 
 ## Unexpected results

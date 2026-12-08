@@ -24,8 +24,6 @@ On CM-based devices, JTAG commands go directly to the configuration module, whic
 | Sensors and alarms | XADC | System Monitor | System Monitor |
 | Frame address format | 7 series (with top/bottom) | UltraScale | UltraScale |
 
-Licence: the trial includes all functions. With a purchased licence, application memory injection and pblock injection are paid options ([Requirements](requirements.md#licence)).
-
 ### Limitations on all families
 
 - **SoCs.** On Zynq-7000 and Zynq UltraScale+, SK-RAFT injects only into the PL. The processing system (PS) and its operating system keep running.

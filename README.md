@@ -15,7 +15,7 @@ This repository is the SK-RAFT Client: the `skraft` Python package, examples, no
 
 ## Get started
 
-1. Request a free 31-day trial with all functions: [solidkosmos.gr/#try](https://solidkosmos.gr/#try).
+1. Request a free 31-day trial: [solidkosmos.gr/#try](https://solidkosmos.gr/#try).
 2. Install SK-RAFT with the installer that we send you.
 3. Connect your board through its USB JTAG cable and start the SK-RAFT server in Jupyter mode:
    - **Windows:** open the Start menu, type `sk-raft jupyter` and press Enter. The shortcut is in **All apps > SolidKosmos**.

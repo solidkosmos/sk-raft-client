@@ -16,7 +16,7 @@ SK-RAFT (Reliability Assessment Fault-emulation Toolkit) is a fault-injection to
 - **Monitoring.** Read the temperature and supply sensors of the XADC (7 series) or the System Monitor (UltraScale, UltraScale+), and set their alarms.
 - **Secure connection.** TLS between client and server, with optional client authentication.
 
-The trial includes all functions. With a purchased licence, application memory injection and pblock injection are paid options ([Requirements](requirements.md#licence)). The functions available on each device family are in [Device support](device-support.md).
+The functions available on each device family are in [Device support](device-support.md).
 
 ## How SK-RAFT works
 

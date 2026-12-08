@@ -30,5 +30,5 @@ The build needs [pandoc](https://pandoc.org/installing.html) 2.9 or later (Windo
 | `revision-history.tex` | The revision history of the document |
 | `links.lua` | The pandoc filter: links, anchors, figures and screenshot tables |
 | `figures/` | PDF versions of the SVG figures in `docs/images` |
-| `sk-raft-logo.pdf`, `logo-12b-white.png` | The SK-RAFT and SolidKosmos logos of the title page and the back page |
+| `figures/sk-raft-logo.pdf`, `figures/logo-12b-white.png` | The SK-RAFT and SolidKosmos logos of the title page and the back page |
 | `build/` | Work files of the build (not in git) |

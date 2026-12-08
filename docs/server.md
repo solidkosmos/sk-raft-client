@@ -82,7 +82,6 @@ At start-up, the server prints:
  Use is subject to the SK-RAFT End User License Agreement.
 ----------------------------------------------------------------
  SK-RAFT licence: FULL (Dinkey dongle 1234567890)
-   Features: application memory injections, pblock injections
 ----------------------------------------------------------------
  Host       windows/amd64, go1.27.3, PID 7524
  Log file   C:\Users\user\AppData\Local\SolidKosmos\sk-raft\logs\skraft.log
@@ -94,7 +93,7 @@ At start-up, the server prints:
 | Line | Content |
 | --- | --- |
 | Server | Version, build and build time. Include them when you report a problem. |
-| Licence | `FULL` (dongle or temporary key) or `TRIAL`, the paid options that the licence includes (`Features`), and the days left for a licence with an end date. |
+| Licence | `FULL` (dongle or temporary key) or `TRIAL`, and the days left for a licence with an end date. |
 | Host | Operating system, Go runtime and process ID. |
 | Log file | Full path of the log. |
 | Designs | Full path of the uploaded designs. |

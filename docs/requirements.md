@@ -32,12 +32,8 @@ The server runs only with a valid SK-RAFT licence.
 
 | Licence | Description |
 | --- | --- |
-| Full | A purchased SK-RAFT USB dongle (Dinkey Pro). Plug it into the server computer before you start the server. Application memory injection and pblock injection are paid options. |
-| Trial | A free SK-RAFT USB trial dongle, or an online trial key for one computer. The trial lasts 31 days from activation and gives the full product: all functions and all devices. The online trial key requires an internet connection each time the server starts. |
-
-**Paid options.** With a purchased licence, two functions are options that you buy in addition: **application memory injection** (flip-flops, LUTRAM, BRAM) and **pblock injection**. The trial includes them. The header that the server prints at start-up lists the options of your licence, in its line `Features` ([Server](server.md#header)).
-
-To activate a licence, refer to [Installation](installation.md#activate-sk-raft).
+| Full | A purchased SK-RAFT USB dongle (Dinkey Pro). Plug it into the server computer before you start the server. |
+| Trial | A free SK-RAFT USB trial dongle, or an online trial key for one computer. The trial lasts 31 days from activation. The online trial key requires an internet connection each time the server starts. |
 
 ## Design files
 
