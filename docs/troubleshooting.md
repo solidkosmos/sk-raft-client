@@ -14,7 +14,9 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 | `The device databases in this folder are the ones of SK-RAFT <version>. SK-RAFT <version> needs different device databases: ...` | The new version needs different device databases. | Use the full setup of that version. It replaces the device databases. |
 | `The folder <folder>\db is not a folder of SK-RAFT.` (Linux: `the folder <folder>/db is not a folder of SK-RAFT.`) | The folder that you selected has a folder `db` that SK-RAFT did not make. The setup does not change it. | Select a different folder for SK-RAFT (Linux: `--dir <folder>`). |
 | `SK-RAFT <version> is running: ...` | The server of that version runs, or a script of the Python client (the Python of that version), and the setup or the uninstaller must change its files. | Stop the server ([Server](server.md#stop-the-server)) or the script, then click **Retry** (Linux: push `Enter`). |
-| `Setup could not make the Python environment of the SK-RAFT Client, ...` or `Setup could not install the SK-RAFT Python client and JupyterLab into ...` (Linux: `The installer could not ...`) | The SK-RAFT Python environment could not write to your client copy, or pip stopped. Its message is in the log of the setup (Linux: above). | Run the setup again, and select **Reinstall** (the update setup: **Update**). Or run `scripts/create_environment` and `scripts/install_jupyter` in your copy of the client ([Installation](installation.md#the-python-environment)). |
+| `Setup could not copy the SK-RAFT Client to <folder> (robocopy <number>). Run the setup again, and select a different folder.` | Setup could not write to the folder that you selected for the copy of the client, for example a folder of the system or a full drive. | Run the setup again and select a folder that you can write to, for example in your Documents folder. |
+| `During the installation, Setup could not use the account of the user who started it. After that, Setup used the account that approved the setup.` | Windows asked another account (an administrator) to approve the setup, and Setup could no longer act as you. The copy of the client may then be in the folders of that account. | Nothing, if the message names a folder that suits you. Else run the setup again, signed in as the user who will use SK-RAFT. |
+| `Setup could not install the SK-RAFT Python client and JupyterLab into ...` (Linux: `The installer could not ...`) | The SK-RAFT Python environment could not write to your client copy, or pip stopped. Its message is in the log of the setup (Linux: above). | Run the setup again, and select **Reinstall** (the update setup: **Update**). Or run `scripts/create_environment` and `scripts/install_jupyter` in your copy of the client ([Installation](installation.md#the-python-environment)). |
 | `Setup renamed <folder>\.venv, which was there before and was not the one of SK-RAFT <version>, to .venv.old, and made a new one.` (or `... and did not work, ...`; Linux: `The installer renamed ...`) | Your examples folder had a `.venv` of a different Python, or a `.venv` that did not work (for example, without pip). | Nothing: the new `.venv` has the client and JupyterLab. Your old `.venv` is in `.venv.old` (or `.venv.old-2`, ...), with all its files. Delete it when you do not need it. |
 | `Setup could not rename <folder>\.venv, which was there before, ...` (Linux: `The installer could not rename ...`) | A program uses a file of that `.venv`, for example a terminal or JupyterLab. | Close the programs that use it. Then run the setup again, and select **Reinstall** (the update setup: **Update**). |
 | Windows: `The path of the examples folder has <number> characters. The Python client and JupyterLab in its folder .venv need a shorter path on this computer, ...` | Long paths are not enabled on the computer, and some files of `.venv` would have a path that is longer than Windows permits. | Select a shorter folder, for example `C:\SK-RAFT\sk-raft-client`. |
@@ -78,7 +80,7 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 | `program: file <file> on the server is different from the file of the design.` | The local file changed after the upload. | Upload the design again. |
 | `program: the design has no bitstream` | The design has no `.bit` file. | Add the bitstream to the design. |
 | `upload file: sha256 mismatch for <file>` | The file changed during the upload. | Upload the file again. |
-| `failed to extract Frame Addresses from bitstream ... PERFRAMECRC` | The bitstream has no CRC per frame. | Add `set_property BITSTREAM.GENERAL.PERFRAMECRC YES [current_design]` to the XDC file and generate the bitstream again. |
+| `failed to extract Frame Addresses from partial bitstream ... PERFRAMECRC` | The partial bitstream has no CRC per frame. | Add `set_property BITSTREAM.GENERAL.PERFRAMECRC YES [current_design]` to the XDC file and generate the partial bitstream again. |
 
 ## Injection
 
@@ -94,16 +96,16 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 
 | Message | Cause | What to do |
 | --- | --- | --- |
-| `this function is not in your SK-RAFT licence` | The licence does not have the feature of the function ([Requirements](requirements.md#licence)). | Contact SolidKosmos. |
+| `this function is not in your SK-RAFT licence` | Your purchased licence does not include this paid option: application memory injection or pblock injection ([Requirements](requirements.md#licence)). | Contact SolidKosmos to add the option to your licence. |
 | `the SK-RAFT licence ends in <n> days` (warning) | The licence has an end date. | Renew the licence before the end date. |
 
 ## Unexpected results
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
-| The design fails right after programming, without an injection. | The design starts on an unstable clock. | Use a safe-startup clock ([Design rules](design-rules.md#1-use-a-safe-startup-clock-source)). |
-| Flip-flop or LUTRAM values are wrong after an injection, also in other bits. | The clock ran during the injection. | Stop the clock during the injection ([Design rules](design-rules.md#2-stop-the-clock-during-application-memory-injection)). |
-| A BRAM output is wrong after the clock starts again. | A readback, injection or revert of its frame left the `DO` port changed. | Add the BRAM hold register ([Design rules](design-rules.md#3-bram-injection-changes-the-bram-output)). |
+| The design fails right after programming, without an injection. | The design starts on an unstable clock. | Use a safe-startup clock ([Design rules](design-rules.md#use-a-safe-startup-clock-source)). |
+| Flip-flop or LUTRAM values are wrong after an injection, also in other bits. | The clock ran during the injection. | Stop the clock during the injection ([Design rules](design-rules.md#stop-the-clock-during-application-memory-injection)). |
+| A BRAM output is wrong after the clock starts again. | A readback, injection or revert of its frame left the `DO` port changed. | Add the BRAM hold register ([Design rules](design-rules.md#bram-injection-changes-the-bram-output)). |
 | The failure rate grows during a campaign. | Faults of earlier injections stay in the FPGA. | Program the FPGA again between experiments. |
 
 ## Notebooks

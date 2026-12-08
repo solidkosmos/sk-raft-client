@@ -36,9 +36,9 @@ Start the SK-RAFT server in Jupyter mode:
 
 The server starts in a terminal window and JupyterLab opens in your web browser. Keep the server window open while you work. To stop both, press `Ctrl+C` in that window.
 
-In JupyterLab, open `jupyter_lab/00_start_here.ipynb` and run its cells with `Shift+Enter`. The notebook connects to the server, finds your board, extracts the prebuilt designs and injects a first fault.
+JupyterLab opens on the `jupyter_lab` folder of your copy of the client. Open `00_start_here.ipynb` and run its cells with `Shift+Enter`. The notebook checks Python and the `skraft` client, extracts the prebuilt designs, and connects to the server and your board.
 
-Then continue with the notebooks `01` to `09`. They teach SK-RAFT step by step ([`jupyter_lab`](../jupyter_lab/README.md#notebooks-of-the-lab)).
+Then continue with the notebooks `01` to `09`. `02_cram_injection` injects the first faults. They teach SK-RAFT step by step ([`jupyter_lab`](../jupyter_lab/README.md#notebooks-of-the-lab)).
 
 ## Or run the examples from a terminal
 
@@ -79,6 +79,6 @@ Look up the message in [Troubleshooting](troubleshooting.md). The most common ca
 | Understand CRAM, ARAM, essential bits and bit locations | [Concepts](concepts.md) |
 | Prepare your own design for clean results | [Design rules](design-rules.md) |
 | Find the code for a task | [Cheat sheet](cheatsheet.md) |
-| Look up a function | [Python API reference](../api/python/python_api_reference.md) |
+| Look up a function | [Python API reference](https://solidkosmos.github.io/) (online) |
 | Check what SK-RAFT supports on your device | [Device support](device-support.md) |
 | Use SK-RAFT in a radiation test | [Application examples](../application_examples/README.md) |

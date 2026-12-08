@@ -18,18 +18,18 @@ On CM-based devices, JTAG commands go directly to the configuration module, whic
 | Flip-flop, LUTRAM, BRAM injection | Yes | Yes | Yes |
 | Component (RTL hierarchy) injection | Yes | Yes | Yes |
 | Pblock injection and exclusion | Yes, except devices marked \* | Yes | Yes, except devices marked \* |
-| I/O blocks left out of injection | Yes, except devices marked \* | Yes | Yes, except devices marked \* |
+| I/O blocks and hard blocks left out of injection | Yes, except devices marked \* | Yes | Yes, except devices marked \* |
 | BSCAN USER1 to USER4 | Yes | Yes | Yes |
 | Readback, readback capture, frame write | Yes | Yes | Yes |
 | Sensors and alarms | XADC | System Monitor | System Monitor |
 | Frame address format | 7 series (with top/bottom) | UltraScale | UltraScale |
 
-Licence features: application memory injection and pblock injection need the corresponding feature in your licence ([Requirements](requirements.md#licence)). The trial includes all features.
+Licence: the trial includes all functions. With a purchased licence, application memory injection and pblock injection are paid options ([Requirements](requirements.md#licence)).
 
 ### Limitations on all families
 
 - **SoCs.** On Zynq-7000 and Zynq UltraScale+, SK-RAFT injects only into the PL. The processing system (PS) and its operating system keep running.
-- **I/O blocks.** By default, SK-RAFT does not inject into the I/O blocks (IOB). It finds and leaves out their frames automatically, except on the devices marked \* in the tables below.
+- **I/O blocks and hard blocks.** By default, SK-RAFT does not inject into the I/O blocks (IOB) or the hard blocks (for example PCIe). It finds and leaves out their frames automatically, except on the devices marked \* in the tables below. To inject into them too, start the server with `-inject-all-frames` ([Server](server.md#command-line-options)). An upset in an I/O block can change the behaviour of a pin, for example its direction or drive, so use this option only when you know what the pins of the board are connected to.
 - **Multi-die (SSI) devices.** SK-RAFT injects only into SLR0, not into the other SLRs.
 - **Flip-flop injection speed.** On UltraScale and UltraScale+, a flip-flop injection takes about 2.5 times longer than on 7 series ([Server](server.md#performance)).
 
@@ -45,7 +45,7 @@ Frame addresses have the fields block type, top/bottom half, row, column and min
 | Virtex-7 | XC7V585T, XC7VX330T, XC7VX415T, XC7VX485T, XC7VX550T, XC7VX690T, XC7VX980T |
 | Zynq-7000 (PL) | XC7Z007\*, XC7Z010\*, XC7Z012S, XC7Z014\*, XC7Z015, XC7Z020, XC7Z030, XC7Z035, XC7Z045, XC7Z100 |
 
-\* No pblock functions, and the I/O blocks are not left out of injection automatically.
+\* No pblock functions, and the I/O blocks and hard blocks are not left out of injection automatically.
 
 Sensors: the XADC (temperature, VCCINT, VCCAUX, VCCBRAM, and on Zynq-7000 also VCCPINT, VCCPAUX and VCCO_DDR).
 
@@ -72,17 +72,13 @@ Frame addresses as UltraScale (`FpgaFarUltraScale`). Reference: AMD UG570.
 | Zynq UltraScale+ MPSoC (PL) | XCZU1CG, XCZU1EG, XCZU2CG, XCZU2EG, XCZU3CG, XCZU3EG, XCZU3TCG, XCZU3TEG, XCZU4CG, XCZU4EG, XCZU4EV, XCZU5CG, XCZU5EG, XCZU5EV, XCZU6CG, XCZU6EG, XCZU7CG, XCZU7EG, XCZU7EV, XCZU9CG, XCZU9EG, XCZU11EG, XCZU15EG, XCZU17EG, XCZU19EG, XAZU1EG\* (automotive) |
 | Zynq UltraScale+ RFSoC (PL) | XCZU21DR, XCZU25DR, XCZU27DR, XCZU28DR, XCZU29DR, XCZU39DR, XCZU42DR, XCZU43DR, XCZU46DR, XCZU47DR, XCZU48DR, XCZU49DR |
 
-\* No pblock functions, and the I/O blocks are not left out of injection automatically.
+\* No pblock functions, and the I/O blocks and hard blocks are not left out of injection automatically.
 
 Sensors: the System Monitor.
 
 ## Versal (planned)
 
-| Family | Devices |
-| --- | --- |
-| Versal | XCVE2302 |
-
-Versal uses a programmable device image (PDI) and the PLM for configuration. A future version of SK-RAFT will support it ([Known issues](../KNOWN_ISSUES.md)).
+SolidKosmos plans to support the AMD Versal adaptive SoCs, for example the XCVE2302. Versal devices use a programmable device image (PDI) and the PLM for configuration, which SK-RAFT does not support yet ([Known issues](../KNOWN_ISSUES.md)).
 
 ## Tested boards
 

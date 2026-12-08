@@ -1,0 +1,149 @@
+-- Pandoc filter for the SK-RAFT manual PDF.
+-- scripts/build_manual.py runs it on each Markdown page of docs, which
+-- becomes one chapter. The filter:
+--   * prefixes every header id with the page name, so ids stay unique;
+--   * turns links between manual pages into links inside the PDF;
+--   * turns links to other files of the repository into GitHub links;
+--   * maps SVG images to the PDF versions in figures/.
+-- Metadata (set by scripts/build_manual.py): page, pages (comma list), repo_url,
+-- figures, basedir (folder of the page in the repository) and client (its path).
+
+local page, pages, repo_url, figures, basedir, client = "", {}, "", "", "", ""
+
+local function meta_str(v)
+  if v == nil then return "" end
+  return pandoc.utils.stringify(v)
+end
+
+function Meta(m)
+  page = meta_str(m.page)
+  for p in string.gmatch(meta_str(m.pages), "[^,]+") do pages[p] = true end
+  repo_url = meta_str(m.repo_url)
+  figures = meta_str(m.figures)
+  basedir = meta_str(m.basedir)
+  client = meta_str(m.client)
+end
+
+local function slug(s)
+  return (s:gsub("[^%w%-]", "-"))
+end
+
+local function join(dir, rel)
+  -- Resolve rel against dir ("docs"), both with forward slashes.
+  local parts = {}
+  for p in string.gmatch(dir, "[^/]+") do table.insert(parts, p) end
+  for p in string.gmatch(rel, "[^/]+") do
+    if p == ".." then table.remove(parts)
+    elseif p ~= "." then table.insert(parts, p) end
+  end
+  return table.concat(parts, "/")
+end
+
+function Header(h)
+  if h.level == 1 then
+    h.identifier = slug(page)
+  else
+    h.identifier = slug(page) .. "--" .. h.identifier
+  end
+  return h
+end
+
+local function internal(path)
+  -- The page name of a repository path, if the page is in the manual.
+  local n = path:match("^docs/([%w%-_]+)%.md$") or path:match("^([%w%-_]+)%.md$")
+  if n and pages[n] then return n end
+  return nil
+end
+
+function Link(l)
+  local t = l.target
+  if t:match("^%a[%w+.-]*:") then return l end            -- http:, https:, mailto:
+  if t:match("^#") then
+    l.target = "#" .. slug(page) .. "--" .. t:sub(2)
+    return l
+  end
+  local file, anchor = t:match("^([^#]*)#?(.*)$")
+  local path = join(basedir, file)
+  local n = internal(path)
+  if n then
+    l.target = "#" .. slug(n) .. (anchor ~= "" and ("--" .. anchor) or "")
+  else
+    l.target = repo_url .. "/" .. path .. (anchor ~= "" and ("#" .. anchor) or "")
+  end
+  return l
+end
+
+function Image(img)
+  local base = img.src:match("([^/]+)%.svg$")
+  if base then
+    img.src = figures .. "/" .. base .. ".pdf"
+  elseif not img.src:match("^%a+:") then
+    img.src = client .. "/" .. join(basedir, img.src)
+  end
+  return img
+end
+
+-- A table that holds only screenshots (rows of images, each followed by a
+-- row of captions) becomes a figure with the images two by two.
+
+-- The rows of a table as lists of cells, each cell a list of blocks: the
+-- table API of pandoc 2.9 (tbl.rows) and of pandoc 2.10 and later
+-- (tbl.bodies).
+local function table_rows(tbl)
+  local rows = {}
+  if tbl.rows then
+    for _, r in ipairs(tbl.rows) do table.insert(rows, r) end
+    return rows
+  end
+  for _, body in ipairs(tbl.bodies or {}) do
+    for _, r in ipairs(body.body or {}) do
+      local cells = {}
+      for _, c in ipairs(r.cells or r[2] or {}) do
+        table.insert(cells, c.contents or c[5] or {})
+      end
+      table.insert(rows, cells)
+    end
+  end
+  return rows
+end
+
+-- The first image in a list of blocks, without pandoc.walk_block (removed
+-- in pandoc 3).
+local function cell_image(blocks)
+  for _, b in ipairs(blocks) do
+    if b.t == "Plain" or b.t == "Para" then
+      for _, i in ipairs(b.content) do
+        if i.t == "Image" then return i end
+      end
+    end
+  end
+  return nil
+end
+
+function Table(tbl)
+  local rows = table_rows(tbl)
+  if #rows < 2 or #rows % 2 ~= 0 then return nil end
+  for r = 1, #rows, 2 do
+    for _, cell in ipairs(rows[r]) do
+      if not cell_image(cell) then return nil end
+    end
+  end
+  local out = {"\\begin{figure}[htbp]\\centering"}
+  for r = 1, #rows, 2 do
+    local n = #rows[r]
+    for c, cell in ipairs(rows[r]) do
+      local img = cell_image(cell)
+      local caption = pandoc.utils.stringify(pandoc.Div(rows[r + 1][c] or {}))
+      table.insert(out, string.format(
+        "\\begin{minipage}[t]{%.3f\\textwidth}\\centering" ..
+        "\\includegraphics[width=\\linewidth]{%s}\\\\[2pt]" ..
+        "{\\small %s}\\end{minipage}%s",
+        0.96 / n, img.src, caption, c < n and "\\hfill" or ""))
+    end
+    table.insert(out, r + 1 < #rows and "\\par\\bigskip" or "")
+  end
+  table.insert(out, "\\end{figure}")
+  return pandoc.RawBlock("latex", table.concat(out, "\n"))
+end
+
+return {{Meta = Meta}, {Header = Header, Link = Link, Image = Image}, {Table = Table}}

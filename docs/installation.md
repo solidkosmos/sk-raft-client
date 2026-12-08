@@ -23,7 +23,7 @@ There are two installers for each operating system:
 - The server, its libraries, the Dinkey licence manager and `SK-RAFT_Manual.pdf`, in a folder for the version.
 - The device databases, shared by all installed versions (full installer only).
 - The GUI of SK-RAFT, which opens in your web browser.
-- A copy of this repository (the SK-RAFT Client) in your Documents folder, or in a folder that you choose. It contains `.venv` with Python 3.13, the `skraft` client, JupyterLab and matplotlib, and the Python API reference, `sk-raft-api-reference.html`. No internet is needed for this.
+- A copy of this repository (the SK-RAFT Client) in your Documents folder, or in a folder that you choose. It contains `.venv` with Python 3.13, the `skraft` client, JupyterLab and matplotlib, and the Python API reference, `sk-raft-api-reference.html` (the same as <https://solidkosmos.github.io/>). No internet is needed for this.
 - Shortcuts in the Start menu (Linux: the applications menu): **sk-raft server**, **sk-raft jupyter** and **sk-raft gui**. They start the newest installed version.
 - On Linux, the group `solidkosmos` and the udev rules that let its members open the FTDI JTAG cables.
 - The licence agreement and a record of your acceptance.
@@ -63,6 +63,8 @@ cd SK-RAFT-<version>-linux-x86_64
 sudo ./install.sh
 ```
 
+On an ARM computer, the file and the folder end in `aarch64` instead of `x86_64`.
+
 The installer asks four questions:
 
 1. **Licence agreement.** Press `Enter` to read it (`Space` for the next page), then type `yes`.
@@ -99,7 +101,8 @@ The server starts only with a licence on the computer ([Requirements](requiremen
 | --- | --- | --- | --- | --- |
 | Online trial key | Keep **Online activation** (the default) and click **Next**. The installer downloads the key, and the last page confirms "The trial key is on this computer". If you see an error, click **Next** to try again. | Choose `1` (the default). After the installation, `DinkeyChange64` downloads the key. Check that it prints "The trial key is on this computer". | At activation and each time the server starts | The machine ID of the computer, to Microcosm Ltd (UK) |
 | USB dongle | Select **Offline activation (needs USB dongle)**, then plug in the dongle. No driver is needed. | Choose `2`. The installer runs the Dinkey `inst` script, which adds the udev rules of the dongle. Then plug in the dongle (unplug and replug it if it was already in). | No | None |
-| Later | Select **Offline activation (needs USB dongle)**. Activate later by plugging in the dongle, or with **Activate SK-RAFT (DinkeyChange)** in the Start menu. | Choose `2`. Plug in the dongle when you have it. For an online trial key later, run the `DinkeyChange64` command that the installer prints. | | |
+
+To use the online trial key after the installation, for example when you chose offline activation and have no dongle yet, start **Activate SK-RAFT (DinkeyChange)** in the Start menu. On Linux, type the `DinkeyChange64` command that the installer prints at the end.
 
 The page explains that online activation sends the machine ID of the computer to Microcosm, with a link to the privacy notice of SolidKosmos (<https://solidkosmos.gr/privacy-policy/>). To get a USB dongle that activates SK-RAFT offline, email `info@solidkosmos.gr`.
 
@@ -144,7 +147,7 @@ The folder also has files that the installer and uninstaller need, such as `inst
 
 ## The Python environment
 
-The installer creates a `.venv` in your client copy, with the skraft client, JupyterLab, and matplotlib. To use it in a terminal, double-click `scripts\open_terminal.bat` (Linux: `sh scripts/open_terminal.sh` in the root folder of the client).
+The installer creates a `.venv` in your client copy, with the `skraft` client, JupyterLab and matplotlib. To use it in a terminal, double-click `scripts\open_terminal.bat` (Linux: `sh scripts/open_terminal.sh` in the root folder of the client).
 
 If you cloned the repository from GitHub, or if the installer could not create `.venv`, create it yourself. You need the internet and Python 3.9 or later:
 
@@ -230,7 +233,6 @@ With these options the installer asks no questions. By using them you accept the
 | Online trial key | add `--licence trial` |
 | Client in another folder | add `--examples-dir <folder>` |
 | SK-RAFT in another folder | add `--dir <folder>` |
-| No activation step at all | add `--licence later` |
 | No applications menu entries | add `--no-menu` |
 | Uninstall a version | `sudo "<SK-RAFT folder>/bin/v<version>/uninstall" -y`, add `--remove-examples` to remove the client too |
 

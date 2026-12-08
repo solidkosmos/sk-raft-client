@@ -8,7 +8,7 @@ The script runs each test several times. It prints the minimum, the median, the 
 
 The test uses [`brams_top`](../hw/sources_1/new/brams_top.vhd), the design of [example 4](../example4/README.md): one BRAM in the pblock `pblock_soft_sec_bram`, with flip-flops around it (the ECC, the hold register and the BSCAN registers). Thus the test can measure the injection into the flip-flops and into the BRAM content.
 
-The script uses the clock enable of the design (BSCAN USER1). It stops the clock during the flip-flop and BRAM injections, as the [general guidelines](../../docs/design-rules.md#2-stop-the-clock-during-application-memory-injection) require.
+The script uses the clock enable of the design (BSCAN USER1). It stops the clock during the flip-flop and BRAM injections, as the [design rules](../../docs/design-rules.md#stop-the-clock-during-application-memory-injection) require.
 
 ## Tests
 
@@ -88,7 +88,7 @@ The design must have flip-flops and at least one BRAM. Set these values at the t
 | --- | --- |
 | `design` | The paths of the four files of your design, relative to `src/`. |
 | `PBLOCK_BRAM` | A pblock of your design with a BRAM in it, or `None` to inject into all the BRAMs of the design. |
-| `USER_CLK_EN` | The BSCAN register that stops the clock of your design: 0 stops the clock and 1 starts it. Refer to the clock gate in [`auxiliary_components/bscan`](../../auxiliary_components/bscan/README.md#example-clock-gate-on-user1). Use `None` if your design has no clock gate. Then the clock runs during the flip-flop and BRAM injections, which the general guidelines do not allow in a campaign. |
+| `USER_CLK_EN` | The BSCAN register that stops the clock of your design: 0 stops the clock and 1 starts it. Refer to the clock gate in [`auxiliary_components/bscan`](../../auxiliary_components/bscan/README.md#example-clock-gate-on-user1). Use `None` if your design has no clock gate. Then the clock runs during the flip-flop and BRAM injections, which the design rules do not allow in a campaign. |
 
 ## Result
 

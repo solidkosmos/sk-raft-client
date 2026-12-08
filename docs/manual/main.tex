@@ -1,0 +1,66 @@
+% =====================================================================
+%  SK-RAFT User Manual
+%  SOLIDKOSMOS S.A.
+%  The text is in docs/*.md. Build from the root of sk-raft-client:
+%    python scripts/build_manual.py   (or scripts\build_manual.bat, .sh)
+% =====================================================================
+\documentclass[a4paper,11pt,oneside,parskip=half-,numbers=noenddot]{scrreprt}
+
+% ---- Document metadata ----
+% Change \SKDate when the text of the manual changes, and add a row to
+% revision-history.tex. The document version, \SKVersion, is the release
+% (see below).
+\newcommand{\SKDate}{08/12/2026}
+\newcommand{\SKTitle}{SK-RAFT User Manual}
+\newcommand{\SKSubtitle}{Installation, operation and device support}
+\newcommand{\SKClassification}{Beta release}
+% \SKVer, the SK-RAFT release of the manual, and \SKVersion, the document
+% version: scripts/build_manual.py writes them to build/release.tex from
+% api/python/skraft/_version.py, so the title page always shows the release
+% of this client. The
+% installer build stops when it is not the version of the build.
+\input{build/release.tex}
+\newcommand{\SKRelease}{SK-RAFT \SKVer}
+
+\usepackage{sk-manual}
+
+% ---- What the chapters that pandoc generates need ----
+\usepackage{calc}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+% Pandoc 3.2 and later wrap each image in \pandocbounded; the Gin keys below
+% already keep images inside the page.
+\providecommand{\pandocbounded}[1]{#1}
+% Pandoc 3 sets \LTcaptype{none} before each table: the counter of its
+% default template, for tables without a number.
+\makeatletter\@ifundefined{c@none}{\newcounter{none}}{}\makeatother
+\lstset{style=skshell}
+\setcounter{secnumdepth}{2}
+% Images: never wider than the line or taller than the page, aspect kept.
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>0.45\textheight 0.45\textheight\else\Gin@nat@height\fi}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+
+\begin{document}
+
+% ---- Front matter ----
+\pagenumbering{alph}
+\SKtitlepage
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+
+% ---- Main matter ----
+\pagenumbering{arabic}
+
+% The chapters, which scripts/build_manual.py generates from docs/*.md.
+\input{build/chapters/index}
+\input{revision-history}
+
+% ---- Back page: slogan, contact and notices ----
+\SKbackpage
+
+\end{document}

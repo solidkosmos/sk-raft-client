@@ -16,7 +16,7 @@ SK-RAFT (Reliability Assessment Fault-emulation Toolkit) is a fault-injection to
 - **Monitoring.** Read the temperature and supply sensors of the XADC (7 series) or the System Monitor (UltraScale, UltraScale+), and set their alarms.
 - **Secure connection.** TLS between client and server, with optional client authentication.
 
-Application memory injection and pblock injection need a licence feature ([Requirements](requirements.md#licence)). The functions available on each device family are in [Device support](device-support.md).
+The trial includes all functions. With a purchased licence, application memory injection and pblock injection are paid options ([Requirements](requirements.md#licence)). The functions available on each device family are in [Device support](device-support.md).
 
 ## How SK-RAFT works
 
@@ -31,7 +31,7 @@ Your script sends gRPC requests over TCP/IP to the server. The server performs e
 
 There are three ways to drive the server:
 
-- **Python scripts** that use the `skraft` package. This is the main way to run campaigns. Other languages work through the [gRPC protocol](../api/README.md).
+- **Python scripts** that use the `skraft` package. This is the main way to run campaigns. Every function of the package is in the [Python API reference](https://solidkosmos.github.io/), online at <https://solidkosmos.github.io/>. Other languages work through the [gRPC protocol](../api/README.md).
 - **JupyterLab**, which the server starts in Jupyter mode, with the notebooks in [`jupyter_lab`](../jupyter_lab/README.md).
 - **The SK-RAFT GUI**, which the server starts in GUI mode, for interactive work in a web browser.
 
