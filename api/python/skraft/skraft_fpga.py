@@ -1678,9 +1678,9 @@ class FpgaDevice:
                 f"failed to get the FAR list: {_rpc_detail(e)}"
             ) from e
 
-    def extract_fars_from_bitstream(self, bitstream: str) -> list[int]:
+    def extract_fars_from_partial_bitstream(self, partial_bitstream: str) -> list[int]:
         """
-        Extract every frame address from a bitstream.
+        Extract every frame address from a partial bitstream.
 
         The bitstream is sent to the server only for this operation, so the
         bitstream uploaded with upload_design_to_server is not changed. It must
@@ -1699,15 +1699,15 @@ class FpgaDevice:
                 extracted.
         """
         requests = self._file_requests(
-            bitstream,
-            self._file_info(bitstream, skraft_client_pb2.FPGA_FILE_TYPE_BIT),
+            partial_bitstream,
+            self._file_info(partial_bitstream, skraft_client_pb2.FPGA_FILE_TYPE_BIT),
         )
         try:
             reply = self._stub.FpgaExtractFarsFromBitstream(requests)
             return list(reply.fars)
         except grpc.RpcError as e:
             raise FrameAddressError(
-                f"failed to extract FARs from {bitstream}: "
+                f"failed to extract FARs from {partial_bitstream}: "
                 f"{_rpc_detail(e)}"
             ) from e
 
