@@ -35,6 +35,15 @@
 \RequirePackage{longtable}
 \RequirePackage{array}
 \RequirePackage{needspace}
+\RequirePackage{pdflscape}
+\RequirePackage{afterpage}
+% Screenshots: one page each, landscape for a wide one (links.lua).
+\newcommand{\SKShotPortrait}[2]{\begin{figure}[p]\centering
+  \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{#1}
+  \caption*{#2}\end{figure}}
+\newcommand{\SKShotLandscape}[2]{\afterpage{\begin{landscape}\centering
+  \vspace*{\fill}\includegraphics[width=\linewidth,height=0.93\textheight,keepaspectratio]{#1}
+  \captionof*{figure}{#2}\vspace*{\fill}\end{landscape}}}
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{0pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}

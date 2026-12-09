@@ -225,6 +225,8 @@ def convert(page: Page, release: str, work: Path, listings: str) -> None:
         f"basedir={'' if parent == '.' else parent}",
         "-M",
         "client=../..",
+        "-M",
+        f"root={ROOT.as_posix()}",
         "-o",
         str(CHAPTERS / f"{page.name}.tex"),
         str(staged),

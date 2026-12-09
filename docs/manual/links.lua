@@ -10,6 +10,7 @@
 
 local page, pages, repo_url, figures, basedir, client = "", {}, "", "", "", ""
 local shift = 0
+local root = ""
 
 local function meta_str(v)
   if v == nil then return "" end
@@ -27,6 +28,7 @@ function Meta(m)
   basedir = meta_str(m.basedir)
   client = meta_str(m.client)
   shift = tonumber(meta_str(m.shift)) or 0
+  root = meta_str(m.root)
 end
 
 local function slug(s)
@@ -95,6 +97,44 @@ function Image(img)
   return img
 end
 
+-- A paragraph that is only a PNG or JPEG screenshot gets a page of its own:
+-- landscape when the image is wider than high, so that it is large and clear.
+
+local function png_size(path)
+  local f = io.open(path, "rb")
+  if not f then return nil end
+  local head = f:read(24)
+  f:close()
+  if not head or #head < 24 or head:sub(2, 4) ~= "PNG" then return nil end
+  local function be32(i)
+    local a, b, c, d = head:byte(i, i + 3)
+    return ((a * 256 + b) * 256 + c) * 256 + d
+  end
+  return be32(17), be32(21)
+end
+
+local function latex_text(s)
+  return (s:gsub("[\\{}%%$#&_~^]", function(c)
+    if c == "\\" then return "\\textbackslash{}" end
+    if c == "~" then return "\\textasciitilde{}" end
+    if c == "^" then return "\\textasciicircum{}" end
+    return "\\" .. c
+  end))
+end
+
+function Para(p)
+  if #p.content ~= 1 or p.content[1].t ~= "Image" then return nil end
+  local img = p.content[1]
+  if not img.src:match("%.png$") or img.src:match("^%a+:") then return nil end
+  local rel = join(basedir, img.src)
+  local w, h = png_size(root .. "/" .. rel)
+  if not w then return nil end
+  local cmd = (w > 1.1 * h) and "SKShotLandscape" or "SKShotPortrait"
+  local caption = latex_text(pandoc.utils.stringify(img.caption or img))
+  return pandoc.RawBlock("latex",
+    "\\" .. cmd .. "{" .. client .. "/" .. rel .. "}{" .. caption .. "}")
+end
+
 -- A table that holds only screenshots (rows of images, each followed by a
 -- row of captions) becomes a figure with the images two by two.
 
@@ -158,4 +198,4 @@ function Table(tbl)
   return pandoc.RawBlock("latex", table.concat(out, "\n"))
 end
 
-return {{Meta = Meta}, {Header = Header, Link = Link, Image = Image}, {Table = Table}}
+return {{Meta = Meta}, {Para = Para}, {Header = Header, Link = Link, Image = Image}, {Table = Table}}

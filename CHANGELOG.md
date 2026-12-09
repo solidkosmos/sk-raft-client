@@ -1,6 +1,6 @@
 # Changelog
 
-The changes of each release of the SK-RAFT client. The SK-RAFT server and the client have the same version. Refer to [Compatibility](README.md#compatibility) in the README.
+The changes of each release of the SK-RAFT client. The SK-RAFT server and the client have the same version. Refer to [Versions and compatibility](docs/support.md#versions-and-compatibility).
 
 ## Unreleased
 

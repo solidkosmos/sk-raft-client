@@ -97,7 +97,7 @@ sk-raft -port 3210 \
     -tls-public-key ~/sk-raft/certs/client_public.pem
 ```
 
-For the other options of the server, refer to the quick start in the [README](../../README.md#quick-start).
+For the other options of the server, refer to [Command-line options](../../docs/server.md#command-line-options).
 
 The server prints `tls=true client-key=true`. The server then refuses connections without TLS, and connections from clients that do not hold `client.key`. `-tls-public-key` also accepts `client.crt`, because the server uses only the public key in it.
 
