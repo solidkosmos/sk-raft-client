@@ -82,7 +82,7 @@ To open the project in the Vivado GUI after the build, add `-gui` at any positio
 vivado -mode batch -source create_project.tcl -tclargs zedboard brams_top -gui
 ```
 
-After a successful build, the script copies the bitstream, the EBD file, the LL file and `board.xdc` into `hw/design_examples/<device>/<top>/`. If this folder does not exist (for example, for your own board), the script creates it. You do not have to copy files manually.
+After a successful build, the script copies the bitstream, the EBD file, the LL file, the placement export for the SK-RAFT GUI (`<top>_placement.json`) and `board.xdc` into `hw/design_examples/<device>/<top>/`. If this folder does not exist (for example, for your own board), the script creates it. You do not have to copy files manually.
 
 ### BRAM hold register pass (`brams_top`)
 

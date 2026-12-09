@@ -123,7 +123,7 @@ Before you inject into the application memory (flip-flops, LUTRAM, BRAM), read t
    | `-tls-cert <file>`, `-tls-key <file>` | The TLS certificate and private key (PEM) of the server. With them, the server accepts only TLS connections. |
    | `-tls-public-key <file>` | The public key (or certificate) of the clients that the server accepts. Refer to [`application_examples/tls_program`](application_examples/tls_program/README.md). |
    | `-mode=jupyter` | The server also starts JupyterLab, for the notebooks in [`jupyter_lab`](jupyter_lab/README.md). |
-   | `-mode=gui` | The server also starts the web GUI. |
+   | `-mode=gui` | The server also starts the web GUI. To show the modules of your design on the floorplan, the GUI needs a placement file of the design. Refer to [`auxiliary_components/export_placement`](auxiliary_components/export_placement/README.md). |
 
    The server runs in one mode at a time. To change the mode, stop the server and start it again with the other mode.
 
@@ -166,7 +166,8 @@ Each folder in [`real_campaigns`](real_campaigns) has a complete fault-injection
 sk-raft-client/
 ├── api/python/                           Python client (skraft package) and offline bundle
 ├── application_examples/                 Example designs and scripts for specific use cases
-├── auxiliary_components/                 Reusable BSCAN registers, safe clock, BRAM hold pass
+├── auxiliary_components/                 Reusable BSCAN registers, safe clock, BRAM hold pass,
+│                                         placement file for the GUI
 ├── docs/                                 Concepts, guidelines and cheat sheet
 ├── get_started/                          Example designs and scripts
 ├── jupyter_lab/                          Jupyter notebooks that teach SK-RAFT step by step
