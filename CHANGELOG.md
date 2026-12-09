@@ -12,8 +12,6 @@ The changes of each release of the SK-RAFT client. The SK-RAFT server and the cl
 - The README, the READMEs of `get_started` and `jupyter_lab`, and `KNOWN_ISSUES.md` no longer repeat the requirements, the server options, the setup of `.venv` and the troubleshooting. They link to the pages of `docs`.
 - The installation pages follow the new installer: online activation is the default on Windows, the Start menu folder is `SolidKosmos\SK-RAFT <version>`, the uninstaller has two ticks (the client and the device databases), and on Linux the installer creates the group `solidkosmos` and the udev rules of the FTDI cables. The server keeps its files in `~/.local/state/sk-raft` on Linux. The Kria K26 SOM is no longer listed (not tested).
 - `KNOWN_ISSUES.md` lists each issue with its workaround. The supported devices and the tested boards are in `docs/device-support.md`.
-- Fixed in the server 1.0.13-beta.4, so removed from `KNOWN_ISSUES.md`: after a client left without an attached board, the next client got `failed to fetch the available USB devices`. The server now closes its USB connection and tries again before it lists the devices.
-- `docs/server.md` and `docs/troubleshooting.md` show the messages of the server as it prints them (`Programmed <family> (<part>) ...`, `stopping`), and the new ones: one server for each computer (exit codes 2, 3 and 4), the licence check that timed out. The log is in the user folder on Linux too: `~/.local/share/SolidKosmos/sk-raft/logs`.
 
 ## 1.0.13-beta.2 (2026-12-04)
 
