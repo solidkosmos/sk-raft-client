@@ -46,6 +46,7 @@ Your script uploads the design files to the server. Generate them with AMD Vivad
 | Logic location (`.ll`) | Injection into flip-flops, LUTRAM and BRAM, and into components | `write_bitstream -logic_location_file` |
 | Constraints (`.xdc`) | Pblock injection and exclusion | The constraints file of the design, with its `create_pblock` commands |
 | Mask and readback (`.msd`, `.rbd`) | Masked readback compare | `write_bitstream -mask_file -readback_file` |
+| Placement file (`<top>_placement.json`) | The GUI only: the modules of the design on the floorplan, injection into chosen modules | `export_placement.tcl` ([Placement file](../auxiliary_components/export_placement/README.md)) |
 
 The `create_project.tcl` scripts of the examples set all of this ([Examples](examples.md#build-the-designs-for-your-own-board)).
 

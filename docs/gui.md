@@ -55,9 +55,9 @@ Do these steps on the **Configuration** page:
    | `.ebd` | The essential bits. You can inject only into the bits that your design uses. |
    | `.ll` | The logic location file. You can inject into flip-flops, LUTRAM and BRAM. |
    | `.xdc` | The constraints. You can include or exclude pblocks. |
-   | `.json` | The placement export. You can inject into chosen modules of your design, and see the faults per module. |
+   | `.json` | The placement file. You can inject into chosen modules of your design, and see the faults per module. |
 
-   Vivado writes the `.ebd` and `.ll` files with the bitstream when you enable them ([Requirements](requirements.md#design-files)). The placement export comes from the Vivado script `export_placement.tcl`, which reads the routed checkpoint (`.dcp`) of the design ([`auxiliary_components/export_placement`](../auxiliary_components/export_placement/README.md)).
+   Vivado writes the `.ebd` and `.ll` files with the bitstream when you enable them ([Requirements](requirements.md#design-files)). The placement file comes from the Vivado script `export_placement.tcl`, which reads the routed checkpoint (`.dcp`) of the design ([`auxiliary_components/export_placement`](../auxiliary_components/export_placement/README.md)).
 
    Under **fault injection supported**, the card shows what you can do with the files that you uploaded. A filled circle means that the target is available. An empty circle tells you which file is missing.
 4. Under **program**, select your board in **device**. The GUI looks for boards when the page opens. If you connected the board later, press the refresh button on the right of **program**.
@@ -84,7 +84,7 @@ Select the **automatic** tab, then:
    - **Application RAM**, with **FF**, **BRAM** and **LUTRAM**. These need the `.ll` file and the clock register of the design (see below).
 3. If you selected more than one memory for a random campaign, set how the faults are shared between them under **Where are the random faults injected?** Each fault goes into one memory. Type a share into a field, or drag a border on the bar. A share that you type is pinned, and the other memories share the rest, so the total is always 100 %. Press **equal** to give all memories the same share again. Inside one memory, every bit has the same chance.
 4. Optional: under **pblocks**, select **target** to inject only into the pblocks that you select, or **exclude** to inject everywhere except into them. With no pblock selected in **exclude**, the target is the whole device. Pblocks need the `.xdc` file.
-5. Optional: turn on **design modules** to inject only into modules of your design. Tick the modules in the tree. A ticked module includes its submodules. For application RAM, the faults go into the flip-flops, LUTRAM and BRAM of the module. For the CRAM, they go into the tiles where the module has at least its **tile share** of the cells. This needs the placement export.
+5. Optional: turn on **design modules** to inject only into modules of your design. Tick the modules in the tree. A ticked module includes its submodules. For application RAM, the faults go into the flip-flops, LUTRAM and BRAM of the module. For the CRAM, they go into the tiles where the module has at least its **tile share** of the cells. This needs the placement file.
 6. For a random campaign, set **# of injections** under **campaign size**. Set a **seed** if you want the same faults again in a later run.
 7. Optional: under **exclude fault locations**, press **show more** and type the frames or bits that the campaign must not hit, one per line. A line with only a frame address (FAR) excludes the whole frame. A line with `far, word, bit, memory` excludes one bit.
 
@@ -134,7 +134,7 @@ The **Faults** panel shows the newest 200 injections, newest first:
 | --- | --- |
 | **#** | The number of the injection in the campaign. |
 | **site** | The FPGA site of the bit, for example `SLICE_X14Y13`, and its tile. |
-| **module** | The module of your design at that place (with the placement export). |
+| **module** | The module of your design at that place (with the placement file). |
 | **state** | `corrected` if the fault was flipped back, `active` if it is still in the device. |
 | **memory** | CRAM, essential CRAM, FF, LUTRAM or BRAM. |
 | **FAR**, **word**, **bit** | The location of the bit in the configuration memory. |
@@ -149,14 +149,14 @@ The floorplan shows the columns and tiles of your FPGA, with your design on top:
 
 - The essential bits per tile, in shades of blue.
 - The tiles with application RAM, in green.
-- Your pblocks, and the modules of your design if you uploaded the placement export. The three largest modules have colours, and their submodules have shades of the same colour.
+- Your pblocks, and the modules of your design if you uploaded the placement file. The three largest modules have colours, and their submodules have shades of the same colour.
 - A purple outline on each tile that had CRAM faults, and a dashed yellow outline on each tile with application RAM faults. When you zoom in, a number shows how many faults the tile had.
 
 Scroll on the chart to zoom, and move the pointer over a tile to see its name, its contents and the modules that use it. The **legend** under the chart explains each colour. To hide a layer or a single entry, press **toggle legend attributes** and clear its box.
 
 ### Faults per module
 
-With the placement export, **faults per module** under the floorplan shows a bar for each module of your design, with the faults that landed in it. The solid part of the bar counts the faults in tiles that only this module uses. The hatched part counts faults in tiles that the module shares with other modules. **hierarchy depth** sets how deep the GUI goes in the names of the modules: depth 2 groups all cells of `neorv32_top/neorv32_cpu/...` into `neorv32_top > neorv32_cpu`. Click a module to give it a colour on the floorplan, up to three at a time.
+With the placement file, **faults per module** under the floorplan shows a bar for each module of your design, with the faults that landed in it. The solid part of the bar counts the faults in tiles that only this module uses. The hatched part counts faults in tiles that the module shares with other modules. **hierarchy depth** sets how deep the GUI goes in the names of the modules: depth 2 groups all cells of `neorv32_top/neorv32_cpu/...` into `neorv32_top > neorv32_cpu`. Click a module to give it a colour on the floorplan, up to three at a time.
 
 ## Scrub the configuration memory
 

@@ -74,6 +74,8 @@ class Page:
     name: str
     path: str  # relative to the root of sk-raft-client
     appendix: bool = False
+    # A section of the chapter before it: its headings go one level down.
+    section: bool = False
 
 
 # The chapters of the PDF, in order. Add a new page of docs here.
@@ -85,6 +87,11 @@ PAGES: tuple[Page, ...] = (
     Page("installation", "docs/installation.md"),
     Page("server", "docs/server.md"),
     Page("gui", "docs/gui.md"),
+    Page(
+        "export-placement",
+        "auxiliary_components/export_placement/README.md",
+        section=True,
+    ),
     Page("connection", "docs/connection.md"),
     Page("device-support", "docs/device-support.md"),
     Page("design-rules", "docs/design-rules.md"),
@@ -207,7 +214,9 @@ def convert(page: Page, release: str, work: Path, listings: str) -> None:
         "-M",
         f"page={page.name}",
         "-M",
-        f"pages={','.join(p.name for p in PAGES)}",
+        f"shift={1 if page.section else 0}",
+        "-M",
+        f"pages={','.join(f'{p.name}={p.path}' for p in PAGES)}",
         "-M",
         f"repo_url={REPO_URL}/v{release}",
         "-M",

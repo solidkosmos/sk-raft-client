@@ -5,10 +5,11 @@
 --   * turns links between manual pages into links inside the PDF;
 --   * turns links to other files of the repository into GitHub links;
 --   * maps SVG images to the PDF versions in figures/.
--- Metadata (set by scripts/build_manual.py): page, pages (comma list), repo_url,
+-- Metadata (set by scripts/build_manual.py): page, pages (name=path list), shift, repo_url,
 -- figures, basedir (folder of the page in the repository) and client (its path).
 
 local page, pages, repo_url, figures, basedir, client = "", {}, "", "", "", ""
+local shift = 0
 
 local function meta_str(v)
   if v == nil then return "" end
@@ -17,11 +18,15 @@ end
 
 function Meta(m)
   page = meta_str(m.page)
-  for p in string.gmatch(meta_str(m.pages), "[^,]+") do pages[p] = true end
+  for item in string.gmatch(meta_str(m.pages), "[^,]+") do
+    local n, p = item:match("^(.-)=(.*)$")
+    pages[p] = n
+  end
   repo_url = meta_str(m.repo_url)
   figures = meta_str(m.figures)
   basedir = meta_str(m.basedir)
   client = meta_str(m.client)
+  shift = tonumber(meta_str(m.shift)) or 0
 end
 
 local function slug(s)
@@ -40,8 +45,15 @@ local function join(dir, rel)
 end
 
 function Header(h)
-  if h.level == 1 then
+  -- A page that is a section of the chapter before it (shift 1): its
+  -- headings go one level down.
+  local top = h.level == 1
+  h.level = h.level + shift
+  if top then
     h.identifier = slug(page)
+    if shift > 0 then
+      return {pandoc.RawBlock("latex", "\\Needspace{8\\baselineskip}"), h}
+    end
   else
     h.identifier = slug(page) .. "--" .. h.identifier
     -- Keep a section heading on the page of the text or table under it.
@@ -52,9 +64,7 @@ end
 
 local function internal(path)
   -- The page name of a repository path, if the page is in the manual.
-  local n = path:match("^docs/([%w%-_]+)%.md$") or path:match("^([%w%-_]+)%.md$")
-  if n and pages[n] then return n end
-  return nil
+  return pages[path]
 end
 
 function Link(l)

@@ -13,6 +13,7 @@ New to SK-RAFT? Start with [Get started](get-started.md).
 | [Installation](installation.md) | Install, activate, update, uninstall, unattended installation |
 | [Server](server.md) | Start the server, modes, options, output, log, performance |
 | [GUI](gui.md) | Run campaigns, scrubbing, sensors and terminals from your web browser |
+| [Placement file](../auxiliary_components/export_placement/README.md) | Make the placement file of your design for the GUI |
 | [Connection](connection.md) | JTAG, network, TLS |
 | [Device support](device-support.md) | Supported devices, functions per family, tested boards |
 | [Design rules](design-rules.md) | What your design needs for correct injection results |
