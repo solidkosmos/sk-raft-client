@@ -54,6 +54,8 @@ sk-raft [options] [folder, notebook or GUI arguments]
 sk-raft -mode=jupyter -jupyter-port 8890 C:\work\my_notebooks
 ```
 
+**Placement file for the GUI.** To show the modules of your design on the floorplan and to inject into one module, the GUI needs the placement file of the design, `<top>_placement.json`. Refer to [`auxiliary_components/export_placement`](../auxiliary_components/export_placement/README.md).
+
 Only one instance of the SK-RAFT server is allowed per computer. If another program uses port 3210, the server stops with `failed to listen`. Start it with `-port`, and set the same port in `SK_RAFT_SERVER_PORT` at the top of the `main.py` of each example. TLS is described in [Connection](connection.md#tls).
 
 ## Files of the server

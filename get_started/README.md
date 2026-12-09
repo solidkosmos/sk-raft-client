@@ -63,7 +63,7 @@ vivado -mode batch -source create_project.tcl -tclargs <board> <top>
 | `brams_top` | example4, speed_test |
 | `bram_readback_writeback_top` | example6 |
 
-The script copies the bitstream, EBD, LL and XDC files to `hw/design_examples/<board>/<top>/`, where the example expects them. [`hw/README.md`](hw/README.md) explains how to add your own board and what the BRAM hold register pass does for `brams_top`.
+The script copies the bitstream, EBD, LL, placement JSON and XDC files to `hw/design_examples/<board>/<top>/`, where the example expects them. [`hw/README.md`](hw/README.md) explains how to add your own board and what the BRAM hold register pass does for `brams_top`.
 
 ## Run an example
 

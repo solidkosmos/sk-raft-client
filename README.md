@@ -54,7 +54,8 @@ The user manual is in [`docs`](docs/README.md). The same pages are in `SK-RAFT_M
 sk-raft-client/
 ├── api/                    gRPC protocol, Python client (skraft package) and offline bundle
 ├── application_examples/   examples for specific use cases
-├── auxiliary_components/   BSCAN registers, safe-startup clock, BRAM hold register pass
+├── auxiliary_components/   BSCAN registers, safe-startup clock, BRAM hold register pass,
+│                           placement file for the GUI
 ├── docs/                   the user manual
 ├── get_started/            getting-started examples, prebuilt designs and Vivado build script
 ├── jupyter_lab/            notebooks that teach SK-RAFT step by step

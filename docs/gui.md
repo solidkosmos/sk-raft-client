@@ -57,11 +57,7 @@ Do these steps on the **Configuration** page:
    | `.xdc` | The constraints. You can include or exclude pblocks. |
    | `.json` | The placement export. You can inject into chosen modules of your design, and see the faults per module. |
 
-   Vivado writes the `.ebd` and `.ll` files with the bitstream when you enable them ([Requirements](requirements.md#design-files)). The placement export comes from the Vivado script [`scripts/export_placement.tcl`](../scripts/export_placement.tcl), which reads the routed checkpoint (`.dcp`) of the design:
-
-   ```
-   vivado -mode batch -nojournal -nolog -source scripts/export_placement.tcl -tclargs <design_routed.dcp> <placement.json>
-   ```
+   Vivado writes the `.ebd` and `.ll` files with the bitstream when you enable them ([Requirements](requirements.md#design-files)). The placement export comes from the Vivado script `export_placement.tcl`, which reads the routed checkpoint (`.dcp`) of the design ([`auxiliary_components/export_placement`](../auxiliary_components/export_placement/README.md)).
 
    Under **fault injection supported**, the card shows what you can do with the files that you uploaded. A filled circle means that the target is available. An empty circle tells you which file is missing.
 4. Under **program**, select your board in **device**. The GUI looks for boards when the page opens. If you connected the board later, press the refresh button on the right of **program**.

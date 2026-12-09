@@ -36,11 +36,14 @@ The script writes the bitstream to `<project_dir>/<project_name>.runs/impl_1/<to
 
 - The bitstream.
 - The EBD and LL files, if Vivado makes them.
+- The placement export for the SK-RAFT GUI, `<top>_placement.json`.
 - The XDC file, with the name `board.xdc`.
 
 If this folder does not exist (for example, for your own board), the script creates it. Files from `design_examples.zip` in that folder are overwritten. Thus you can run the related example immediately after the build. Set `BOARD` in its `main.py` to the name of the board.
 
 For `brams_top`, the script sets the BRAM hold register pass as the hook before `opt_design` (`STEPS.OPT_DESIGN.TCL.PRE` of `impl_1`). The pass is `auxiliary_components/bram_hold_pass/bram_hold_hook.tcl` at the root of the repository; the list `tops_with_bram_hold` in the script selects the tops. The pass writes `bram_hold_pass.rpt` in the `impl_1` run directory, and the script prints it after the build. Refer to the [pass README](../../auxiliary_components/bram_hold_pass/README.md) for what it changes and why.
+
+For all the tops, the script sets the placement export as the hook before `write_bitstream` (`STEPS.WRITE_BITSTREAM.TCL.PRE` of `impl_1`). The export is `auxiliary_components/export_placement/export_placement_hook.tcl` at the root of the repository. It writes `<top>_placement.json` in the `impl_1` run directory, next to `<top>.bit`. The SK-RAFT GUI uses this file to show the modules of the design on the floorplan and to inject into one module. The export only reads the routed design, so the bitstream does not change. If the export fails, `impl_1` stops before `write_bitstream`. Refer to the [export README](../../auxiliary_components/export_placement/README.md).
 
 The known devices are `basys3` (Digilent Basys 3, `xc7a35tcpg236-1`) and `zedboard` (ZedBoard, `xc7z020clg484-1`). SolidKosmos tested and supplies only these two boards.
 

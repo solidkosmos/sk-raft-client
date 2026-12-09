@@ -8,7 +8,7 @@ This repository has four kinds of examples. Each folder has a README that lists 
 | Run a short script for each main function | [`get_started`](../get_started/README.md): six examples and a speed test, with prebuilt designs for the Basys 3 and the ZedBoard |
 | Solve a specific task, for example in a radiation test | [`application_examples`](../application_examples/README.md): readback scrubbing, SEM IP testing, TLS, XADC alarm and monitor |
 | See a complete campaign on a real design | [`real_campaigns`](../real_campaigns/README.md): a hardened NEORV32 RISC-V SoC, with and without hardening |
-| Prepare your own design | [`auxiliary_components`](../auxiliary_components/README.md): BSCAN registers, safe-startup clock, BRAM hold register pass. Read [Design rules](design-rules.md) first. |
+| Prepare your own design | [`auxiliary_components`](../auxiliary_components/README.md): BSCAN registers, safe-startup clock, BRAM hold register pass, placement file for the GUI. Read [Design rules](design-rules.md) first. |
 
 The notebooks and the getting-started examples cover the same subjects. The notebooks explain each call; the examples are scripts that you can copy into your own work. The table in [`jupyter_lab/README.md`](../jupyter_lab/README.md#notebooks-of-the-lab) shows which notebook matches which example.
 
