@@ -1,6 +1,6 @@
 # The PDF of the manual
 
-This folder builds `SK-RAFT_Manual.pdf`, the SK-RAFT User Manual that the installer ships. The text is not here: it is the Markdown pages in [`docs`](../README.md) and [`KNOWN_ISSUES.md`](../../KNOWN_ISSUES.md). Change those, then build the PDF again.
+This folder builds `SK-RAFT_Manual.pdf`, the SK-RAFT User Manual that the installer ships and that each [GitHub release](https://github.com/solidkosmos/sk-raft-client/releases) has as a file. The text is not here: it is the Markdown pages in [`docs`](../README.md) and [`KNOWN_ISSUES.md`](../../KNOWN_ISSUES.md). Change those, then build the PDF again.
 
 ## Build
 
@@ -20,6 +20,20 @@ The build needs [pandoc](https://pandoc.org/installing.html) 2.9 or later (Windo
 2. In `main.tex`, set `\SKDate`.
 3. Add a row to `revision-history.tex`: the release, the date and one or two sentences on what changed. The document version is the release, for example `1.0.13-beta.4`; the script puts it on the title page.
 4. Build the PDF.
+
+## Publish it with a release
+
+The links in the PDF point to the tag of the release, so build the PDF after the tag:
+
+```
+python scripts/release.py v<version>
+git push origin dev
+git push origin v<version>
+python scripts/build_manual.py
+gh release create v<version> docs/manual/SK-RAFT_Manual.pdf --prerelease --title "SK-RAFT <version>" --notes "See CHANGELOG.md. The user manual is attached."
+```
+
+Then change the version in the download link of the manual in `README.md` and `docs/README.md`. Leave out `--prerelease` for a release without a pre-release label. To replace the PDF of a release that exists: `gh release upload v<version> docs/manual/SK-RAFT_Manual.pdf --clobber`. Without the GitHub CLI (`winget install --id GitHub.cli`, then `gh auth login`), attach the PDF on the release page of GitHub. Give the same PDF to the installer build (`--manual`). The PDF is not committed to git.
 
 ## Files
 

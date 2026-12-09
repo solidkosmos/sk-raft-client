@@ -1,6 +1,6 @@
 # SK-RAFT documentation
 
-This folder is the SK-RAFT user manual. The same pages are in `SK-RAFT_Manual.pdf`, which comes with the installer (Start menu: **SK-RAFT Manual**). After you change a page, build the PDF again with `scripts/build_manual.py` ([`manual`](manual/README.md)).
+This folder is the SK-RAFT user manual. The same pages are in `SK-RAFT_Manual.pdf`, which comes with the installer (Start menu: **SK-RAFT Manual**) and is attached to each [release](https://github.com/solidkosmos/sk-raft-client/releases) on GitHub. Download the manual of 1.0.13-beta.9: [SK-RAFT_Manual.pdf](https://github.com/solidkosmos/sk-raft-client/releases/download/v1.0.13-beta.9/SK-RAFT_Manual.pdf). After you change a page, build the PDF again with `scripts/build_manual.py` ([`manual`](manual/README.md)).
 
 New to SK-RAFT? Start with [Get started](get-started.md).
 

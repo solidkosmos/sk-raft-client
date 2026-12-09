@@ -36,7 +36,7 @@ The vulnerability factor of each adder is VF = wrong results / injected faults: 
 
 ## Documentation
 
-The user manual is in [`docs`](docs/README.md). The same pages are in `SK-RAFT_Manual.pdf`, which comes with the installer.
+The user manual is in [`docs`](docs/README.md). The same pages are in `SK-RAFT_Manual.pdf`, which comes with the installer and is attached to each [release](https://github.com/solidkosmos/sk-raft-client/releases) on GitHub. Download the manual of 1.0.13-beta.9: [SK-RAFT_Manual.pdf](https://github.com/solidkosmos/sk-raft-client/releases/download/v1.0.13-beta.9/SK-RAFT_Manual.pdf).
 
 | I want to | Read |
 | --- | --- |
