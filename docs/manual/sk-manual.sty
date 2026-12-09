@@ -13,6 +13,9 @@
 \RequirePackage[a4paper,margin=2.5cm,headheight=15pt,footskip=1.3cm]{geometry}
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
+% Characters of the pages that the T1 fonts do not have.
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{00B0}{\ensuremath{^\circ}}
 \RequirePackage{lmodern}
 \RequirePackage{microtype}
 % Lets TeX loosen a line rather than let a long name stick out.

@@ -52,7 +52,11 @@ MARKDOWN: str = (
 )
 
 # pdflatex cannot set these characters in a listing; the folder trees use them.
-TREE_CHARS: dict[str, str] = {"├": "+", "└": "+", "│": "|", "─": "-"}
+TREE_CHARS: dict[str, str] = {"├": "+", "└": "+", "│": "|", "─": "-", "·": "-"}
+# The width of a table, in pandoc columns (72 are the text width).
+TABLE_WIDTH: int = 68
+MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+MD_MARKUP = re.compile(r"[`*]")
 HTML_IMG = re.compile(r'<img\s+src="([^"]+)"\s+alt="([^"]*)"[^>]*/?>')
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 MISSING_DEST = re.compile(r"name\{([^}]*)\} has been referenced but does not exist")
@@ -80,6 +84,7 @@ PAGES: tuple[Page, ...] = (
     Page("requirements", "docs/requirements.md"),
     Page("installation", "docs/installation.md"),
     Page("server", "docs/server.md"),
+    Page("gui", "docs/gui.md"),
     Page("connection", "docs/connection.md"),
     Page("device-support", "docs/device-support.md"),
     Page("design-rules", "docs/design-rules.md"),
@@ -107,6 +112,11 @@ def read_release() -> str:
     return m.group(1)
 
 
+def visible(cell: str) -> str:
+    """Return the text of a table cell as the reader sees it."""
+    return MD_MARKUP.sub("", MD_LINK.sub(r"\1", cell)).strip()
+
+
 def widen_tables(text: str) -> str:
     """Give each pipe-table column a width in proportion to its content.
 
@@ -123,15 +133,28 @@ def widen_tables(text: str) -> str:
             rows.append(lines[j])
             j += 1
         cells = [r.strip().strip("|").split("|") for r in rows]
-        widths = [
-            max((len(c[k].strip()) for c in cells if k < len(c)), default=3)
-            for k in range(len(cells[0]))
+        columns = [
+            [visible(c[k]) for c in cells if k < len(c)] for k in range(len(cells[0]))
         ]
-        # A floor keeps short columns (names, options) readable; a cap keeps
-        # one long column from squeezing the others.
-        widths = [min(max(w, 14), 70) for w in widths]
-        total = sum(widths)
-        dashes = [max(3, round(60 * w / total)) for w in widths]
+        # Each column gets a share of the width in proportion to its longest
+        # cell, but at least its longest word (at most 30 characters, for long
+        # paths), so that a word is not cut or run into the next column.
+        least = [
+            min(max((len(w) for v in col for w in v.split()), default=3) + 1, 30)
+            for col in columns
+        ]
+        wanted = [min(max((len(v) for v in col), default=3), 70) for col in columns]
+        share = [TABLE_WIDTH * w / sum(wanted) for w in wanted]
+        width = [max(s, m) for s, m in zip(share, least)]
+        excess = sum(width) - TABLE_WIDTH
+        slack = sum(w - m for w, m in zip(width, least))
+        if excess > 0:
+            if slack >= excess:
+                width = [w - excess * (w - m) / slack for w, m in zip(width, least)]
+            else:
+                # The longest words do not fit: shrink all columns alike.
+                width = [w * TABLE_WIDTH / sum(width) for w in width]
+        dashes = [max(3, round(w)) for w in width]
         lines[i] = "|" + "|".join("-" * d for d in dashes) + "|"
     return "\n".join(lines)
 

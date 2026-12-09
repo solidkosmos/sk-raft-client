@@ -42,16 +42,21 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 
 | Message | Cause | What to do |
 | --- | --- | --- |
-| No message: the server stops at once. In a terminal, the exit code is `-2147483644` (`0x80000004`). | The computer is a virtual machine. SK-RAFT does not run in a virtual machine ([Requirements](requirements.md)). | Install SK-RAFT on a physical computer. |
+| `VM detection: ...`, `Container detection: ...` | The computer is a virtual machine, or the server runs in a container. SK-RAFT does not run in either ([Requirements](requirements.md)). | Install SK-RAFT on a physical computer. |
 | `no SK-RAFT licence found: attach the SK-RAFT dongle or install the trial` | No dongle and no trial key on this computer. | Connect the dongle, or install the trial key. Start the server again. |
 | `the dongle is not an SK-RAFT dongle` | The dongle belongs to another product. | Connect the SK-RAFT dongle. |
 | `the dongle has no SK-RAFT licence` | The dongle holds no SK-RAFT licence. | Contact SolidKosmos. |
+| `SK-RAFT licence is not valid, please contact info@solidkosmos.gr` | The server could not validate the licence. | Contact SolidKosmos at info@solidkosmos.gr. |
 | `the computer clock was changed` | The date or time of the computer is wrong. | Set the correct date and time. If the error stays, contact SolidKosmos. |
 | `the trial has expired` | The trial period is over. | Contact SolidKosmos. |
 | `the trial key belongs to another computer`, `the dongle is locked to another computer` | The licence is bound to another computer. | Use the computer of the licence, or contact SolidKosmos. |
 | `the dongle is shared over the network` | The dongle is connected to another computer. | Connect the dongle to the server computer. |
-| `failed to listen: ...` | Another program, often another SK-RAFT server, uses the port. | Stop the other program, or start with another port: `-port <number>`. |
-| `panic: logger: failed to initialize logger` | The server cannot write its log in the folder where it starts, for example a folder of the system ([Server](server.md#start-the-server)). | Start the server in a folder that you can write to, for example your user folder. |
+| Linux: `run the inst script of SK-RAFT as root, then start SK-RAFT again` | The dongle driver is not set up. | Run the `inst` script of SK-RAFT with `sudo`, then start the server again. |
+| `licence error, which may be a connectivity problem` | The online trial key could not be checked. | Check the internet connection of the computer and start the server again. If the error stays, contact SolidKosmos. |
+| `the SK-RAFT server is already running on this computer`, `an SK-RAFT server is already running at <address>`, `another SK-RAFT server is running at <address>: this server stopped` | Only one instance of the SK-RAFT server is allowed per computer. | Use the server that runs, or stop it first. |
+| `failed to listen: ...` | Another program uses the port. | Stop the other program, or start with another port: `-port <number>`. |
+| `the port <number> is not in the range of the SK-RAFT server` | The value of `-port` is not from 3210 to 3249. | Give a port from 3210 to 3249. |
+| `panic: logger: failed to open/create log file ...` | The server cannot write its log `skraft.log` in your user folder ([Server](server.md#files-of-the-server)), for example because the folder belongs to another user or the drive is full. | Free space on the drive, or give your user access to the folder. |
 | `TLS needs both -tls-cert and -tls-key` | Only one of the two options is given. | Give both options. |
 | `failed to load TLS files: ...` | The server cannot read a TLS file. | Give the full path of each file ([Connection](connection.md#tls)). |
 
@@ -69,7 +74,7 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 | --- | --- | --- |
 | `no FPGA device with serial number <serial> found. Connected devices: ...` | The serial number is wrong. | Use a serial number from the list in the message. |
 | `no active USB devices found`, `No devices available` | The server sees no JTAG cable. | Connect and power the board. Close the Vivado Hardware Manager and `hw_server`. On Linux, check that you are in the group `solidkosmos` (type `groups`); if not, log out and log in again, or ask an administrator to add you ([Requirements](requirements.md#jtag-cable)). |
-| `failed to fetch the available USB devices` | After a client left without an attached board, the server keeps the USB bus open ([known issue](../KNOWN_ISSUES.md)). | Restart the server. |
+| `failed to fetch the available USB devices` | After a client left without an attached board, the server keeps the USB bus open ([known issue](../KNOWN_ISSUES.md)). The same message appears when another program, for example the Vivado Hardware Manager or `hw_server`, is using the board's FTDI chip. | Close the other program. If the message stays, restart the server. |
 | `no active FPGA device. Please invoke FpgaConnect and FpgaSelectDevice, before further actions.` | The client sent a request before it attached a board. | Attach a board first. |
 
 ## Design files and programming
@@ -81,6 +86,7 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 | `program: the design has no bitstream` | The design has no `.bit` file. | Add the bitstream to the design. |
 | `upload file: sha256 mismatch for <file>` | The file changed during the upload. | Upload the file again. |
 | `failed to extract Frame Addresses from partial bitstream ... PERFRAMECRC` | The partial bitstream has no CRC per frame. | Add `set_property BITSTREAM.GENERAL.PERFRAMECRC YES [current_design]` to the XDC file and generate the partial bitstream again. |
+| `failed to extract Frame Addresses: <file> is not a partial bitstream` | The file is a full bitstream. | Give a partial bitstream. |
 
 ## Injection
 

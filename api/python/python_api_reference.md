@@ -1041,7 +1041,7 @@ Extract every frame address from a partial bitstream.
 The bitstream is sent to the server only for this operation, so the
 bitstream uploaded with upload_design_to_server is not changed. It must
 be generated with per-frame CRC. Uses the
-FpgaExtractFarsFromBitstream RPC.
+FpgaExtractFarsFromPartialBitstream RPC.
 
 **Arguments**:
 

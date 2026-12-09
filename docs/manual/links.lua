@@ -44,6 +44,8 @@ function Header(h)
     h.identifier = slug(page)
   else
     h.identifier = slug(page) .. "--" .. h.identifier
+    -- Keep a section heading on the page of the text or table under it.
+    return {pandoc.RawBlock("latex", "\\Needspace{8\\baselineskip}"), h}
   end
   return h
 end
