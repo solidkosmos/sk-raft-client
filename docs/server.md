@@ -54,7 +54,7 @@ sk-raft [options] [folder, notebook or GUI arguments]
 sk-raft -mode=jupyter -jupyter-port 8890 C:\work\my_notebooks
 ```
 
-Only one SK-RAFT server runs at a time. If another program uses port 3210, the server stops with `failed to listen`. Start it with `-port`, and set the same port in `SK_RAFT_SERVER_PORT` at the top of the `main.py` of each example. TLS is described in [Connection](connection.md#tls).
+Only one SK-RAFT server runs on a computer: a second server stops with `the SK-RAFT server is already running on this computer` ([Troubleshooting](troubleshooting.md#the-server-does-not-start)). If another program uses port 3210, the server stops with `failed to listen`. Start it with `-port`, and set the same port in `SK_RAFT_SERVER_PORT` at the top of the `main.py` of each example. TLS is described in [Connection](connection.md#tls).
 
 ## Files of the server
 
@@ -107,7 +107,7 @@ After the header, the server prints one line per event, with the time, the level
 19:34:45  INFO  grpcServer: client 127.0.0.1:53598 connected
 19:34:45  INFO  grpcServer: attach started
 19:34:54  INFO  grpcServer: attached to device 210183BFD452A (XC7A35T)
-19:34:56  INFO  grpcServer: device programmed in 1.5 s with top.bit, top.ebd, top.ll
+19:34:56  INFO  grpcServer: Programmed Artix7 (XC7A35T) in 1.5 s with top.bit, top.ebd, top.ll
 19:35:10  INFO  grpcServer: client 127.0.0.1:53598 disconnected, its device and session are closed
 ```
 
@@ -116,13 +116,13 @@ After the header, the server prints one line per event, with the time, the level
 | INFO | `ready on <address>, ...` | The server accepts clients. |
 | INFO | `client <address> connected` | A client connected. |
 | INFO | `attach started` / `attached to device <serial> (<part>)` | A client reserved a board. The time between the two is the attach time. |
-| INFO | `device programmed in <s> s with <files>` | The FPGA is programmed with these files. |
+| INFO | `Programmed <family> (<part>) in <s> s with <files>` | The FPGA is programmed with these files. |
 | INFO | `TCK frequency configured at <f> <unit>` | The client changed the JTAG clock. |
 | WARN | `the SK-RAFT licence ends in <n> days (<date>)` | At each attach, for a licence with an end date. |
 | WARN | `rejected client <address>, ...` | A second client tried to connect. |
 | ERROR | the reason of a failed request | See [Troubleshooting](troubleshooting.md). |
 | INFO | `client <address> disconnected, ...` | The client left and the server released its board. |
-| INFO | `stopping (Ctrl+C)`, `stopped` | The server is stopping. |
+| INFO | `stopping`, `stopped` | The server is stopping (`Ctrl+C`). |
 
 ## Stop the server
 

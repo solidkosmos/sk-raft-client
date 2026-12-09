@@ -1685,7 +1685,7 @@ class FpgaDevice:
         The bitstream is sent to the server only for this operation, so the
         bitstream uploaded with upload_design_to_server is not changed. It must
         be generated with per-frame CRC. Uses the
-        FpgaExtractFarsFromBitstream RPC.
+        FpgaExtractFarsFromPartialBitstream RPC.
 
         Parameters:
             bitstream (str): The local path of the bitstream file.
@@ -1703,7 +1703,7 @@ class FpgaDevice:
             self._file_info(partial_bitstream, skraft_client_pb2.FPGA_FILE_TYPE_BIT),
         )
         try:
-            reply = self._stub.FpgaExtractFarsFromBitstream(requests)
+            reply = self._stub.FpgaExtractFarsFromPartialBitstream(requests)
             return list(reply.fars)
         except grpc.RpcError as e:
             raise FrameAddressError(

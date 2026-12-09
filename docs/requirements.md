@@ -33,7 +33,7 @@ The server runs only with a valid SK-RAFT licence.
 | Licence | Description |
 | --- | --- |
 | Full | A purchased SK-RAFT USB dongle (Dinkey Pro). Plug it into the server computer before you start the server. |
-| Trial | A free SK-RAFT USB trial dongle, or an online trial key for one computer. The trial lasts 31 days from activation. The online trial key requires an internet connection each time the server starts. |
+| Trial | An SK-RAFT USB trial dongle (email `info@solidkosmos.gr`), or an online trial key for one computer. The trial lasts 31 days from activation. The online trial key requires an internet connection each time the server starts. |
 
 ## Design files
 

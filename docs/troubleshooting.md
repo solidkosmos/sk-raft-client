@@ -50,8 +50,13 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 | `the trial has expired` | The trial period is over. | Contact SolidKosmos. |
 | `the trial key belongs to another computer`, `the dongle is locked to another computer` | The licence is bound to another computer. | Use the computer of the licence, or contact SolidKosmos. |
 | `the dongle is shared over the network` | The dongle is connected to another computer. | Connect the dongle to the server computer. |
-| `failed to listen: ...` | Another program, often another SK-RAFT server, uses the port. | Stop the other program, or start with another port: `-port <number>`. |
-| `panic: logger: failed to initialize logger` | The server cannot write its log in the folder where it starts, for example a folder of the system ([Server](server.md#start-the-server)). | Start the server in a folder that you can write to, for example your user folder. |
+| `the licence check timed out, which may be a connectivity problem: ...` | The server checks the licence when a client attaches a board. The check of an online trial key needs the internet, and it did not end in time. | Check the internet connection of the server computer, then attach the board again. If the error stays, contact SolidKosmos (`info@solidkosmos.gr`). |
+| `the SK-RAFT server is already running on this computer` (exit code `3`) | Another SK-RAFT server runs on this computer, for example the one that **sk-raft jupyter** started. Only one SK-RAFT server can run on a computer. | Use that server, or stop it first ([Server](server.md#stop-the-server)). |
+| `an SK-RAFT server is already running at <address>` (exit code `3`) | An SK-RAFT server answers at that address, on a port from 3210 to 3249 of this computer. | Use that server, or stop it first. |
+| `another SK-RAFT server is running at <address>: this server stopped.` (exit code `4`) | Another SK-RAFT server started on this computer while this server was running. | Use one server only: use the other server, or stop it and start this one again. |
+| `the port <number> is not in the range of the SK-RAFT server: give -port from 3210 to 3249 (default 3210)` (exit code `2`) | The value of `-port` is not from 3210 to 3249. | Give a port from 3210 to 3249. |
+| `failed to listen: ...` | Another program uses the port. | Stop the other program, or start the server with another port from 3210 to 3249: `-port <number>`. |
+| `panic: logger: failed to initialize logger` | The server cannot write its log `skraft.log` in your user folder, `%LOCALAPPDATA%\SolidKosmos\sk-raft\logs` (Linux: `~/.local/share/SolidKosmos/sk-raft/logs`), for example because the folder or the log belongs to another user, or the drive is full ([Server](server.md#files-of-the-server)). | Make the folder writable for you (or remove the `skraft.log` of the other user), free space on the drive, then start the server again. |
 | `TLS needs both -tls-cert and -tls-key` | Only one of the two options is given. | Give both options. |
 | `failed to load TLS files: ...` | The server cannot read a TLS file. | Give the full path of each file ([Connection](connection.md#tls)). |
 
@@ -69,7 +74,7 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 | --- | --- | --- |
 | `no FPGA device with serial number <serial> found. Connected devices: ...` | The serial number is wrong. | Use a serial number from the list in the message. |
 | `no active USB devices found`, `No devices available` | The server sees no JTAG cable. | Connect and power the board. Close the Vivado Hardware Manager and `hw_server`. On Linux, check that you are in the group `solidkosmos` (type `groups`); if not, log out and log in again, or ask an administrator to add you ([Requirements](requirements.md#jtag-cable)). |
-| `failed to fetch the available USB devices` | After a client left without an attached board, the server keeps the USB bus open ([known issue](../KNOWN_ISSUES.md)). | Restart the server. |
+| `failed to fetch the available USB devices` | The server could not list the JTAG cables, also after it closed its USB connection and tried again. Usually another program uses the FTDI chip of the board, for example the Vivado Hardware Manager or `hw_server`, or the USB connection of the board failed. | Close the other program, disconnect and connect the board, then list the devices again. If the error stays, restart the server. |
 | `no active FPGA device. Please invoke FpgaConnect and FpgaSelectDevice, before further actions.` | The client sent a request before it attached a board. | Attach a board first. |
 
 ## Design files and programming
@@ -97,6 +102,7 @@ The Windows setup writes a log into the temporary folder of the user: `%TEMP%\Se
 | Message | Cause | What to do |
 | --- | --- | --- |
 | `the SK-RAFT licence ends in <n> days` (warning) | The licence has an end date. | Renew the licence before the end date. |
+| `this function is not in your SK-RAFT licence: contact info@solidkosmos.gr` | The licence does not include this function. The injection into the application memory (flip-flops, LUTRAM, BRAM) and the injection into pblocks are options of the full licence. The trial includes all functions. | Contact SolidKosmos to add the option to your licence. |
 
 ## Unexpected results
 

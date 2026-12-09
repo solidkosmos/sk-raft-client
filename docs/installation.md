@@ -91,7 +91,7 @@ SK-RAFT <version> is ready to install:
 Press ENTER to install, or type no to stop:
 ```
 
-At the end, the installer prints where everything is: the server, the manual, the client, the group, the udev rules and the uninstaller. Start the server from a folder that you can write to, for example your home folder.
+At the end, the installer prints where everything is: the server, the manual, the client, the group, the udev rules and the uninstaller. You can start the server from any folder: it writes its files in your user folder ([Server](server.md#files-of-the-server)).
 
 ## Activate SK-RAFT
 
