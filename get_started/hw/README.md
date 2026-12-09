@@ -14,15 +14,7 @@ Each design is a full top-level design. The project has no default synthesis top
 
 ## Prebuilt designs
 
-`design_examples/design_examples.zip` contains the prebuilt design files of the five designs for the Basys 3 (`basys3`) and the ZedBoard (`zedboard`). To extract them, run the script for your operating system:
-
-```
-cd design_examples
-./unzip_designs.sh        # Linux
-.\unzip_designs.bat       # Windows
-```
-
-The script extracts the files to `design_examples/<board>/<top>/`. For other boards, build the designs as described below.
+Prebuilt design files for the Basys 3 and the ZedBoard are in `design_examples/design_examples.zip`. How to extract them is in [`get_started/README.md`](../README.md#prebuilt-design-files).
 
 ## Build a bitstream
 

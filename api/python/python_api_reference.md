@@ -1028,15 +1028,15 @@ Uses the FpgaFarList RPC.
 
 - `FrameAddressError` - If the server could not provide the list.
 
-<a id="skraft.skraft_fpga.FpgaDevice.extract_fars_from_bitstream"></a>
+<a id="skraft.skraft_fpga.FpgaDevice.extract_fars_from_partial_bitstream"></a>
 
-#### extract\_fars\_from\_bitstream
+#### extract\_fars\_from\_partial\_bitstream
 
 ```python
-def extract_fars_from_bitstream(bitstream: str) -> list[int]
+def extract_fars_from_partial_bitstream(bitstream: str) -> list[int]
 ```
 
-Extract every frame address from a bitstream.
+Extract every frame address from a partial bitstream.
 
 The bitstream is sent to the server only for this operation, so the
 bitstream uploaded with upload_design_to_server is not changed. It must
@@ -1045,17 +1045,17 @@ FpgaExtractFarsFromBitstream RPC.
 
 **Arguments**:
 
-- `bitstream` _str_ - The local path of the bitstream file.
+- `bitstream` _str_ - The local path of the partial bitstream file.
   
 
 **Returns**:
 
-- `list[int]` - The frame addresses found in the bitstream.
+- `list[int]` - The frame addresses found in the partial bitstream.
   
 
 **Raises**:
 
-- `DesignFileError` - If the bitstream cannot be read.
+- `DesignFileError` - If the partial bitstream cannot be read.
 - `FrameAddressError` - If the frame addresses could not be
   extracted.
 

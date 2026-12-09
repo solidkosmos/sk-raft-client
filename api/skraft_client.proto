@@ -70,9 +70,9 @@ service SKRaftFpga {
     rpc FpgaProgram(FpgaProgramRequest) returns (google.protobuf.Empty) {}
 
     // Frame address (FAR) list management
-    // Streams a bitstream, as FpgaUploadDesignFile does, and returns its
-    // FARs. The bitstream used to program the FPGA is not changed.
-    rpc FpgaExtractFarsFromBitstream(stream UploadDesignFileRequest) returns (FpgaFarListExtractResponse) {}
+    // Streams a partial bitstream, as FpgaUploadDesignFile does, and returns
+    // its FARs. The bitstream used to program the FPGA is not changed.
+    rpc FpgaExtractFarsFromPartialBitstream(stream UploadDesignFileRequest) returns (FpgaFarListExtractResponse) {}
     rpc FpgaExcludeFars(FpgaFarListExcludeRequest) returns (google.protobuf.Empty) {}
     rpc FpgaFarList(google.protobuf.Empty) returns (FpgaFarListResponse) {}
 

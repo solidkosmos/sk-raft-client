@@ -1,8 +1,8 @@
-# SK-RAFT injection setup: general guidelines
+# Design rules
 
-The rules that a design must obey for correct fault injection with SK-RAFT, and the reasons for them. For the general concepts (CRAM, ARAM, essential bits), refer to [`concepts.md`](concepts.md). For code snippets of the common routines, refer to [`cheatsheet.md`](cheatsheet.md).
+The rules that a design must follow for correct fault injection with SK-RAFT, and the reasons for them. For the general concepts (CRAM, ARAM, essential bits), refer to [`concepts.md`](concepts.md). For code snippets of the common routines, refer to [`cheatsheet.md`](cheatsheet.md).
 
-## 1. Use a safe-startup clock source
+## Use a safe-startup clock source
 
 **Rule:** Each clock of the design must start only when it is stable and after the FPGA has finished its startup (safe startup):
 
@@ -21,7 +21,7 @@ The rules that a design must obey for correct fault injection with SK-RAFT, and 
 
 - WP272, *Get Smart About Reset: Think Local, Not Global*: the global set/reset (GSR) at the end of the configuration, and its release.
 
-## 2. Stop the clock during application memory injection
+## Stop the clock during application memory injection
 
 **Rule:** Before an injection into the application memory (`TargetMemory.FF`, `TargetMemory.LUTRAM` or `TargetMemory.BRAM`), stop the clock of the logic that uses that memory. Start the clock again after the injection.
 
@@ -46,7 +46,7 @@ dev.write_bscan(USER_CLK_EN, 1)         # start the clock
 - UG570 (v1.17), *UltraScale Architecture Configuration User Guide*, Chapter 10, "Readback Capture" (pp. 193-194): "In the UltraScale FPGAs, you must stop or disable the clock associated with the user state elements being targeted throughout the duration of the readback capture sequence."
 - UG953, *Vivado Design Suite 7 Series FPGA and Zynq 7000 SoC Libraries Guide*, `CAPTUREE2`: only flip-flop and latch states can be captured. LUTRAM, SRL and block RAM states can be read back, but not captured.
 
-## 3. BRAM injection changes the BRAM output
+## BRAM injection changes the BRAM output
 
 **Rule:** For each BRAM port without an output register (`DO_REG = 0`), add a hold register behind the output. Use the BRAM hold register pass to add it.
 
@@ -56,7 +56,7 @@ The pass works only if the design obeys these requirements:
 
 1. The clock gate stops the clock **low**. Use a BUFGCE, not a BUFGCE_1.
 2. The half-cycle paths to and from the hold register meet timing.
-3. SK-RAFT injects only while the clock is stopped (rule 2).
+3. SK-RAFT injects only while the clock is stopped ([Stop the clock during application memory injection](#stop-the-clock-during-application-memory-injection)).
 4. The XDC excludes the BRAMs from power optimization:
 
    ```tcl

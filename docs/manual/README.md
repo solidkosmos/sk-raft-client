@@ -1,0 +1,34 @@
+# The PDF of the manual
+
+This folder builds `SK-RAFT_Manual.pdf`, the SK-RAFT User Manual that the installer ships. The text is not here: it is the Markdown pages in [`docs`](../README.md) and [`KNOWN_ISSUES.md`](../../KNOWN_ISSUES.md). Change those, then build the PDF again.
+
+## Build
+
+From the root of the repository:
+
+```
+python scripts/build_manual.py
+```
+
+Or double-click `scripts\build_manual.bat` (Linux: `sh scripts/build_manual.sh`). The result is `docs/manual/SK-RAFT_Manual.pdf`.
+
+The build needs [pandoc](https://pandoc.org/installing.html) 2.9 or later (Windows: `winget install JohnMacFarlane.Pandoc`), and [tectonic](https://tectonic-typesetting.github.io) or a TeX distribution with pdflatex. It takes the release and the document version on the title page from `api/python/skraft/_version.py`, so the PDF always matches the version of the client. It stops if a link points to a heading that does not exist.
+
+## When the text changes
+
+1. Change the Markdown pages. To add a page, also add it to `PAGES` in `scripts/build_manual.py`.
+2. In `main.tex`, set `\SKDate`.
+3. Add a row to `revision-history.tex`: the release, the date and one or two sentences on what changed. The document version is the release, for example `1.0.13-beta.4`; the script puts it on the title page.
+4. Build the PDF.
+
+## Files
+
+| File | Content |
+| --- | --- |
+| `main.tex` | Title, document version, date, classification, and the order of the parts |
+| `sk-manual.sty` | Layout, title page, headers, listing styles |
+| `revision-history.tex` | The revision history of the document |
+| `links.lua` | The pandoc filter: links, anchors, figures and screenshot tables |
+| `figures/` | PDF versions of the SVG figures in `docs/images` |
+| `figures/sk-raft-logo.pdf`, `figures/logo-12b-white.png` | The SK-RAFT and SolidKosmos logos of the title page and the back page |
+| `build/` | Work files of the build (not in git) |

@@ -2,6 +2,17 @@
 
 The changes of each release of the SK-RAFT client. The SK-RAFT server and the client have the same version. Refer to [Compatibility](README.md#compatibility) in the README.
 
+## Unreleased
+
+### Documentation
+
+- `docs/manual` builds the PDF of the user manual, `SK-RAFT_Manual.pdf`, from the pages of `docs` and `KNOWN_ISSUES.md`. Run `python scripts/build_manual.py`, or `scripts/build_manual.bat` (Linux: `scripts/build_manual.sh`). The title page takes the release from `api/python/skraft/_version.py`. Before, the LaTeX of the manual was in the sk-raft-installer repository.
+- `docs` is now the SK-RAFT user manual and the one place for the documentation. `SK-RAFT_Manual.pdf` of the installer is built from these pages, so the SK-RAFT Server User Manual has no text of its own any more. New pages: `get-started.md`, `introduction.md`, `requirements.md`, `installation.md`, `server.md`, `connection.md`, `device-support.md`, `examples.md`, `troubleshooting.md` and `support.md`, with the content of the server manual. `docs/README.md` lists the pages.
+- `docs/general_guidelines.md` is now `docs/design-rules.md`. `docs/SK-RAFT-main-functions.md` is merged into `docs/introduction.md`.
+- The README, the READMEs of `get_started` and `jupyter_lab`, and `KNOWN_ISSUES.md` no longer repeat the requirements, the server options, the setup of `.venv` and the troubleshooting. They link to the pages of `docs`.
+- The installation pages follow the new installer: online activation is the default on Windows, the Start menu folder is `SolidKosmos\SK-RAFT <version>`, the uninstaller has two ticks (the client and the device databases), and on Linux the installer creates the group `solidkosmos` and the udev rules of the FTDI cables. The server keeps its files in `~/.local/state/sk-raft` on Linux. The Kria K26 SOM is no longer listed (not tested).
+- `KNOWN_ISSUES.md` lists each issue with its workaround. The supported devices and the tested boards are in `docs/device-support.md`.
+
 ## 1.0.13-beta.2 (2026-12-04)
 
 From this version, the SK-RAFT server and the client have the same version. The client version goes from 1.0.1 to 1.0.13-beta.2.
