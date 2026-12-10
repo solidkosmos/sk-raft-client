@@ -42,7 +42,7 @@ cd hw/design_examples
 .\unzip_designs.bat       # Windows
 ```
 
-The script extracts the bitstream and the EBD, LL and XDC files of each design to `hw/design_examples/<board>/<top>/`. Then set `BOARD` in the `main.py` of the example to your board.
+The script extracts the bitstream and the EBD, LL, placement JSON and XDC files of each design to `hw/design_examples/<board>/<top>/`. The SK-RAFT GUI uses the placement JSON (`<top>_placement.json`) to show the modules of the design on the floorplan. Then set `BOARD` in the `main.py` of the example to your board.
 
 For all other boards, build the design as described below.
 
