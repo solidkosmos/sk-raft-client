@@ -6,7 +6,7 @@
 
 # SK-RAFT: An EDA tool for emulating SEUs in digital designs implemented on AMD-Xilinx programmable FPGA devices
 
-[![Beta](https://img.shields.io/badge/beta-v1.0.13--beta.2-orange)](https://solidkosmos.gr/#try)
+[![Beta](https://img.shields.io/badge/beta-v1.0.13--beta.9-orange)](https://solidkosmos.gr/#try)
 [![API reference](https://img.shields.io/badge/API%20reference-solidkosmos.github.io-informational)](https://solidkosmos.github.io/)
 
 SK-RAFT emulates Single Event Upsets (SEUs) in designs implemented on AMD FPGAs. It flips bits in the configuration memory and in the flip-flops, LUTRAM and block RAM of the FPGA through JTAG while your design runs, so you can measure how the design reacts to radiation-induced faults.
