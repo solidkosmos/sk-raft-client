@@ -40,7 +40,7 @@ import bscan_routine_helpers as bscan
 # The address of the SK-RAFT server.
 SK_RAFT_SERVER_IP = "127.0.0.1"
 # The port of the SK-RAFT server.
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 # The design files (paths relative to this folder). The script uploads them
 # to the server. The Generate Bitstream run of the project from
 # create_project.tcl writes the .bit, .ebd and .ll files to IMPL_DIR. Change

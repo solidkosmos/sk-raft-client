@@ -1,6 +1,6 @@
-# SK-RAFT cheat sheet
+# Cheat sheet
 
-Short code snippets for the routines that you use most with the `skraft` Python client. For the rules of the injection setup, refer to [`general_guidelines.md`](general_guidelines.md). For each method and its parameters, refer to the [Python API reference](../api/python/python_api_reference.md).
+Short code snippets for the routines that you use most with the `skraft` Python client. For the rules of the injection setup, refer to [`design-rules.md`](design-rules.md). For each method and its parameters, refer to the [Python API reference](https://solidkosmos.github.io/).
 
 All snippets after the first one use `dev`, the device that `client.attach()` gives.
 
@@ -9,7 +9,7 @@ All snippets after the first one use `dev`, the device that `client.attach()` gi
 ```python
 from skraft import SkraftFpga, SkraftError
 
-with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
+with SkraftFpga.connect(ip="127.0.0.1", port=3210) as client:
     print(client.version())                      # server version
     for d in client.get_devices():               # connected boards
         print(d.serial_number, d.part_number)
@@ -23,7 +23,7 @@ with SkraftFpga.connect(ip="127.0.0.1", port=50051) as client:
 With TLS (the server runs with `-tls-cert` and `-tls-key`):
 
 ```python
-client = SkraftFpga.connect(ip="10.0.0.5", port=50051,
+client = SkraftFpga.connect(ip="10.0.0.5", port=3210,
                             tls_server_cert="server.crt",          # verify the server
                             tls_cert="client.crt", tls_key="client.key")  # only if the server checks the client
 ```
@@ -129,7 +129,7 @@ dev.inject_at(report.far, report.word_index, report.bit_index, TargetMemory.BRAM
 dev.write_bscan(USER_CLK_EN, 1)
 ```
 
-A BRAM port without an output register (`DO_REG = 0`) needs the BRAM hold register pass. Refer to [`general_guidelines.md`](general_guidelines.md#3-bram-injection-changes-the-bram-output).
+A BRAM port without an output register (`DO_REG = 0`) needs the BRAM hold register pass. Refer to [`design-rules.md`](design-rules.md#bram-injection-changes-the-bram-output).
 
 ## Inject into one bit from the LL file
 
@@ -227,7 +227,7 @@ Refer to [`readback_scrubbing`](../application_examples/readback_scrubbing/READM
 ## Exclude frames from injection
 
 ```python
-dev.exclude_frames([0x00400F9F, 0x00400FA0])   # the feature operations skip these frames; inject_at does not
+dev.exclude_frames([0x00400F9F, 0x00400FA0])   # random and exhaustive injections skip these frames; inject_at does not
 ```
 
 ## Campaigns on the server
@@ -243,7 +243,7 @@ summary = dev.run_campaign(session)
 print(summary.faults_injected, summary.corrected)
 ```
 
-The parameter values are only examples. Refer to `run_campaign` in the API reference.
+The parameter values are only examples. Refer to `run_campaign` in the [Python API reference](https://solidkosmos.github.io/).
 
 ## Read the XADC sensors
 

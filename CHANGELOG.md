@@ -1,8 +1,26 @@
 # Changelog
 
-The changes of each release of the SK-RAFT client. For the SK-RAFT server versions that the client supports, refer to [Compatibility](README.md#compatibility) in the README.
+The changes of each release of the SK-RAFT client. The SK-RAFT server and the client have the same version. Refer to [Versions and compatibility](docs/support.md#versions-and-compatibility).
 
 ## Unreleased
+
+### API
+
+- `FpgaDevice.extract_fars_from_bitstream` is now `FpgaDevice.extract_fars_from_partial_bitstream`, and the RPC `FpgaExtractFarsFromBitstream` is now `FpgaExtractFarsFromPartialBitstream`. Change your scripts that use the old name.
+
+### Documentation
+
+- `docs/gui.md` describes the SK-RAFT GUI, with screenshots. `auxiliary_components/export_placement` writes the placement file of a design for the GUI.
+- `docs/manual` builds the PDF of the user manual, `SK-RAFT_Manual.pdf`, from the pages of `docs` and `KNOWN_ISSUES.md`. Run `python scripts/build_manual.py`, or `scripts/build_manual.bat` (Linux: `scripts/build_manual.sh`). The title page takes the release from `api/python/skraft/_version.py`. Before, the LaTeX of the manual was in the sk-raft-installer repository.
+- `docs` is now the SK-RAFT user manual and the one place for the documentation. `SK-RAFT_Manual.pdf` of the installer is built from these pages, so the SK-RAFT Server User Manual has no text of its own any more. New pages: `get-started.md`, `introduction.md`, `requirements.md`, `installation.md`, `server.md`, `connection.md`, `device-support.md`, `examples.md`, `troubleshooting.md` and `support.md`, with the content of the server manual. `docs/README.md` lists the pages.
+- `docs/general_guidelines.md` is now `docs/design-rules.md`. `docs/SK-RAFT-main-functions.md` is merged into `docs/introduction.md`.
+- The README, the READMEs of `get_started` and `jupyter_lab`, and `KNOWN_ISSUES.md` no longer repeat the requirements, the server options, the setup of `.venv` and the troubleshooting. They link to the pages of `docs`.
+- The installation pages follow the new installer: online activation is the default on Windows, the Start menu folder is `SolidKosmos\SK-RAFT <version>`, the uninstaller has two ticks (the client and the device databases), and on Linux the installer creates the group `solidkosmos` and the udev rules of the FTDI cables. The server keeps its files in `~/.local/share/SolidKosmos/sk-raft` on Linux. The Kria K26 SOM is no longer listed (not tested).
+- `KNOWN_ISSUES.md` lists each issue with its workaround. The supported devices and the tested boards are in `docs/device-support.md`.
+
+## 1.0.13-beta.2 (2026-12-04)
+
+From this version, the SK-RAFT server and the client have the same version. The client version goes from 1.0.1 to 1.0.13-beta.2.
 
 ### Python client (`api/python`, package `skraft`)
 
@@ -29,6 +47,7 @@ The changes of each release of the SK-RAFT client. For the SK-RAFT server versio
 - `sem_design_test`: experiment 3 also sets the seed of the Python random generator, so that each run injects the same bits.
 - `xadc_monitor`: when the standard input is closed, the scripts stop after the first reading. Before, they did not stop.
 - `get_started/hw/design_examples/unzip_designs.bat` calls the tar of Windows by its full path. Before, a GNU tar first on the PATH (Git, MSYS2, Cygwin) could not open the ZIP file.
+- `readback_scrubbing`: the SBU, MBU and MCU model of upset events of Agiakatsikas et al. (IEEE Transactions on Reliability, 2024). `INJECTION_TYPE` and `UPSET_SIZE` select the injected event. After each scrub cycle, the script classifies the corrected bits as SBU, MBU or MCU events, with their shape (frames x bits), and the report gives the count of each type and shape. The functions `upset_shape`, `inject_upset`, `classify_upsets` and `classify_event` do not use the scrubber, so other scripts can use them.
 
 ### Documentation
 

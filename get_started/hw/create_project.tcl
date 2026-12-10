@@ -15,7 +15,9 @@
 # synthesis top. It maps the ARCHITECTURE property of the part to g_family.
 # The device_info table gives only the part and clk_freq. Then it builds
 # the project to a bitstream and copies the design files to
-# design_examples/<device>/<top>/ (see the end of this script).
+# design_examples/<device>/<top>/ (see the end of this script). The design
+# files include <top>_placement.json, the placement export for the SK-RAFT
+# GUI (see auxiliary_components/export_placement/).
 ####################################################################################
 
 # device -> {part, clk_freq (MHz)}. The script gets the family from the part
@@ -277,6 +279,20 @@ if { $use_hold } {
     set_property STEPS.OPT_DESIGN.TCL.PRE $hold_hook [get_runs impl_1]
 }
 
+# The placement export, as the hook before write_bitstream: the design is
+# routed and still open. The hook writes <top>_placement.json in the impl_1
+# run directory, next to <top>.bit. It only reads the design, so the
+# bitstream does not change. If the export fails, impl_1 stops before
+# write_bitstream.
+set placement_hook [file normalize \
+    "$script_dir/../../auxiliary_components/export_placement/export_placement_hook.tcl"]
+if { ![file exists $placement_hook] } {
+    puts "ERROR: placement export not found: $placement_hook"
+    finish 1
+    return
+}
+set_property STEPS.WRITE_BITSTREAM.TCL.PRE $placement_hook [get_runs impl_1]
+
 launch_runs impl_1 -to_step write_bitstream -jobs 4
 wait_on_run impl_1
 if { [get_property PROGRESS [get_runs impl_1]] != "100%" } {
@@ -294,19 +310,27 @@ if { $use_hold && [file exists "$impl_dir/bram_hold_pass.rpt"] } {
 set bit_path  "$impl_dir/$top.bit"
 set ebd_path  "$impl_dir/$top.ebd"
 set ll_path   "$impl_dir/$top.ll"
+set placement_path "$impl_dir/${top}_placement.json"
 
 if { ![file exists $bit_path] } {
     puts "ERROR: expected bitstream not found at $bit_path"
     finish 1
     return
 }
+if { ![file exists $placement_path] } {
+    puts "ERROR: expected placement export not found at $placement_path"
+    puts "-- see $impl_dir/runme.log"
+    finish 1
+    return
+}
 
 # top -> the number of the example that uses this design.
-# The script copies the design files (bit/ebd/ll and board.xdc) to
-# design_examples/<device>/<top>/, next to this script. This is the same
-# layout as the prebuilt files in design_examples.zip. If the folder does not
-# exist (for example, for a new board), the script creates it. The script
-# overwrites the files of a previous build or of the ZIP in that folder.
+# The script copies the design files (bit/ebd/ll, placement JSON and
+# board.xdc) to design_examples/<device>/<top>/, next to this script. This
+# is the same layout as the prebuilt files in design_examples.zip. If the
+# folder does not exist (for example, for a new board), the script creates
+# it. The script overwrites the files of a previous build or of the ZIP in
+# that folder.
 array set top_to_example {
     targeted_top    1
     bscan_adder_top 2
@@ -331,6 +355,8 @@ if { [info exists top_to_example($top)] } {
         file copy -force $ll_path "$dest_dir/$top.ll"
         lappend copied_files "$top.ll"
     }
+    file copy -force $placement_path "$dest_dir/${top}_placement.json"
+    lappend copied_files "${top}_placement.json"
     file copy -force $xdc_path "$dest_dir/board.xdc"
     lappend copied_files "board.xdc"
 

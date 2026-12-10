@@ -37,3 +37,7 @@ api/python/dist/
 .vscode/
 *.ipynb_checkpoints
 *.virtual_documents
+
+# The user manual: work files and the PDF that scripts/build_manual.py builds
+docs/manual/build/
+docs/manual/SK-RAFT_Manual.pdf

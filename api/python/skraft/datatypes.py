@@ -690,13 +690,19 @@ class Bscan:
         """
         Write a value into the register.
 
+        Caution: the server shifts only the size_in_bits low bits of the
+        value into the register. The client checks only that the value fits
+        in whole bytes. For example, with the value 0xFF and size_in_bits 7,
+        the most significant bit of the byte is not shifted in, and no error
+        is raised.
+
         Parameters:
             value (int): The value to write. It must not be negative and
-                must fit in the register.
+                must fit in size_in_bits bits.
 
         Raises:
-            OverflowError: If the value is negative or too large for the
-                register.
+            OverflowError: If the value is negative or does not fit in the
+                whole bytes of the register.
             BscanError: If the register could not be written.
         """
         self.__dev.write_bscan(self.__primitive, value)

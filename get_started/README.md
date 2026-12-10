@@ -28,13 +28,9 @@ get_started/
 
 Each example operates with one design. The README of each example shows how to create the files that the SK-RAFT client script uploads to the SK-RAFT server for testing. These files are the bitstream and the EBD, LL and XDC files where necessary. Vivado builds these files from the `sources_1/new/*.vhd` files of that design in [`hw`](hw/).
 
-## Requirements
+## Before you start
 
-- Tested with Vivado 2025.2. 
-- Python 3.9 or a later version, with the `skraft` package (`api/python`). The SK-RAFT setup installs it in the virtual environment `.venv` of the examples folder. Open a terminal for the examples with `open_terminal.bat` in the `scripts` folder of the repository (Windows), or with `sh scripts/open_terminal.sh` in the root folder of the examples (Linux). In a clone of the repository from GitHub, install the client first with `scripts\create_environment.bat` or `sh scripts/create_environment.sh`. Refer to [Setting up your virtual environment](../README.md#how-do-i-set-up-the-virtual-environment-myself).
-- SK-RAFT server
-- Target FPGA board connected via JTAG to the SK-RAFT server.
-- The design files are listed in each example's README. The script uploads these files to the server.
+Install SK-RAFT, start **sk-raft server** and open a terminal with `scripts/open_terminal` ([Get started](../docs/get-started.md)). Connect only the target board: the examples attach to the first board that the server lists.
 
 ## Prebuilt design files
 
@@ -46,20 +42,18 @@ cd hw/design_examples
 .\unzip_designs.bat       # Windows
 ```
 
-The script extracts the bitstream and the EBD, LL and XDC files of each design to `hw/design_examples/<board>/<top>/`. Then set `BOARD` in the `main.py` of the example to your board.
+The script extracts the bitstream and the EBD, LL, placement JSON and XDC files of each design to `hw/design_examples/<board>/<top>/`. The SK-RAFT GUI uses the placement JSON (`<top>_placement.json`) to show the modules of the design on the floorplan. Then set `BOARD` in the `main.py` of the example to your board.
 
 For all other boards, build the design as described below.
 
 ## Build a design
 
-The script `create_project.tcl` (in `hw/`) does the full build, from synthesis to bitstream. Then it copies the results to the folder where the `main.py` of that example expects them. You can run the example immediately after the build.
+To build the designs yourself, for example for another board, run `create_project.tcl` in [`hw`](hw/README.md#build-a-bitstream):
 
 ```bash
 cd hw
-vivado -mode batch -source create_project.tcl -tclargs <device> <top>
+vivado -mode batch -source create_project.tcl -tclargs <board> <top>
 ```
-
-`<device>` selects the board. `<top>` selects the example:
 
 | `<top>` | Example |
 | --- | --- |
@@ -69,30 +63,7 @@ vivado -mode batch -source create_project.tcl -tclargs <device> <top>
 | `brams_top` | example4, speed_test |
 | `bram_readback_writeback_top` | example6 |
 
-SolidKosmos tested and supplies only `basys3` and `zedboard` as `<device>`. To add your own board, refer to "Build a bitstream" in [`hw/README.md`](hw/README.md#build-a-bitstream). That section tells you how to:
-
-1. Copy `xdc/custom_template/`.
-2. Write the pins of your board.
-3. Add your board to `device_info`.
-4. Run the build command.
-
-To open the project in the Vivado GUI after the build, add `-gui` at any position in the arguments. Vivado then stays open. For example:
-
-```bash
-vivado -mode batch -source create_project.tcl -tclargs zedboard brams_top -gui
-```
-
-After a successful build, the script copies the bitstream, the EBD file, the LL file and `board.xdc` into `hw/design_examples/<device>/<top>/`. If this folder does not exist (for example, for your own board), the script creates it. You do not have to copy files manually.
-
-### BRAM hold register pass (`brams_top`)
-
-For `brams_top`, the build runs the BRAM hold register pass before `opt_design`. The pass is in [`auxiliary_components/bram_hold_pass`](../auxiliary_components/bram_hold_pass/README.md).
-
-An SK-RAFT access to BRAM content frames (readback, inject, revert) overwrites the output latch of the block RAMs without an output register. The stored content does not change, but the design would read the overwritten value after the clock resumes. The pass adds a hold register (a flip-flop on the opposite clock edge) behind each BRAM output in use, so the design keeps the word it read before the freeze.
-
-The build prints the report of the pass, and also writes it to `bram_hold_pass.rpt` in the `impl_1` run directory. For `brams_top`, the report shows the read port of `soft_sec_bram` as held. The other tops have no block RAM, so the build does not run the pass for them.
-
-The prebuilt `brams_top` files in `design_examples.zip` were built with the pass.
+The script copies the bitstream, EBD, LL, placement JSON and XDC files to `hw/design_examples/<board>/<top>/`, where the example expects them. [`hw/README.md`](hw/README.md) explains how to add your own board and what the BRAM hold register pass does for `brams_top`.
 
 ## Run an example
 
@@ -115,12 +86,4 @@ Each example programs the FPGA at the start. Thus you can run the examples in an
 
 ### Notebooks
 
-The notebooks in [`jupyter_lab`](../jupyter_lab/README.md) teach the subjects of these examples step by step, with the same prebuilt designs. Each notebook has its own code and explains each SK-RAFT call. The [README of `jupyter_lab`](../jupyter_lab/README.md) tells how to install and start JupyterLab.
-
-| Example | Notebook |
-| --- | --- |
-| 1 | `01_configuration_memory`, `02_cram_injection` |
-| 2 | `03_bscan_io`, `04_campaign_simplex_vs_tmr` |
-| 3 and 5 | `05_application_memory` |
-| 4 | `06_bram_and_ecc` |
-| 6 | `07_bram_hold_register` |
+The notebooks in [`jupyter_lab`](../jupyter_lab/README.md#notebooks-of-the-lab) teach the subjects of these examples step by step, with the same prebuilt designs.

@@ -63,7 +63,7 @@ from skraft import (
 # Configuration. Set these values for your setup.
 # --------------------------------------------------------------------------- #
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # The design of example 4. BOARD is "basys3" or "zedboard", or the name of
 # your own board (see hw/README.md). The script reads the design files from

@@ -25,8 +25,7 @@ Tell what occurred. Copy the error message here.
 
 ## Environment
 
-- SK-RAFT .proto API Python version:
-- SK-RAFT server version:
+- SK-RAFT version (`sk-raft -v` or `pip show skraft`):
 - Operating system:
 - Python version:
 - Vivado version:

@@ -121,7 +121,7 @@ The USER2 commands are:
 The cycle controller runs the SoC for the number of cycles that the script
 selected, then stops its clock. Thus the state of the processor does not
 change during the injection, as the
-[general guidelines](../../docs/general_guidelines.md#2-stop-the-clock-during-application-memory-injection)
+[design rules](../../docs/design-rules.md#stop-the-clock-during-application-memory-injection)
 require. If the UART still sends data when the countdown ends, the
 controller keeps the clock on until the UART is idle (`check_tx`). The root
 clock goes to the NEORV32, the harness and the cycle controller. The root
@@ -135,8 +135,7 @@ BRAM content frames (readback, inject, revert) overwrites the output latch of
 each block RAM port without an output register. The stored content does not
 change. Without protection, the core can use that wrong value instead of the
 word that it read before the freeze. Refer to
-[rule 3](../../docs/general_guidelines.md#3-bram-injection-changes-the-bram-output)
-of the general guidelines.
+[the BRAM design rule](../../docs/design-rules.md#bram-injection-changes-the-bram-output).
 
 `create_project.tcl` sets the BRAM hold register pass
 ([`auxiliary_components/bram_hold_pass`](../../auxiliary_components/bram_hold_pass/README.md))

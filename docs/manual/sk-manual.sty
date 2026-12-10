@@ -1,0 +1,235 @@
+% =====================================================================
+%  sk-manual.sty -- SOLIDKOSMOS user-manual preamble
+%  Derived from sk-report.sty (SK-RAFT Unit-Test Report): same layout,
+%  colours, title page, headers and listing style. The parts that a
+%  manual does not use (pseudocode, glossary, units) are left out.
+%  Document class:  scrreprt (KOMA-Script)
+%  Build:           tectonic main.tex
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sk-manual}[2026/11/06 SOLIDKOSMOS user manual style]
+
+% -------- Core layout --------
+\RequirePackage[a4paper,margin=2.5cm,headheight=15pt,footskip=1.3cm]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+% Characters of the pages that the T1 fonts do not have. XeTeX (tectonic)
+% ignores inputenc and has no \DeclareUnicodeCharacter.
+\ifdefined\DeclareUnicodeCharacter
+  \DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+  \DeclareUnicodeCharacter{00B0}{\ensuremath{^\circ}}
+\else
+  \RequirePackage{newunicodechar}
+  \newunicodechar{×}{\ensuremath{\times}}
+  \newunicodechar{°}{\ensuremath{^\circ}}
+\fi
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+% Lets TeX loosen a line rather than let a long name stick out.
+\setlength{\emergencystretch}{3em}
+
+% -------- Graphics & colour --------
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\definecolor{skblue}{RGB}{0,90,160}
+\definecolor{skgrey}{RGB}{90,90,90}
+\definecolor{sklight}{RGB}{235,242,250}
+\definecolor{sktbd}{RGB}{255,236,153}
+
+% -------- Tables --------
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{array}
+\RequirePackage{needspace}
+\RequirePackage{pdflscape}
+\RequirePackage{afterpage}
+% Screenshots: one page each, landscape for a wide one (links.lua).
+\newcommand{\SKShotPortrait}[2]{\begin{figure}[p]\centering
+  \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{#1}
+  \caption*{#2}\end{figure}}
+\newcommand{\SKShotLandscape}[2]{\afterpage{\begin{landscape}\centering
+  \vspace*{\fill}\includegraphics[width=\linewidth,height=0.93\textheight,keepaspectratio]{#1}
+  \captionof*{figure}{#2}\vspace*{\fill}\end{landscape}}}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% -------- Lists, captions, code --------
+\RequirePackage{enumitem}
+\setlist{itemsep=2pt,parsep=0pt,topsep=4pt}
+\RequirePackage[font=small,labelfont=bf,singlelinecheck=false]{caption}
+\RequirePackage{listings}
+
+% -------- Table of contents --------
+% Room for two-digit section numbers (10.12) before the title.
+\RedeclareSectionCommand[tocnumwidth=3em]{section}
+\RedeclareSectionCommand[tocindent=4.5em,tocnumwidth=3.9em]{subsection}
+
+% -------- The company --------
+\newcommand{\SKCompany}{SOLIDKOSMOS S.A.}
+\newcommand{\SKAddress}{Thessalonikis 75, 18345 Moschato, Attica, Greece}
+\newcommand{\SKWeb}{solidkosmos.gr}
+\newcommand{\SKMail}{info@solidkosmos.gr}
+\newcommand{\SKSlogan}{Tested on Earth. Trusted in Orbit.}
+\newcommand{\SKTagline}{Fault injection, radiation-effect analysis and validation for FPGA-based systems.}
+
+% The Markdown page of the current chapter, for the footer: build/release.tex
+% sets \SKRepo, and build/chapters/index.tex sets the page before each
+% chapter. Empty outside the chapters.
+\providecommand{\SKRepo}{https://github.com/solidkosmos/sk-raft-client/blob/main}
+\def\SKPage{}
+\newcommand{\SKSetPage}[1]{\def\SKPage{#1}}
+\newcommand{\SKOnline}{\ifx\SKPage\empty\else\ \textbar{} Online:
+  \href{\SKRepo/\SKPage}{\expandafter\nolinkurl\expandafter{\SKPage}}\fi}
+
+% -------- Headers & footers --------
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\small\textsc{\SKTitle}}
+\fancyhead[R]{\small Version~\SKVersion}
+\fancyfoot[L]{\scriptsize\textbf{\SKCompany} \textbar{} \SKWeb\SKOnline}
+\fancyfoot[R]{\small \thepage~of~\pageref*{LastPage}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \fancyfoot[L]{\scriptsize\textbf{\SKCompany} \textbar{} \SKWeb\SKOnline}%
+  \fancyfoot[R]{\small \thepage~of~\pageref*{LastPage}}%
+}
+
+% -------- Hyperlinks (load late) --------
+% \path and \url keep the spaces of a path (C:\Program Files) and may break
+% the line there.
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\RequirePackage[colorlinks,breaklinks=true]{hyperref}
+% Links are blue and underlined, as on GitHub (links.lua adds \SKLink).
+% The table of contents stays black (main.tex).
+\RequirePackage[normalem]{ulem}
+\newcommand{\SKLink}[1]{\uline{#1}}
+\hypersetup{
+  linkcolor=skblue,
+  urlcolor=skblue,
+  pdftitle={\SKTitle},
+  pdfauthor={SOLIDKOSMOS S.A.},
+  pdfsubject={\SKSubtitle}
+}
+
+% -------- Shell / CLI listing style --------
+\lstdefinestyle{skshell}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{sklight},
+  frame=single,
+  rulecolor=\color{skgrey},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  xleftmargin=0.5em,
+  framexleftmargin=0.5em
+}
+\lstdefinestyle{skpython}{
+  style=skshell,
+  language=Python,
+  keywordstyle=\color{skblue}\bfseries,
+  commentstyle=\color{skgrey}\itshape
+}
+% skshellv: skshell for the samples that show the release. In the text of
+% the listing, (*\SKVer*) is the release (main.tex, for example 1.0.1) and
+% (*\SKVerMM*) is its major.minor (1.0), no longer used.
+\lstdefinestyle{skshellv}{
+  style=skshell,
+  escapeinside={(*}{*)}
+}
+
+% -------- The release --------
+% \SKVerMM: <major>.<minor> of \SKVer (main.tex). No longer used: the
+% setups show the full version (SK-RAFT 1.0.4 Setup).
+\def\SK@majorminor#1.#2.#3\@nil{#1.#2}
+\newcommand{\SKVerMM}{\expandafter\SK@majorminor\SKVer\@nil}
+
+% -------- Notes and open points --------
+% \TBD{text}: an open point of the draft, highlighted so that it is easy
+% to find. Remove each one before the release.
+\newcommand{\TBD}[1]{\par\noindent\colorbox{sktbd}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textbf{TBD:}~#1}}\par}
+% A boxed note: \begin{sknote}{Title} text \end{sknote}
+\newsavebox{\skboxbox}
+\newenvironment{sknote}[1]{%
+  \par\medskip\noindent
+  \begin{lrbox}{\skboxbox}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \textbf{\color{skblue}#1}\quad
+}{%
+  \end{minipage}\end{lrbox}%
+  \fcolorbox{skblue}{sklight}{\usebox{\skboxbox}}\par\medskip
+}
+
+% -------- Back page --------
+% The last page: slogan, what SolidKosmos does, contact, and the notices.
+\newcommand{\SKbackpage}{%
+  \clearpage
+  \thispagestyle{empty}
+  \null\vfill
+  \begin{center}
+    \IfFileExists{figures/logo-12b-white.png}{%
+      \includegraphics[width=0.38\textwidth]{figures/logo-12b-white.png}\par\vspace{0.8cm}%
+    }{}
+    {\Large\bfseries\color{skblue} \SKSlogan\par}\vspace{0.4cm}
+    {\large \SKTagline\par}\vspace{1.2cm}
+    \begin{tabular}{c}
+      \textbf{\SKCompany}\\[2pt]
+      Thessalonikis 75\\
+      18345 Moschato, Attica\\
+      Greece\\[6pt]
+      \href{https://\SKWeb}{\texttt{https://\SKWeb}}\\
+      \href{mailto:\SKMail}{\texttt{\SKMail}}\\
+    \end{tabular}
+  \end{center}
+  \vfill
+  {\footnotesize\color{skgrey}
+  \SKCompany{} may change its products, services and this document without
+  notice. The information in this document is provided ``as is'', without
+  warranty of any kind. \SKCompany{} accepts no liability for the use of its
+  products or of this information. SK-RAFT and SolidKosmos are trademarks of
+  \SKCompany. Other names may be trademarks of their owners.\par\medskip
+  Copyright \textcopyright~2026 \SKCompany{} All rights reserved.\par}
+}
+
+% -------- Title page --------
+\newcommand{\SKtitlepage}{%
+  \begin{titlepage}
+    \centering
+    \vspace*{2cm}\par
+    \IfFileExists{figures/sk-raft-logo.pdf}{%
+      \includegraphics[width=0.72\textwidth]{figures/sk-raft-logo.pdf}%
+    }{%
+      \textbf{\color{skblue}\Huge SK-RAFT}%
+    }\par\vspace{1.2cm}
+    {\large\itshape\color{skgrey} \SKSlogan\par}\vspace{2.0cm}
+    {\noindent\rule{\textwidth}{0.6pt}}\par\vspace{0.4cm}
+    {\Huge\bfseries \SKTitle\par}\vspace{0.5cm}
+    {\large\itshape \SKSubtitle\par}\vspace{0.4cm}
+    {\noindent\rule{\textwidth}{0.6pt}}\par\vspace{2cm}
+    \begin{tabular}{rl}
+      \textbf{Document version:} & \SKVersion\\[2pt]
+      \textbf{Date of issue:}    & \SKDate\\[2pt]
+      \textbf{Classification:}   & \SKClassification\\[2pt]
+      \textbf{Product release:}  & \SKRelease\\
+    \end{tabular}\par
+    \vfill
+    % The SolidKosmos logo, above the copyright.
+    \IfFileExists{figures/logo-12b-white.png}{%
+      \includegraphics[width=0.30\textwidth]{figures/logo-12b-white.png}\par\vspace{0.6cm}%
+    }{}
+    {\small\color{skgrey} \SKCompany\par
+    \SKAddress\par
+    \texttt{https://\SKWeb}\par\medskip
+    \textcopyright~2026 \SKCompany{} All rights reserved.\par}
+  \end{titlepage}
+}

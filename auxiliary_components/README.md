@@ -8,6 +8,7 @@ one is independent and has its own README with the details.
 | [`bscan/`](bscan/README.md) | VHDL for up to four JTAG USER registers (USER1 to USER4) through the BSCANE2 primitive, with a read path and a write path. | Lets the SK-RAFT client talk to your design over the same JTAG cable it uses for injection: set inputs, read results, control the clock. No UART or extra pins. |
 | [`safe_clk_gen/`](safe_clk_gen/README.md) | `clk_gen_wrapper`: a PLL that makes the design clock (any output frequency) and keeps it off until the PLL has locked. 7-series, UltraScale and UltraScale+. | A clean design clock that starts without glitches. It is the clock that a BSCAN-controlled clock gate (BUFGCE) stops during an injection. |
 | [`bram_hold_pass/`](bram_hold_pass/README.md) | A Vivado Tcl netlist pass that adds a hold register behind every block RAM output without an output register. | An SK-RAFT access to BRAM content frames (readback, inject, revert) overwrites the BRAM output latch. Without the hold register, the design reads that wrong value after the clock resumes. |
+| [`export_placement/`](export_placement/README.md) | A Vivado Tcl script that writes the placement file (`<top>_placement.json`) of your implemented design: the modules, their placed cells and their routed nets. Run it on your routed design. | The SK-RAFT GUI needs this file to show the modules of your design on the floorplan and to inject into one module. |
 
 ## How they fit together
 
@@ -30,7 +31,8 @@ XDC lines and the Python calls.
 ## Used in
 
 - `get_started/` (the getting-started examples): BSCAN registers, safe
-  clock, and the hold pass for `brams_top` (example 4).
+  clock, the hold pass for `brams_top` (example 4), and the placement
+  export for all the tops.
 - `real_campaigns/test_neo_hardened/` (NEORV32): BSCAN registers,
   safe clock, and the hold pass.
 - `application_examples/sem_design_test/` (SEM IP, Basys 3 and TE0841):

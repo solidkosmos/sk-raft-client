@@ -141,7 +141,7 @@ BOARDS = {
 # --------------------------------------------------------------------------- #
 BOARD = BOARDS["basys3"]
 SK_RAFT_SERVER_IP = "127.0.0.1"
-SK_RAFT_SERVER_PORT = 50051
+SK_RAFT_SERVER_PORT = 3210
 
 # The experiments to run, in this order (see the docstring at the top)
 EXPERIMENTS = (1, 2, 3 ,4 , 5)
