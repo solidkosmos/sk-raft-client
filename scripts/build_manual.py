@@ -12,8 +12,8 @@ The script converts each page of ``PAGES`` to a LaTeX chapter with pandoc and
 ``api/python/skraft/_version.py``, and builds the PDF with the title page,
 headers and revision history of ``docs/manual``. Links between pages become
 links in the PDF; links to other files of the repository become GitHub links
-at the tag of the release. The build stops on a link to a heading that does
-not exist.
+on the main branch, as does the link in the footer of each page. The build
+stops on a link to a heading that does not exist.
 
 It needs pandoc 2.9 or later, and tectonic or a TeX distribution (pdflatex).
 The result is ``docs/manual/SK-RAFT_Manual.pdf``; the work files are in
@@ -42,6 +42,9 @@ FILTER: Path = MANUAL / "links.lua"
 VERSION_FILE: Path = ROOT / "api" / "python" / "skraft" / "_version.py"
 OUTPUT: Path = MANUAL / "SK-RAFT_Manual.pdf"
 REPO_URL: str = "https://github.com/solidkosmos/sk-raft-client/blob"
+# The branch of the GitHub links: the links to other files of the repository
+# and the link in the footer of each page.
+REPO_BRANCH: str = "main"
 ENGINES: tuple[str, ...] = ("tectonic", "pdflatex", "xelatex")
 
 # Pandoc Markdown reads pipe-table widths (GFM in pandoc 2.9 does not); the
@@ -190,7 +193,7 @@ def pandoc_version() -> tuple[int, int]:
     return int(m.group(1)), int(m.group(2))
 
 
-def convert(page: Page, release: str, work: Path, listings: str) -> None:
+def convert(page: Page, work: Path, listings: str) -> None:
     """Convert one page to a LaTeX chapter in build/chapters.
 
     Raises:
@@ -218,7 +221,7 @@ def convert(page: Page, release: str, work: Path, listings: str) -> None:
         "-M",
         f"pages={','.join(f'{p.name}={p.path}' for p in PAGES)}",
         "-M",
-        f"repo_url={REPO_URL}/v{release}",
+        f"repo_url={REPO_URL}/{REPO_BRANCH}",
         "-M",
         "figures=figures",
         "-M",
@@ -244,8 +247,8 @@ def write_inputs(release: str) -> None:
         f"\\newcommand{{\\SKVer}}{{{release}}}\n"
         # The document version is the release: one version for all.
         f"\\newcommand{{\\SKVersion}}{{{release}}}\n"
-        # The GitHub folder of this release, for the links in the footer.
-        f"\\newcommand{{\\SKRepo}}{{{REPO_URL}/v{release}}}\n",
+        # The GitHub folder of the branch, for the links in the footer.
+        f"\\newcommand{{\\SKRepo}}{{{REPO_URL}/{REPO_BRANCH}}}\n",
         encoding="utf-8",
     )
     lines = ["% Written by scripts/build_manual.py. Do not edit."]
@@ -366,7 +369,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         work.mkdir(exist_ok=True)
         for page in PAGES:
             LOG.info("converting %s", page.path)
-            convert(page, release, work, listings)
+            convert(page, work, listings)
         write_inputs(release)
         if not args.no_pdf:
             engine = args.engine or next((e for e in ENGINES if shutil.which(e)), None)

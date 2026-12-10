@@ -23,7 +23,7 @@ The build needs [pandoc](https://pandoc.org/installing.html) 2.9 or later (Windo
 
 ## Publish it with a release
 
-The links in the PDF point to the tag of the release, so build the PDF after the tag:
+The links in the PDF to other files of the repository, and the link in the footer of each page, point to the `main` branch on GitHub. Merge the release into `main` before you publish the PDF, so that the files are there:
 
 ```
 python scripts/release.py v<version>
