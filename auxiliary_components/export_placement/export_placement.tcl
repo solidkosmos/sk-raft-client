@@ -98,10 +98,12 @@ proc export_placement::write {out} {
             (routed) design first."
     }
 
-    # The BRAM and DSP columns.
+    # The BRAM and DSP columns. The tiles are BRAM_L_X6Y0 and DSP_R_X9Y5 on
+    # 7-series devices, and BRAM_X16Y0 and DSP_X11Y0 on UltraScale and
+    # UltraScale+ devices. The pattern skips other tiles such as BRAM_TERM_*.
     set cols [dict create]
-    foreach t [get_tiles -quiet {BRAM_L_* BRAM_R_* DSP_L_* DSP_R_*}] {
-        if {[regexp {^(BRAM|DSP)_[LR]_X([0-9]+)Y([0-9]+)$} $t -> kind x y]} {
+    foreach t [get_tiles -quiet {BRAM_L_* BRAM_R_* DSP_L_* DSP_R_* BRAM_X* DSP_X*}] {
+        if {[regexp {^(BRAM|DSP)(?:_[LR])?_X([0-9]+)Y([0-9]+)$} $t -> kind x y]} {
             set k [list $x $kind]
             if {[dict exists $cols $k]} {
                 lassign [dict get $cols $k] lo hi

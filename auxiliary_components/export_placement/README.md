@@ -76,10 +76,6 @@ The getting-started designs use this method. `get_started/hw/create_project.tcl`
 
 For a small design, the script takes less than a second. For a large design, it can take some minutes.
 
-## Limits
-
-The file has the BRAM and DSP columns of the device only for 7-series devices. For UltraScale and UltraScale+ devices, the list of columns is empty. The modules, the cells and the routing are in the file for all the devices.
-
 ## What is in the file
 
 For the GUI, you do not need this section.
@@ -87,7 +83,7 @@ For the GUI, you do not need this section.
 - The modules of the design, with their hierarchy.
 - In each module, its placed cells (LUT, flip-flop, carry, LUTRAM, BRAM, DSP and others) and their locations on the device.
 - In each module, its routed nets and the routing switches that they use.
-- The BRAM and DSP columns of the device.
+- The BRAM and DSP columns of the device. The script finds them on 7-series, UltraScale and UltraScale+ devices.
 
 ```json
 {"format": "sk-raft-placement", "version": 1,
