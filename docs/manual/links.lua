@@ -4,6 +4,7 @@
 --   * prefixes every header id with the page name, so ids stay unique;
 --   * turns links between manual pages into links inside the PDF;
 --   * turns links to other files of the repository into GitHub links;
+--   * underlines the text of each link with \SKLink (sk-manual.sty);
 --   * maps SVG images to the PDF versions in figures/.
 -- Metadata (set by scripts/build_manual.py): page, pages (name=path list), shift, repo_url,
 -- figures, basedir (folder of the page in the repository) and client (its path).
@@ -69,21 +70,66 @@ local function internal(path)
   return pages[path]
 end
 
-function Link(l)
-  local t = l.target
-  if t:match("^%a[%w+.-]*:") then return l end            -- http:, https:, mailto:
-  if t:match("^#") then
-    l.target = "#" .. slug(page) .. "--" .. t:sub(2)
-    return l
-  end
+local function resolve(t)
+  -- The target of a link in the PDF.
+  if t:match("^%a[%w+.-]*:") then return t end            -- http:, https:, mailto:
+  if t:match("^#") then return "#" .. slug(page) .. "--" .. t:sub(2) end
   local file, anchor = t:match("^([^#]*)#?(.*)$")
   local path = join(basedir, file)
   local n = internal(path)
   if n then
-    l.target = "#" .. slug(n) .. (anchor ~= "" and ("--" .. anchor) or "")
-  else
-    l.target = repo_url .. "/" .. path .. (anchor ~= "" and ("#" .. anchor) or "")
+    return "#" .. slug(n) .. (anchor ~= "" and ("--" .. anchor) or "")
   end
+  return repo_url .. "/" .. path .. (anchor ~= "" and ("#" .. anchor) or "")
+end
+
+local function tex_escape(s)
+  return (s:gsub("[\\{}%%$#&_~^]", function(ch)
+    if ch == "\\" then return "\\textbackslash{}" end
+    if ch == "~" then return "\\textasciitilde{}" end
+    if ch == "^" then return "\\textasciicircum{}" end
+    return "\\" .. ch
+  end))
+end
+
+local function link_code(s)
+  -- The code text of a link, in the font of inline code. The underline of
+  -- \SKLink breaks a line only at a space, so each part of a path, up to a
+  -- slash or an underscore, gets its own underline and a break point.
+  local parts = {}
+  for part in s:gmatch("[^/_]*[/_]?") do
+    if part ~= "" then
+      table.insert(parts,
+        "\\SKLink{{\\ttfamily\\footnotesize " .. tex_escape(part) .. "}}")
+    end
+  end
+  return pandoc.RawInline("latex", table.concat(parts, "\\allowbreak{}"))
+end
+
+function Link(l)
+  -- A link whose text is its address stays a \url, which can break at a
+  -- slash; the other links get the underline of \SKLink.
+  local bare = pandoc.utils.stringify(l.content) == l.target
+  l.target = resolve(l.target)
+  if bare then return l end
+  local c, run = {}, {}
+  local function flush()
+    if #run == 0 then return end
+    table.insert(c, pandoc.RawInline("latex", "\\SKLink{"))
+    for _, i in ipairs(run) do table.insert(c, i) end
+    table.insert(c, pandoc.RawInline("latex", "}"))
+    run = {}
+  end
+  for _, i in ipairs(l.content) do
+    if i.t == "Code" then
+      flush()
+      table.insert(c, link_code(i.text))
+    else
+      table.insert(run, i)
+    end
+  end
+  flush()
+  l.content = c
   return l
 end
 
