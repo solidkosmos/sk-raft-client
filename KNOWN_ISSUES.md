@@ -2,7 +2,7 @@
 
 The known issues of the current version of SK-RAFT. When an issue is fixed, [`CHANGELOG.md`](CHANGELOG.md) says so and the issue is removed from this list.
 
-Before you report a problem, read [`docs/design-rules.md`](docs/design-rules.md). Incorrect injection results often come from a design that does not follow these rules.
+Before you report a problem, read [Design rules](docs/design-rules.md). Incorrect injection results often come from a design that does not follow these rules.
 
 | Issue | Workaround |
 | --- | --- |
@@ -14,4 +14,4 @@ Before you report a problem, read [`docs/design-rules.md`](docs/design-rules.md)
 | SK-RAFT is tested only with FTDI USB JTAG interfaces that use the FTDI D2XX driver. | Use an FTDI-based interface. |
 | The first connection to a large device can take up to about 30 s, while the server reads and caches its frame addresses. | None needed. The next connections take less than 0.5 s. |
 
-The devices, functions and tested boards are listed in [`docs/device-support.md`](docs/device-support.md).
+The devices, functions and tested boards are listed in [Device support](docs/device-support.md).

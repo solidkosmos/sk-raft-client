@@ -48,7 +48,11 @@
 \newcommand{\SKShotPortrait}[2]{\begin{figure}[p]\centering
   \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{#1}
   \caption*{#2}\end{figure}}
-\newcommand{\SKShotLandscape}[2]{\afterpage{\begin{landscape}\centering
+% \afterpage can build the page inside a list (where the page break falls):
+% reset the list indent and the line width first.
+\newcommand{\SKShotLandscape}[2]{\afterpage{\begin{landscape}%
+  \@totalleftmargin\z@\leftskip\z@\rightskip\z@\parshape\z@
+  \hsize\columnwidth\linewidth\columnwidth\centering
   \vspace*{\fill}\includegraphics[width=\linewidth,height=0.93\textheight,keepaspectratio]{#1}
   \captionof*{figure}{#2}\vspace*{\fill}\end{landscape}}}
 \setlength{\LTleft}{0pt}
@@ -171,17 +175,12 @@
 }
 
 % -------- Back page --------
-% The last page: slogan, what SolidKosmos does, contact, and the notices.
+% The last page: contact, and the notices.
 \newcommand{\SKbackpage}{%
   \clearpage
   \thispagestyle{empty}
   \null\vfill
   \begin{center}
-    \IfFileExists{figures/logo-12b-white.png}{%
-      \includegraphics[width=0.38\textwidth]{figures/logo-12b-white.png}\par\vspace{0.8cm}%
-    }{}
-    {\Large\bfseries\color{skblue} \SKSlogan\par}\vspace{0.4cm}
-    {\large \SKTagline\par}\vspace{1.2cm}
     \begin{tabular}{c}
       \textbf{\SKCompany}\\[2pt]
       Thessalonikis 75\\
