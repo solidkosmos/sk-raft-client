@@ -1,15 +1,13 @@
 # The SK-RAFT GUI
 
-The SK-RAFT GUI lets you run fault injection campaigns from your web browser, without writing Python scripts. With the GUI you can:
+The SK-RAFT GUI lets you run fault injection campaigns from your web browser, without writing Python. It runs on the same computer as the SK-RAFT server and talks to it like any other client. With the GUI you can:
 
 - program your board with a design,
-- inject faults into the configuration memory (CRAM) bits and the application memory (ARAM: flip-flops, LUTRAM and BRAM),
-- inject at random, exhaustively, or into chosen CRAM and ARAM bits,
-- inject into the CRAM and ARAM of chosen modules of your design,
-- inject into the CRAM and ARAM of chosen pblocks,
-- monitor the temperature and supply voltages of the FPGA, with alarms,
-- read and write the BSCAN registers of your design and talk to its UART,
-- scrub the configuration memory.
+- inject faults into the configuration memory (CRAM) and the application memory (flip-flops, LUTRAM and BRAM), at random, one location after the other, or from a list,
+- see where each fault landed on a floorplan of the FPGA and in the modules of your design,
+- scrub the configuration memory, with test upsets to see the scrubber correct them,
+- watch the temperature and supply voltages of the FPGA, with alarms,
+- read and write the BSCAN registers of your design and talk to its UART.
 
 The GUI is in beta. Its pages and controls can still change between versions.
 
@@ -34,14 +32,14 @@ The GUI keeps its data (uploaded designs, saved settings, alarms) in `%LOCALAPPD
 
 The header is the same on all pages. On the left are the links to the five pages: **Configuration**, **Fault injection**, **Scrubbing**, **XADC/SysMon** and **Terminals**. On the right, it shows in words:
 
-- the alarms. A grey light when no alarm is on, yellow for a soft alarm (no notifications), red for a hard alarm (with a notification),
-- the server version,
+- the alarms (a grey light when no alarm is on, yellow for a soft alarm, red for a hard alarm),
+- the server version, or "SK-RAFT not connected" with the address that the GUI tries,
 - the board that the GUI holds, if any, and "busy with" a job (a campaign, a scrub or the monitor) while one runs,
 - the design on the board: a green light with "Programmed with" and the design name, or a red light with "Not programmed".
 
 ## Connect the board and program a design
 
-![The configuration page with one design, programmed on a Basys 3](images/gui/configuration.png)
+![The configuration page with one design, programmed on a Basys 3](figures/gui/configuration.png)
 
 Do these steps on the **Configuration** page:
 
@@ -55,9 +53,9 @@ Do these steps on the **Configuration** page:
    | `.ebd` | The essential bits. You can inject only into the bits that your design uses. |
    | `.ll` | The logic location file. You can inject into flip-flops, LUTRAM and BRAM. |
    | `.xdc` | The constraints. You can include or exclude pblocks. |
-   | `.json` | The placement file. You can inject into chosen modules of your design, and see the faults per module. |
+   | `.json` | The placement export. You can inject into chosen modules of your design, and see the faults per module. |
 
-   Vivado writes the `.ebd` and `.ll` files with the bitstream when you enable them ([Requirements](requirements.md#design-files)). The placement file comes from the Vivado script `export_placement.tcl`, which reads the routed checkpoint (`.dcp`) of the design ([`auxiliary_components/export_placement`](../auxiliary_components/export_placement/README.md)).
+   Vivado writes the `.ebd` and `.ll` files with the bitstream when you enable them ([Requirements](requirements.md#design-files)). The placement export comes from the Vivado script `export_placement.tcl`, which reads the routed checkpoint (`.dcp`) of the design.
 
    Under **fault injection supported**, the card shows what you can do with the files that you uploaded. A filled circle means that the target is available. An empty circle tells you which file is missing.
 4. Under **program**, select your board in **device**. The GUI looks for boards when the page opens. If you connected the board later, press the refresh button on the right of **program**.
@@ -66,25 +64,9 @@ Do these steps on the **Configuration** page:
 
 The other pages need a design that the GUI programmed. Until then, they show "Program the device first". If you program the board with another tool, the GUI does not know which design is on it.
 
-### Try the GUI with a prebuilt design
-
-For the Basys 3 and the ZedBoard, the getting-started examples include prebuilt designs ([Prebuilt design files](../get_started/README.md#prebuilt-design-files)). After you extract them, each design is in `get_started/hw/design_examples/<board>/<top>/`, with all the files that the GUI takes: `<top>.bit`, `<top>.ebd`, `<top>.ll`, `board.xdc` and `<top>_placement.json`. Upload all five.
-
-For **FF**, **BRAM** and **LUTRAM**, the GUI also needs the clock register of the design ([The clock register for application RAM](#the-clock-register-for-application-ram)):
-
-| Design | Clock register |
-| --- | --- |
-| `ff_lut_top` | **register** USER1, **enable level** 1, **width** 1, **enable mask** `0x1` |
-| `brams_top` | **register** USER1, **enable level** 1, **width** 1, **enable mask** `0x1` |
-| `bram_readback_writeback_top` | **register** USER1, **enable level** 1, **width** 1, **enable mask** `0x1` |
-| `targeted_top` | None. Use the CRAM targets only. |
-| `bscan_adder_top` | None. Use the CRAM targets only. |
-
-In the three designs with a clock register, the clock is stopped after the programming. **apply** starts it.
-
 ## Run a fault injection campaign
 
-![The fault injection page after a random campaign of 300 faults](images/gui/fault-injection.png)
+![The fault injection page after a random campaign of 300 faults](figures/gui/fault-injection.png)
 
 The **Fault injection** page has the settings on the left, the injected faults under them, and the floorplan of the FPGA on the right. When the page opens, it loads the floorplan of your device and your design. A window with "Loading the floorplan" stays on the page until it is done. This takes a few seconds, and longer on large devices.
 
@@ -100,7 +82,7 @@ Select the **automatic** tab, then:
    - **Application RAM**, with **FF**, **BRAM** and **LUTRAM**. These need the `.ll` file and the clock register of the design (see below).
 3. If you selected more than one memory for a random campaign, set how the faults are shared between them under **Where are the random faults injected?** Each fault goes into one memory. Type a share into a field, or drag a border on the bar. A share that you type is pinned, and the other memories share the rest, so the total is always 100 %. Press **equal** to give all memories the same share again. Inside one memory, every bit has the same chance.
 4. Optional: under **pblocks**, select **target** to inject only into the pblocks that you select, or **exclude** to inject everywhere except into them. With no pblock selected in **exclude**, the target is the whole device. Pblocks need the `.xdc` file.
-5. Optional: turn on **design modules** to inject only into modules of your design. Tick the modules in the tree. A ticked module includes its submodules. For application RAM, the faults go into the flip-flops, LUTRAM and BRAM of the module. For the CRAM, they go into the tiles where the module has at least its **tile share** of the cells. This needs the placement file.
+5. Optional: turn on **design modules** to inject only into modules of your design. Tick the modules in the tree. A ticked module includes its submodules. For application RAM, the faults go into the flip-flops, LUTRAM and BRAM of the module. For the CRAM, they go into the tiles where the module has at least its **tile share** of the cells. This needs the placement export.
 6. For a random campaign, set **# of injections** under **campaign size**. Set a **seed** if you want the same faults again in a later run.
 7. Optional: under **exclude fault locations**, press **show more** and type the frames or bits that the campaign must not hit, one per line. A line with only a frame address (FAR) excludes the whole frame. A line with `far, word, bit, memory` excludes one bit.
 
@@ -150,7 +132,7 @@ The **Faults** panel shows the newest 200 injections, newest first:
 | --- | --- |
 | **#** | The number of the injection in the campaign. |
 | **site** | The FPGA site of the bit, for example `SLICE_X14Y13`, and its tile. |
-| **module** | The module of your design at that place (with the placement file). |
+| **module** | The module of your design at that place (with the placement export). |
 | **state** | `corrected` if the fault was flipped back, `active` if it is still in the device. |
 | **memory** | CRAM, essential CRAM, FF, LUTRAM or BRAM. |
 | **FAR**, **word**, **bit** | The location of the bit in the configuration memory. |
@@ -165,47 +147,39 @@ The floorplan shows the columns and tiles of your FPGA, with your design on top:
 
 - The essential bits per tile, in shades of blue.
 - The tiles with application RAM, in green.
-- Your pblocks, and the modules of your design if you uploaded the placement file. The three largest modules have colours, and their submodules have shades of the same colour.
+- Your pblocks, and the modules of your design if you uploaded the placement export. The three largest modules have colours, and their submodules have shades of the same colour.
 - A purple outline on each tile that had CRAM faults, and a dashed yellow outline on each tile with application RAM faults. When you zoom in, a number shows how many faults the tile had.
 
 Scroll on the chart to zoom, and move the pointer over a tile to see its name, its contents and the modules that use it. The **legend** under the chart explains each colour. To hide a layer or a single entry, press **toggle legend attributes** and clear its box.
 
 ### Faults per module
 
-With the placement file, **faults per module** under the floorplan shows a bar for each module of your design, with the faults that landed in it. The solid part of the bar counts the faults in tiles that only this module uses. The hatched part counts faults in tiles that the module shares with other modules. **hierarchy depth** sets how deep the GUI goes in the names of the modules: depth 2 groups all cells of `neorv32_top/neorv32_cpu/...` into `neorv32_top > neorv32_cpu`. Click a module to give it a colour on the floorplan, up to three at a time.
+With the placement export, **faults per module** under the floorplan shows a bar for each module of your design, with the faults that landed in it. The solid part of the bar counts the faults in tiles that only this module uses. The hatched part counts faults in tiles that the module shares with other modules. **hierarchy depth** sets how deep the GUI goes in the names of the modules: depth 2 groups all cells of `neorv32_top/neorv32_cpu/...` into `neorv32_top > neorv32_cpu`. Click a module to give it a colour on the floorplan, up to three at a time.
 
 ## Scrub the configuration memory
 
-![The scrubbing page after 10 cycles with one injected MBU per cycle](images/gui/scrubbing.png)
+![The scrubbing page after 10 cycles with one injected multiple bit upset per cycle](figures/gui/scrubbing.png)
 
 The **Scrubbing** page runs a readback scrubber from the GUI. Before the first cycle, it reads the whole configuration memory back. These are the golden frames. In each cycle, it reads the frames again, compares them with the golden frames, and writes back each frame that is different. It uses only the readback and the frame write of SK-RAFT, like the readback scrubbing example in [`application_examples/readback_scrubbing`](../application_examples/readback_scrubbing/README.md).
 
 1. Under **frames**, select **whole CRAM**, or **essential CRAM** for only the frames with essential bits (needs the `.ebd` file).
 2. Under **readback**, select **all at once** (one readback of the whole CRAM per cycle) or **N frames at a time** (several smaller readbacks, each corrected before the next).
 3. Under **cycles**, select **until stopped** or **a number of cycles**, and set a pause between the cycles if you want one.
-4. To see the scrubber at work, turn on **test upsets**. Before each cycle, the GUI injects random upset events into the checked frames:
-   - **SBU**: one bit.
-   - **MBU**: adjacent bits in one frame. Set their number.
-   - **MCU**: the same bit in consecutive frames. Set their number.
+4. To see the scrubber at work, turn on **test upsets**. Before each cycle, the GUI injects random upsets into the checked frames. Select the type:
+   - **SBU** (single bit upset): one bit in one frame.
+   - **MBU** (multiple bit upset): adjacent bits in one frame. Set their number.
+   - **MCU** (multiple cell upset): the same bit in consecutive frames. Set their number.
 
-   Set **events per cycle** and, if you want the same upsets again, a **seed**.
+   Set **upsets per cycle** and, if you want the same upsets again, a **seed**.
 5. Press **start**.
 
 The scrubber does not check the BRAM content frames, because the design changes the BRAM contents while it runs. It also does not compare the LUTRAM and shift register bits of the `.ll` file, for the same reason. An upset that is already in the device when the run starts is part of the golden frames, so the scrubber does not correct it. While the scrubber runs, it holds the board.
 
-On the right, the page shows the number of cycles, the corrected upsets, the frames written, the time of the last cycle and the mean time of a cycle. The chart shows the time of each cycle, with a red dot on each cycle that corrected upsets. The **upsets** table lists each corrected bit with its golden and its read-back word, and whether the GUI injected it. **download CSV** saves the table.
-
-After each cycle, the GUI groups the corrected bits into events and classifies them with the model of Agiakatsikas et al. [1]:
-
-- **SBU**: one bit.
-- **MBU**: two or more bits in one frame. The ECC of a frame cannot correct an MBU, because it corrects only one bit per frame.
-- **MCU**: bits in two or more neighbouring frames.
-
-Two bits are in the same event if they are at most **max frame gap** frames and **max bit gap** bit positions apart. The default is 1 for both, which means direct neighbours only. The **events** table shows each event with its type and shape (frames x bits), whether frame ECC could correct it, and, for an injected event, whether the GUI classified it as the type that it injected.
+On the right, the page shows the number of cycles, the corrected upsets, the frames written, the time of the last cycle and the mean time of a cycle. The chart shows the time of each cycle, with a red dot on each cycle that corrected upsets. The **upsets** table lists each corrected bit with its golden and its read-back word, whether the GUI injected it, and whether the `.ebd` file marks it essential. **download CSV** saves the table. With test upsets on, **test upsets corrected** counts the test upsets whose bits were all corrected, for example `10 / 10`.
 
 ## Monitor the FPGA sensors
 
-![The XADC/SysMon page with two alarms](images/gui/xadc.png)
+![The XADC/SysMon page with two alarms](figures/gui/xadc.png)
 
 The **XADC/SysMon** page reads the temperature and the supply voltages of the FPGA from its XADC (7 series) or System Monitor (UltraScale and UltraScale+).
 
@@ -219,7 +193,7 @@ To add an alarm, type a name and press **add alarm**. Then add constraints, for 
 
 ## Terminals
 
-![The terminals page with the BSCAN terminal and the serial console](images/gui/terminals.png)
+![The terminals page with the BSCAN terminal and the serial console](figures/gui/terminals.png)
 
 The **Terminals** page has two tools to see what your design does: the BSCAN terminal and the serial console.
 
@@ -251,14 +225,10 @@ On Linux, your user needs access to the serial port. On most distributions the p
 | Problem | Cause and fix |
 | --- | --- |
 | The header shows "SK-RAFT not connected" | The server does not run, or another client uses it. Start the server in GUI mode, and close your notebooks and scripts. |
-| No board in **device** | The board is off, or the Vivado Hardware Manager holds the JTAG cable. Fix the cause and press the refresh button. |
+| No board in **device** | The board is off, the Vivado Hardware Manager holds the JTAG cable, or (Linux) you did not log out and log in after the installation. Fix the cause and press the refresh button. |
 | A page shows "Program the device first" | Program the board from the **Configuration** page. The page opens by itself when the FPGA is configured. |
 | **FF**, **BRAM** and **LUTRAM** cannot be selected | Upload the `.ll` file and set the clock register of the design. |
 | **start**, **program** or the monitor wait | Another job holds the board: a campaign, a scrub or the XADC/SysMon monitor. Stop it or wait until it ends. The header shows the job. |
 | The serial console cannot open the port | On Linux, add your user to the group of the port (see [Serial console](#serial-console)). On all systems, close other programs that use the port. |
 
 For other messages, see [Troubleshooting](troubleshooting.md).
-
-## Reference
-
-[1] D. Agiakatsikas et al., "Single Event Effects Assessment of UltraScale+ MPSoC Systems Under Atmospheric Radiation," *IEEE Transactions on Reliability*, vol. 73, no. 1, pp. 771-783, March 2024, doi: [10.1109/TR.2023.3312548](https://doi.org/10.1109/TR.2023.3312548).
