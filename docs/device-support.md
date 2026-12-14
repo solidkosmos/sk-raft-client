@@ -22,14 +22,13 @@ On CM-based devices, JTAG commands go directly to the configuration module, whic
 | BSCAN USER1 to USER4 | Yes | Yes | Yes |
 | Readback, readback capture, frame write | Yes | Yes | Yes |
 | Sensors and alarms | XADC | System Monitor | System Monitor |
-| Frame address format | 7 series (with top/bottom) | UltraScale | UltraScale |
+| Frame address format | 7 series (with top/bottom) | UltraScale | UltraScale+ (UltraScale fields, other bit positions) |
 
 ### Limitations on all families
 
 - **SoCs.** On Zynq-7000 and Zynq UltraScale+, SK-RAFT injects only into the PL. The processing system (PS) and its operating system keep running.
 - **I/O blocks and hard blocks.** By default, SK-RAFT does not inject into the I/O blocks (IOB) or the hard blocks (for example PCIe). It finds and leaves out their frames automatically, except on the devices marked \* in the tables below. To inject into them too, start the server with `-inject-all-frames` ([Server](server.md#command-line-options)). An upset in an I/O block can change the behaviour of a pin, for example its direction or drive, so use this option only when you know what the pins of the board are connected to.
 - **Multi-die (SSI) devices.** SK-RAFT injects only into SLR0, not into the other SLRs.
-- **Flip-flop injection speed.** On UltraScale and UltraScale+, a flip-flop injection takes about 2.5 times longer than on 7 series ([Server](server.md#performance)).
 
 ## 7 series
 
@@ -60,7 +59,9 @@ Sensors: the System Monitor.
 
 ## UltraScale+
 
-Frame addresses as UltraScale (`FpgaFarUltraScale`). Reference: AMD UG570.
+Frame addresses have the same fields as UltraScale (`FpgaFarUltraScale`), but at other bit positions in the FAR. `dev.decode_far()` uses the layout of the attached device, so do not decode a FAR by hand with the UltraScale bit positions. Reference: AMD UG570.
+
+All the devices below have a configuration module (CM), as the 7 series and UltraScale devices do. None of them is configured through the PLM (that is Versal, see below).
 
 | Family | Devices |
 | --- | --- |

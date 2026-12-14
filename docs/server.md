@@ -134,7 +134,7 @@ A script that is still connected gets an error at its next call, for example `UN
 
 ## Performance
 
-Measured with SK-RAFT 1.0.3 in November 2026, with the design `targeted_top` of the getting-started examples (16 LUTs, 55 flip-flops), and with the server and the Python client on one computer: AMD Ryzen 7 5825U, 16 GB RAM, Windows 11, JTAG clock 15 MHz. The values are medians. Your times depend on your computer, board and SK-RAFT version: measure them with [`get_started/speed_test`](../get_started/speed_test/README.md).
+Measured in November 2026, with the design `targeted_top` of the getting-started examples (16 LUTs, 55 flip-flops), and with the server and the Python client on one computer: AMD Ryzen 7 5825U, 16 GB RAM, Windows 11, JTAG clock 15 MHz. The values are medians. Your times depend on your computer, board and SK-RAFT version: measure them with [`get_started/speed_test`](../get_started/speed_test/README.md).
 
 | | Basys 3 | PYNQ-Z2 | ZUBoard 1CG | TE0841 |
 | --- | --- | --- | --- | --- |

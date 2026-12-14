@@ -230,8 +230,8 @@ def main() -> None:
                 print(f"Frame check: {changed} of {len(golden)} test frames "
                       f"changed.")
 
-                # Random upsets, as perf_test measures them. They are not
-                # corrected: the FPGA is programmed again after each test.
+                # Random upsets. They are not corrected: the FPGA is
+                # programmed again after each test.
                 req_random_ess = pb.FpgaInjectionOptions(essentials=True)
                 req_random_ff = pb.FpgaInjectionOptions(
                     include_flip_flops=True)

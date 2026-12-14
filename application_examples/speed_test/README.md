@@ -14,7 +14,7 @@ A call from the client to the hardware has three parts:
 | The gRPC round trip: the client library, the connection, the dispatch on the server | `rpc_version` (an RPC without hardware access) |
 | The server code and the JTAG access | `_raw` minus `rpc_version` |
 
-If a bit flip takes 9 ms in Python and `rpc_version` takes about 0.3 ms, then about 8.7 ms is in the server and the hardware, and a faster client cannot remove it. The results below show that this is the case.
+For example, if a bit flip takes 1.7 ms in Python and `rpc_version` takes about 0.3 ms, then about 1.4 ms is in the server and the hardware, and a faster client cannot remove it.
 
 ## Tests
 
@@ -27,7 +27,7 @@ If a bit flip takes 9 ms in Python and `rpc_version` takes about 0.3 ms, then ab
 | `write_100_seq` | 100 `FpgaWriteFrame` calls, one after the other. The server has no call that writes several frames. |
 | `write_100_pipelined` | The same 100 calls, sent together without waiting for each reply. Off by default, see below. |
 | `inject_at` | `FpgaBitFlip` of one CRAM bit. The next call flips it back. |
-| `inject_random_ess` | `FpgaRandomBitFlip` into the essential bits: the call that `perf_test` measures. |
+| `inject_random_ess` | `FpgaRandomBitFlip` into the essential bits. |
 | `inject_random_ff` | `FpgaRandomBitFlip` into the flip-flops. |
 | `inject_at_ff` | `FpgaBitFlip` of one flip-flop bit (the location of a random flip-flop upset). The next call flips it back. |
 
@@ -57,42 +57,30 @@ The results go to `src/results_python.json`.
 
 ## Results on the Basys 3
 
-2026-11-05, Basys 3 (XC7A35T, serial number 210183BFD452A), SK-RAFT server 1.0.0.alpha.34 on the same Windows computer as the client, TCK 15 MHz. Median of each test, in ms:
+2026-12-14, Basys 3 (XC7A35T), SK-RAFT server 1.0.13-beta.8 and client 1.0.13-beta.9 on the same Windows computer. Median of each test, in ms:
 
 | Test | Python API | Python stub |
 | --- | --- | --- |
-| `rpc_version` | - | 0.263 |
-| `read_register` | 0.545 | 0.559 |
-| `read_1` | 1.193 | 1.142 |
-| `read_100` | 86.3 | 80.9 |
-| `write_1` | 0.810 | 0.810 |
-| `write_100_seq` | 83.9 | 83.3 |
-| `inject_at` | 1.616 | 1.620 |
-| `inject_random_ess` | 7.176 | 7.160 |
-| `inject_random_ff` | 8.043 | 7.863 |
-| `inject_at_ff` | 3.505 | 3.510 |
+| `rpc_version` | - | 0.324 |
+| `read_register` | 0.590 | 0.560 |
+| `read_1` | 1.190 | 1.156 |
+| `read_100` | 28.3 | 26.2 |
+| `write_1` | 0.848 | 0.884 |
+| `write_100_seq` | 85.3 | 84.8 |
+| `inject_at` | 1.714 | 1.649 |
+| `inject_random_ess` | 1.632 | 1.617 |
+| `inject_random_ff` | 3.419 | 3.456 |
+| `inject_at_ff` | 3.460 | 3.497 |
 
 The frame checks found 0 changed frames.
 
-### Where the time of a random injection goes
+### What the results show
 
-The client is not the cause. The gRPC round trip (`rpc_version`) is 0.2 to 0.3 ms, and the Python API layer adds nothing measurable to an injection.
-
-| Part of `inject_random_ess` (7.2 ms) | Time | From |
-| --- | --- | --- |
-| gRPC round trip and client | 0.3 ms | `rpc_version` |
-| The bit flip: read the frame, flip the bit, write the frame (JTAG) | 1.3 ms | `inject_at` - `rpc_version` |
-| The choice of the random bit, on the server | 5.6 ms | `inject_random_ess` - `inject_at` |
-
-For the flip-flops, the choice takes 4.4 ms (`inject_random_ff` - `inject_at_ff`). The flip-flop bit flip itself takes 1.9 ms more than a CRAM bit flip, because it captures the flip-flops (a dummy frame read with GCAPTURE) and restores them after the write.
-
-The 1.5 ms that the server measures for a bit flip is `inject_at`: the bit flip without the choice of the bit. The choice is the difference. In the server source, `FpgaRandomBitFlip` builds the list of all candidate bits again at each call (`injectionSites` in `cmd/sk_raft/grpcServer/fpga/server_injection.go`): it goes through every word of every CRAM frame of the device (5568 frames of 101 words for the XC7A35T) and makes a list of the candidate words, then picks one bit. The time depends on the size of the device, not on the design. The server could keep the list between the calls (it changes only with the programming, the pblock exclusions and the options), and then a random injection would take about as long as `inject_at`.
-
-### Frame reads and writes
-
-- `read_100` takes 0.81 ms per frame, but a full readback (`dev.readback`, 5568 frames in 1.66 s, refer to `unit_test_gateware/python_performance_tests`) takes 0.30 ms per frame. `FpgaReadBackRange` reads each frame of the range with a separate frame read (`readbackRange` in `server_readback.go`), while the full readback reads all the frames in one sequence. A read of one frame at 15 MHz needs about 0.22 ms of TCK (3232 bits), so most of the 0.8 ms is the setup of each frame read and its USB round trip.
-- `write_100_seq` takes 0.83 ms per frame, the same as `write_1`. Each write is a separate call with its own round trip; the server has no call that writes several frames.
-- `FpgaReadBack` with capture reads all the frames two times and returns the second readback (`FpgaReadBack` in `server_readback.go`). This is why a readback with capture takes two times as long as a readback (3.17 s and 1.66 s in `perf_test`).
+- **The client adds little.** The gRPC round trip (`rpc_version`) is about 0.3 ms. The Python API layer (API minus stub) adds about 2 ms to a read of 100 frames, because it makes an `FpgaWord` object for each word, and almost nothing to the other calls.
+- **A random injection takes as long as an injection at a given bit.** `inject_random_ess` and `inject_at` both take about 1.7 ms, and `inject_random_ff` and `inject_at_ff` both take about 3.5 ms. Only the first random injection after the programming takes longer, because the server builds the list of the candidate bits. `src/one_injection.py` shows this: it times the first and the second random injection into the essential bits and into the flip-flops.
+- **A flip-flop injection takes about 1.8 ms more than a CRAM injection**, because SK-RAFT captures the flip-flops before the frame write and restores them after it.
+- **Frame reads:** `read_100` takes 0.26 to 0.28 ms per frame, a quarter of `read_1`, so most of the time of `read_1` is the setup of the call. A full readback takes about 0.3 ms per frame (`readback_full` in the multi-board results below).
+- **Frame writes:** `write_100_seq` takes 0.85 ms per frame, the same as `write_1`. Each write is a separate call with its own round trip: the server has no call that writes several frames.
 
 ## Pipelining
 
@@ -184,7 +172,7 @@ To only program a board, without the test: `python program_zuboard.py` or `pytho
 
 ### Results
 
-Server 1.0.3 (full licence), Python client 3.14.0 with the `skraft` API of this repository, on Windows 11, one board on JTAG at a time, 10 attach + release repeats, 2026-11-18. Median of each test, in ms.
+Server with a full licence, Python client 3.14.0 with the `skraft` API of this repository, on Windows 11, one board on JTAG at a time, 10 attach + release repeats, 2026-11-18. Median of each test, in ms.
 
 | | Basys 3 (XC7A35T) | PYNQ-Z2 (XC7Z020) | ZUBoard 1CG (XCZU1CG) | TE0841-02 (XCKU040) |
 | --- | --- | --- | --- | --- |

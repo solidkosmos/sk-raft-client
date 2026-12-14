@@ -22,7 +22,7 @@ SK-RAFT accesses the FPGA through a USB JTAG interface with an FTDI chip, using 
 The installer sets up the access to the cable:
 
 - **Windows.** The server comes with the FTDI D2XX library (`ftd2xx.dll`). To check that Windows sees the board, connect it and open the **Device Manager**: the board appears as **USB Serial Converter** under **Universal Serial Bus controllers**.
-- **Linux.** The installer writes the udev rules `/etc/udev/rules.d/60-sk-raft-ftdi.rules` and creates the group `solidkosmos`, whose members can open the FTDI cables. It adds the user who ran the installer; log out and log in again after the installation. To add another user, type `sudo usermod -aG solidkosmos <user>`.
+- **Linux.** The installer writes the udev rules `/etc/udev/rules.d/60-sk-raft-ftdi.rules` and creates the group `solidkosmos`, whose members can open the FTDI cables. It adds the user who ran the installer, who can use the server right after the installation, without a new login. To add another user, type `sudo usermod -aG solidkosmos <user>`.
 
 Only one program can use a JTAG cable at a time. Close the Vivado Hardware Manager and `hw_server` before you attach a board. The JTAG clock and the other link settings are in [Connection](connection.md#jtag).
 
