@@ -7,7 +7,6 @@ Python client 3.14.0 on Windows 11. Median of each test. The design of each boar
 | | ZUBoard 1CG |
 | --- | --- |
 | Measured | 2026-12-03 14:46 UTC |
-| Server | 1.0.12-1-gaac28e1 |
 | Part | XCZU1CG |
 | Serial | `1234-oj1A` |
 | Design | targeted_top |
@@ -26,7 +25,7 @@ Python client 3.14.0 on Windows 11. Median of each test. The design of each boar
 | Pblock check (wrong injections) | 0 of 108 outside the pblock, 0 of 108 inside the excluded pblocks |
 | Pblock; excluded pblocks | pblock_fast_heartbeat; excluded: pblock_fast_heartbeat, pblock_slow_heartbeat |
 
-CRAM bits and essential bits are the counts of the server (all_bit_counts). Servers after 1.0.3 do not count the frames that the device database cannot map to a site (for example the IOB columns). These frames stay in the FAR list. Thus the counts of different server versions are not the same: on the ZUBoard 1CG, 1.0.3 counted 7,997 frames (23,799,072 CRAM bits, 67,609 essential), 1.0.12 counts 7,782 frames.
+CRAM bits and essential bits are the counts of the server (all_bit_counts). They leave out the frames that the device database cannot map to a site (for example the IOB columns). These frames stay in the FAR list.
 
 ## Time (ms, median)
 

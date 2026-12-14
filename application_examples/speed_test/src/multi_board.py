@@ -127,8 +127,8 @@ REGISTER_ADDR = 0x0C  # IDCODE
 PBLOCK = "pblock_soft_sec_bram"
 EXCLUDED_PBLOCKS = ["pblock_soft_sec_bram"]
 # --design: the designs, with their pblocks and results files. targeted_top
-# (hw/build_targeted_top.tcl, no BRAM) is the design of the speed test of
-# the manual (SK-RAFT 1.0.3).
+# (hw/build_targeted_top.tcl, no BRAM) is the design of the getting-started
+# examples.
 DESIGN_SETUPS = {
     "brams_top": {"pblock": "pblock_soft_sec_bram",
                   "excluded": ["pblock_soft_sec_bram"],
@@ -805,12 +805,9 @@ def write_report(report: dict) -> str:
     row("Pblock; excluded pblocks", pblocks)
 
     lines += ["", "CRAM bits and essential bits are the counts of the server "
-              "(all_bit_counts). Servers after 1.0.3 do not count the frames "
-              "that the device database cannot map to a site (for example "
-              "the IOB columns). These frames stay in the FAR list. Thus "
-              "the counts of different server versions are not the same: "
-              "on the ZUBoard 1CG, 1.0.3 counted 7,997 frames (23,799,072 "
-              "CRAM bits, 67,609 essential), 1.0.12 counts 7,782 frames."]
+              "(all_bit_counts). They leave out the frames that the device "
+              "database cannot map to a site (for example the IOB columns). "
+              "These frames stay in the FAR list."]
     lines += ["", "## Time (ms, median)", "", head, sep]
     for key, label in TIMING_ROWS:
         if any(key in res[b["name"]] for b in boards):
@@ -892,8 +889,7 @@ def main() -> None:
     parser.add_argument("--design", choices=sorted(DESIGN_SETUPS),
                         default=DESIGN,
                         help="the design (default %(default)s). "
-                        "targeted_top is the design of the speed test of "
-                        "the manual; its results go to "
+                        "The results of targeted_top go to "
                         "results_boards_targeted_top.json and .md")
     parser.add_argument("--addr", default=f"{SK_RAFT_SERVER_IP}:"
                         f"{SK_RAFT_SERVER_PORT}",

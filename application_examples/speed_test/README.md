@@ -164,7 +164,7 @@ python multi_board.py --addr 127.0.0.1:3210  # another server
 
 The script finds the serial number of each board from its part number (`get_devices`); set `serial` in `BOARDS` to choose a board when two boards have the same part. A board that is not connected is skipped. The results go to `src/results_boards.json`, and the comparison tables to `src/results_boards.md` (the boards, the times, the overhead of the Python API, and the memory of each experiment).
 
-A run keeps the boards of the earlier runs in `results_boards.json` (unless `--fresh`), so the boards can be measured one at a time: connect one board, start the server, run `python multi_board.py --boards <board>`, and repeat with the next board. The table then has a column for each board. Measure one board at a time with server 1.0.0.alpha.34-11: with two boards on JTAG, the server panics in `(*Bus).DisconnectDevice` when a board is attached.
+A run keeps the boards of the earlier runs in `results_boards.json` (unless `--fresh`), so the boards can be measured one at a time: connect one board, start the server, run `python multi_board.py --boards <board>`, and repeat with the next board. The table then has a column for each board.
 
 If a step fails on a board (for example `program_fpga`), the script keeps what it measured before the failure: the tests that did not run show a dash, and the "Error" row gives the error of the server.
 
@@ -200,12 +200,10 @@ Server with a full licence, Python client 3.14.0 with the `skraft` API of this r
 | Client, `readback_full` (peak - before) | +58 MB | +104 MB | +80 MB | +425 MB |
 | Failed attaches, changed test frames, wrong pblock injections | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
 
-- **Attach** takes 120 to 210 ms on the Basys 3, the PYNQ-Z2 and the ZUBoard, and 350 to 540 ms on the TE0841. The 1st and the 2nd attach take about the same time, except on the TE0841, where the 1st takes about 160 ms more. With server 1.0.0.alpha.34 (2026-11-06), an attach took 20 to 50 s and the JTAG scan 18 to 62 s.
+- **Attach** takes 120 to 210 ms on the Basys 3, the PYNQ-Z2 and the ZUBoard, and 350 to 540 ms on the TE0841. The 1st and the 2nd attach take about the same time, except on the TE0841, where the 1st takes about 160 ms more.
 - In these runs, the 1st attach of the Basys 3, the ZUBoard and the PYNQ-Z2 was not the first since the server started: an earlier run on the same server had attached the board. Their first runs gave the same 140 to 160 ms. The TE0841 run was the first attach of the board on the server.
 - **The calls on one frame** (reads, writes, `inject_at`, injections in essential bits, also limited to a pblock) take 1 to 2 ms on the four boards. Limiting the injection to a pblock costs nothing; excluding pblocks costs 0.6 to 1.4 ms, for the two extra calls (`FpgaExcludePblocks`, `FpgaIncludePblocks`).
 - **The injections in flip-flops** take about 2.4 times longer on the UltraScale and UltraScale+ devices (8.3 to 8.8 ms) than on the 7 series boards (3.5 to 3.7 ms).
 - **`readback_full`** takes about 0.3 ms per frame (0.39 ms for the 123-word frames of the XCKU040), so its time, and the memory of the client, grow with the device.
 - **Memory**: the server is at 170 to 250 MB after the programming on the small devices, and at 1.2 GB on the XCKU040.
 - **Essential bits**: the same 16 LUTs and 55 FFs give 3.6 to 3.9 times more essential bits on the UltraScale and UltraScale+ devices than on the 7 series boards.
-
-The results of server 1.0.0.alpha.34 are in `src/results_boards_2026-11-06.md`.

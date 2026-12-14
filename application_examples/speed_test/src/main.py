@@ -20,8 +20,9 @@ mean, 95th percentile and maximum, in milliseconds:
   inject_random_ff     FpgaRandomBitFlip into the flip-flops.
   inject_at_ff         FpgaBitFlip of one flip-flop bit.
 
-inject_random_* minus inject_at* is the time the server takes to choose
-the random bit. The rest is the same bit flip as inject_at*.
+inject_random_* and inject_at* do the same bit flip. A random injection
+also chooses the bit: the server builds the list of the candidate bits at
+the first random injection after the programming, and keeps it.
 
 Each test runs two times: through the skraft API (_api) and directly
 through the gRPC stub with a request built in advance (_raw). The

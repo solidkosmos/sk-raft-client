@@ -1,20 +1,17 @@
 # ZUBoard 1CG speed test: memory
 
-Measured 2026-12-03 14:12 UTC. Server 1.0.12-1-gaac28e1, Python client skraft 1.0.1 (Python 3.14.0), Windows 11. Board XCZU1CG, serial `1234-oj1A`. Design brams_top (95 LUTs, 235 FFs, 1 BRAM tile).
+Measured 2026-12-03 14:12 UTC. Python 3.14.0, Windows 11. Board XCZU1CG, serial `1234-oj1A`. Design brams_top (95 LUTs, 235 FFs, 1 BRAM tile).
 
 Server: the working set (RSS) of the SK-RAFT server process, sampled every 5 ms during each experiment: the peak, and in brackets the peak minus the value before the experiment. Client: the same for the Python process. Python allocations: the peak of the Python allocations of one call (tracemalloc), in a separate call that is not timed.
 
-## As in the manual (Section 2.1 and 2.5)
+## Main values
 
-The values that the SK-RAFT Server User Manual gives for the ZUBoard 1CG (XCZU1CG), from the
-SK-RAFT 1.0.3 run of 18/11/2026 (design targeted_top), and the values of this run.
-
-| Item | Manual (1.0.3, targeted_top) | This run (1.0.12-1-gaac28e1, brams_top) |
-| --- | --- | --- |
-| Server while it waits for a client | about 60 MB (fresh start) | 59.1 MB (fresh start, 2026-12-03 16:51, no client connected) |
-| Server, increase during the JTAG scan | about 130 MB | +78.1 MB (peak 137.9 MB), the first get_devices of the fresh server, with the cache file |
-| Server (RSS) after programming | 213.9 MB | 183.6 MB |
-| Python client, increase for a full readback (dev.readback) | 76 MB | 79.8 MB (peak 131.6 MB) |
+| Item | Value |
+| --- | --- |
+| Server while it waits for a client | 59.1 MB (fresh start, 2026-12-03 16:51, no client connected) |
+| Server, increase during the JTAG scan | +78.1 MB (peak 137.9 MB), the first get_devices of the fresh server, with the cache file |
+| Server (RSS) after programming | 183.6 MB |
+| Python client, increase for a full readback (dev.readback) | 79.8 MB (peak 131.6 MB) |
 
 The idle value comes from a fresh start of the server (2026-12-03 16:51). The cache of the
 server is in %LOCALAPPDATA%\SolidKosmos\sk-raft\cache, and it still had the XCZU1CG file
