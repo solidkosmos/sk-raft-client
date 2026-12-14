@@ -2,7 +2,7 @@
 
 The changes of each release of the SK-RAFT client. The SK-RAFT server and the client have the same version. Refer to [Versions and compatibility](docs/support.md#versions-and-compatibility).
 
-## 1.0.13-beta.9 (2026-12-09)
+## 1.0.13-beta.9 (2026-12-14)
 
 ### API
 
