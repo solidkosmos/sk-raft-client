@@ -26,6 +26,8 @@ Essential bits are CRAM bits that, when corrupted, can cause an application-obse
 
 You can inject faults only to the resources of a specific Pblock defined in your XDC constraints file. Combine `pblock=<pblock_name>` with `TargetMemory.FF`, `TargetMemory.LUTRAM`, `TargetMemory.BRAM`, `TargetMemory.CRAM` and `TargetMemory.ESSENTIAL_CRAM` to inject faults into the specific Pblock. To leave configuration frames out of the injections, give their frame addresses (FARs) to `dev.exclude_frames()`. The exclusion applies to the injections where the server chooses the bits: `dev.inject_random()` and `dev.inject_exhaustive()`. It does not apply to `dev.inject_at()`, which injects at the location that you give, also in an excluded frame. It also does not apply to `dev.run_campaign()`.
 
+By default, SK-RAFT does not inject into the frames of the I/O blocks (IOB) and of the hard blocks (for example PCIe). To inject into them too, start the server with `-inject-all-frames` ([Server](server.md#command-line-options)). An upset in an I/O block can change the behaviour of a pin, so use this option only when you know what the pins of the board are connected to ([Device support](device-support.md#limitations-on-all-families)).
+
 ### Location of a bit: FAR, word index and bit index
 
 SK-RAFT always uses three coordinates for the location of a bit, in reports and in arguments:
@@ -37,4 +39,4 @@ SK-RAFT always uses three coordinates for the location of a bit, in reports and 
 `dev.decode_far()` splits a FAR into its fields. The fields depend on the device family:
 
 - 7 series: block type, top or bottom half, row, column and minor frame (`FpgaFar7series`). Refer to UG470, *7 Series FPGAs Configuration User Guide*.
-- UltraScale and UltraScale+: block type, row, column and minor frame, without the top or bottom half (`FpgaFarUltraScale`). Refer to UG570, *UltraScale Architecture Configuration User Guide*.
+- UltraScale and UltraScale+: block type, row, column and minor frame, without the top or bottom half (`FpgaFarUltraScale`). Refer to UG570, *UltraScale Architecture Configuration User Guide*. UltraScale+ has the same fields as UltraScale, but at other bit positions in the FAR. `dev.decode_far()` uses the layout of the attached device, so use it instead of decoding a FAR by hand.

@@ -25,7 +25,7 @@ The installer:
 2. If you use a USB dongle, plug it in.
 3. Close the Vivado Hardware Manager. Only one program can use a JTAG cable at a time.
 
-On Linux, log out and log in again after the installation. The installer adds you to the group `solidkosmos`, which can open the JTAG cable, and the membership takes effect at the next login ([Requirements](requirements.md#jtag-cable)).
+On Linux, the server can use the JTAG cable right after the installation. You do not need to log out and log in again ([Requirements](requirements.md#jtag-cable)).
 
 ## Run the notebooks (recommended)
 
@@ -69,7 +69,6 @@ Then continue with the notebooks `01` to `09`. `02_cram_injection` injects the f
 Look up the message in [Troubleshooting](troubleshooting.md). The most common causes are:
 
 - the Vivado Hardware Manager still holds the JTAG cable,
-- on Linux, you did not log out and log in again after the installation,
 - another notebook or script is still connected to the server (the server serves one client at a time).
 
 ## Next steps

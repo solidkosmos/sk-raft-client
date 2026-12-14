@@ -1,0 +1,12 @@
+{
+  "board": "basys3",
+  "part": "xc7a35tcpg236-1",
+  "top": "targeted_top",
+  "clock": "100 MHz oscillator (W5)",
+  "vivado": "2025.2",
+  "luts": 16,
+  "flip_flops": 55,
+  "wns_ns": 3.707,
+  "bit_bytes": 2298139,
+  "build_s": 136.633
+}

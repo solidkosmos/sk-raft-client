@@ -66,6 +66,22 @@ Do these steps on the **Configuration** page:
 
 The other pages need a design that the GUI programmed. Until then, they show "Program the device first". If you program the board with another tool, the GUI does not know which design is on it.
 
+### Try the GUI with a prebuilt design
+
+For the Basys 3 and the ZedBoard, the getting-started examples include prebuilt designs ([Prebuilt design files](../get_started/README.md#prebuilt-design-files)). After you extract them, each design is in `get_started/hw/design_examples/<board>/<top>/`, with all the files that the GUI takes: `<top>.bit`, `<top>.ebd`, `<top>.ll`, `board.xdc` and `<top>_placement.json`. Upload all five.
+
+For **FF**, **BRAM** and **LUTRAM**, the GUI also needs the clock register of the design ([The clock register for application RAM](#the-clock-register-for-application-ram)):
+
+| Design | Clock register |
+| --- | --- |
+| `ff_lut_top` | **register** USER1, **enable level** 1, **width** 1, **enable mask** `0x1` |
+| `brams_top` | **register** USER1, **enable level** 1, **width** 1, **enable mask** `0x1` |
+| `bram_readback_writeback_top` | **register** USER1, **enable level** 1, **width** 1, **enable mask** `0x1` |
+| `targeted_top` | None. Use the CRAM targets only. |
+| `bscan_adder_top` | None. Use the CRAM targets only. |
+
+In the three designs with a clock register, the clock is stopped after the programming. **apply** starts it.
+
 ## Run a fault injection campaign
 
 ![The fault injection page after a random campaign of 300 faults](images/gui/fault-injection.png)
@@ -235,7 +251,7 @@ On Linux, your user needs access to the serial port. On most distributions the p
 | Problem | Cause and fix |
 | --- | --- |
 | The header shows "SK-RAFT not connected" | The server does not run, or another client uses it. Start the server in GUI mode, and close your notebooks and scripts. |
-| No board in **device** | The board is off, the Vivado Hardware Manager holds the JTAG cable, or (Linux) you did not log out and log in after the installation. Fix the cause and press the refresh button. |
+| No board in **device** | The board is off, or the Vivado Hardware Manager holds the JTAG cable. Fix the cause and press the refresh button. |
 | A page shows "Program the device first" | Program the board from the **Configuration** page. The page opens by itself when the FPGA is configured. |
 | **FF**, **BRAM** and **LUTRAM** cannot be selected | Upload the `.ll` file and set the clock register of the design. |
 | **start**, **program** or the monitor wait | Another job holds the board: a campaign, a scrub or the XADC/SysMon monitor. Stop it or wait until it ends. The header shows the job. |

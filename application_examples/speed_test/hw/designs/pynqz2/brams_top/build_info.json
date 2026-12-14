@@ -1,0 +1,14 @@
+{
+  "board": "pynqz2",
+  "part": "xc7z020clg400-1",
+  "design": "brams_top",
+  "top": "brams_top",
+  "clock": "125 MHz PL clock (H16)",
+  "vivado": "2025.2",
+  "luts": 102,
+  "flip_flops": 235,
+  "brams": 1,
+  "wns_ns": 0.477,
+  "bit_bytes": 4243448,
+  "build_s": 151.903
+}

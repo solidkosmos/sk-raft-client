@@ -106,7 +106,7 @@ BOARDS = {
         top="sem_design_test_7series",
         xdc="basys3.xdc",
         part_number="XC7A35T",
-        uart_port="/dev/ttyUSB1",
+        uart_port="COM4",
         # USER2 bit 0 = icap_grant
         grant_bits=1,
         # PG036

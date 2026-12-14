@@ -23,7 +23,7 @@ There are two installers for each operating system:
 - The server, its libraries, the Dinkey licence manager and `SK-RAFT_Manual.pdf`, in a folder for the version.
 - The device databases, shared by all installed versions (full installer only).
 - The GUI of SK-RAFT, which opens in your web browser.
-- A copy of this repository (the SK-RAFT Client) in your Documents folder, or in a folder that you choose. It contains `.venv` with Python 3.13, the `skraft` client, JupyterLab and matplotlib, and the Python API reference, `sk-raft-api-reference.html` (the same as <https://solidkosmos.github.io/>). No internet is needed for this.
+- A copy of this repository (the SK-RAFT Client) in your Documents folder, or in a folder that you choose. It contains `.venv` with Python 3.13, the `skraft` client, JupyterLab and matplotlib, and the Python API reference, `api/python/python_api_reference.html` (the same as <https://solidkosmos.github.io/>). No internet is needed for this.
 - Shortcuts in the Start menu (Linux: the applications menu): **sk-raft server**, **sk-raft jupyter** and **sk-raft gui**. They start the newest installed version.
 - On Linux, the group `solidkosmos` and the udev rules that let its members open the FTDI JTAG cables.
 - The licence agreement and a record of your acceptance.
@@ -44,7 +44,7 @@ Each version installs into its own folder, next to the other versions.
 1. Extract the zip file (right-click, **Extract All**).
 2. Run `SK-RAFT-<version>-Setup.exe` and allow it to make changes.
 3. On **Welcome**, click **Next**. Accept the licence agreement.
-4. **Select Destination Location** shows the folder of this version, `C:\Program Files\SolidKosmos\sk-raft\bin\v<version>`. Keep it, or click **Browse...** to use another SK-RAFT folder. If SK-RAFT 1.0.3 or older is on the computer, the page also has the tick **Uninstall the older SK-RAFT <versions>**, selected by default. If the folder cannot be used, for example for lack of space, the page shows a red message.
+4. **Select Destination Location** shows the folder of this version, `C:\Program Files\SolidKosmos\sk-raft\bin\v<version>`. Keep it, or click **Browse...** to use another SK-RAFT folder. If an older SK-RAFT with the old folder layout is on the computer, the page also has the tick **Uninstall the older SK-RAFT <versions>**, selected by default. If the folder cannot be used, for example for lack of space, the page shows a red message.
 5. Keep the Start menu folder, `SolidKosmos\SK-RAFT <version>`. Select **Create a desktop shortcut** if you want one.
 6. Choose the folder for the copy of the client (default: your Documents folder). The installer does not overwrite your own files in it.
 7. Check the summary and click **Install**. This takes about 1 minute.
@@ -72,7 +72,7 @@ The installer asks four questions:
 3. **Folder for the copy of the client.** Press `Enter` for `~/SolidKosmos/sk-raft/v<version>/sk-raft-client`, or type another full path.
 4. **Confirmation.** The installer shows a summary. Press `Enter` to install.
 
-The installer also gives SK-RAFT access to the FTDI JTAG cables: it creates the group `solidkosmos`, adds you to it, and writes the udev rules `/etc/udev/rules.d/60-sk-raft-ftdi.rules`. **Log out and log in again** before you start the server, so that your membership of the group takes effect. To let another user use SK-RAFT, type `sudo usermod -aG solidkosmos <user>`.
+The installer also gives SK-RAFT access to the FTDI JTAG cables: it creates the group `solidkosmos`, adds you to it, and writes the udev rules `/etc/udev/rules.d/60-sk-raft-ftdi.rules`. You can start the server right after the installation: you do not need to log out and log in again. To let another user use SK-RAFT, type `sudo usermod -aG solidkosmos <user>`.
 
 ```
 Step 4 of 4: Install

@@ -1033,7 +1033,7 @@ Uses the FpgaFarList RPC.
 #### extract\_fars\_from\_partial\_bitstream
 
 ```python
-def extract_fars_from_partial_bitstream(bitstream: str) -> list[int]
+def extract_fars_from_partial_bitstream(partial_bitstream: str) -> list[int]
 ```
 
 Extract every frame address from a partial bitstream.
@@ -1045,7 +1045,7 @@ FpgaExtractFarsFromPartialBitstream RPC.
 
 **Arguments**:
 
-- `bitstream` _str_ - The local path of the partial bitstream file.
+- `partial_bitstream` _str_ - The local path of the partial bitstream file.
   
 
 **Returns**:

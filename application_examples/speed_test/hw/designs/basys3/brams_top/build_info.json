@@ -1,0 +1,14 @@
+{
+  "board": "basys3",
+  "part": "xc7a35tcpg236-1",
+  "design": "brams_top",
+  "top": "brams_top",
+  "clock": "100 MHz oscillator (W5)",
+  "vivado": "2025.2",
+  "luts": 102,
+  "flip_flops": 235,
+  "brams": 1,
+  "wns_ns": 1.506,
+  "bit_bytes": 2298136,
+  "build_s": 131.095
+}
