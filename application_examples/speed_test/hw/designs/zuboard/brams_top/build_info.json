@@ -1,0 +1,14 @@
+{
+  "board": "zuboard",
+  "part": "xczu1cg-sbva484-1-e",
+  "design": "brams_top",
+  "top": "brams_top_zuboard",
+  "clock": "STARTUPE3 CFGMCLK (~50 MHz) -> MMCM -> 100 MHz",
+  "vivado": "2025.2",
+  "luts": 95,
+  "flip_flops": 235,
+  "brams": 1,
+  "wns_ns": 2.925,
+  "bit_bytes": 3128144,
+  "build_s": 226.347
+}

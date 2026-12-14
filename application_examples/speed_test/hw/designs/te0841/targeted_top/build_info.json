@@ -1,0 +1,12 @@
+{
+  "board": "te0841",
+  "part": "xcku040-sfva784-1-i",
+  "top": "targeted_top_te0841",
+  "clock": "200 MHz LVDS oscillator U11 (R25/R26)",
+  "vivado": "2022.2",
+  "luts": 16,
+  "flip_flops": 55,
+  "wns_ns": 1.695,
+  "bit_bytes": 16652730,
+  "build_s": 203.583
+}

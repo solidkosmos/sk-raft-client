@@ -1,0 +1,10 @@
+# The results of the scripts
+src/results_*.json
+# Vivado builds of hw/build_targeted_top.tcl (the designs/ files are kept)
+hw/build/
+hw/build_*.log
+hw/.Xil/
+src/results_boards.md
+hw/clockInfo.txt
+hw/dfx_runtime.txt
+hw/retry_open_fs.log
