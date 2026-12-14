@@ -39,7 +39,7 @@ The header is the same on all pages. On the left are the links to the five pages
 
 ## Connect the board and program a design
 
-![The configuration page with one design, programmed on a Basys 3](figures/gui/configuration.png)
+![The configuration page with one design, programmed on a Basys 3](images/gui/configuration.png)
 
 Do these steps on the **Configuration** page:
 
@@ -66,7 +66,7 @@ The other pages need a design that the GUI programmed. Until then, they show "Pr
 
 ## Run a fault injection campaign
 
-![The fault injection page after a random campaign of 300 faults](figures/gui/fault-injection.png)
+![The fault injection page after a random campaign of 300 faults](images/gui/fault-injection.png)
 
 The **Fault injection** page has the settings on the left, the injected faults under them, and the floorplan of the FPGA on the right. When the page opens, it loads the floorplan of your device and your design. A window with "Loading the floorplan" stays on the page until it is done. This takes a few seconds, and longer on large devices.
 
@@ -158,7 +158,7 @@ With the placement export, **faults per module** under the floorplan shows a bar
 
 ## Scrub the configuration memory
 
-![The scrubbing page after 10 cycles with one injected multiple bit upset per cycle](figures/gui/scrubbing.png)
+![The scrubbing page after 10 cycles with one injected multiple bit upset per cycle](images/gui/scrubbing.png)
 
 The **Scrubbing** page runs a readback scrubber from the GUI. Before the first cycle, it reads the whole configuration memory back. These are the golden frames. In each cycle, it reads the frames again, compares them with the golden frames, and writes back each frame that is different. It uses only the readback and the frame write of SK-RAFT, like the readback scrubbing example in [`application_examples/readback_scrubbing`](../application_examples/readback_scrubbing/README.md).
 
@@ -179,7 +179,7 @@ On the right, the page shows the number of cycles, the corrected upsets, the fra
 
 ## Monitor the FPGA sensors
 
-![The XADC/SysMon page with two alarms](figures/gui/xadc.png)
+![The XADC/SysMon page with two alarms](images/gui/xadc.png)
 
 The **XADC/SysMon** page reads the temperature and the supply voltages of the FPGA from its XADC (7 series) or System Monitor (UltraScale and UltraScale+).
 
@@ -193,7 +193,7 @@ To add an alarm, type a name and press **add alarm**. Then add constraints, for 
 
 ## Terminals
 
-![The terminals page with the BSCAN terminal and the serial console](figures/gui/terminals.png)
+![The terminals page with the BSCAN terminal and the serial console](images/gui/terminals.png)
 
 The **Terminals** page has two tools to see what your design does: the BSCAN terminal and the serial console.
 
