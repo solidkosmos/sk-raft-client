@@ -74,14 +74,6 @@ The results go to `src/results_python.json`.
 
 The frame checks found 0 changed frames.
 
-### What the results show
-
-- **The client adds little.** The gRPC round trip (`rpc_version`) is about 0.3 ms. The Python API layer (API minus stub) adds about 2 ms to a read of 100 frames, because it makes an `FpgaWord` object for each word, and almost nothing to the other calls.
-- **A random injection takes as long as an injection at a given bit.** `inject_random_ess` and `inject_at` both take about 1.7 ms, and `inject_random_ff` and `inject_at_ff` both take about 3.5 ms. Only the first random injection after the programming takes longer, because the server builds the list of the candidate bits. `src/one_injection.py` shows this: it times the first and the second random injection into the essential bits and into the flip-flops.
-- **A flip-flop injection takes about 1.8 ms more than a CRAM injection**, because SK-RAFT captures the flip-flops before the frame write and restores them after it.
-- **Frame reads:** `read_100` takes 0.26 to 0.28 ms per frame, a quarter of `read_1`, so most of the time of `read_1` is the setup of the call. A full readback takes about 0.3 ms per frame (`readback_full` in the multi-board results below).
-- **Frame writes:** `write_100_seq` takes 0.85 ms per frame, the same as `write_1`. Each write is a separate call with its own round trip: the server has no call that writes several frames.
-
 ## Pipelining
 
 The 100 writes of `write_100_seq` wait for each reply before the next call, so each one pays the full round trip. `write_100_pipelined` sends them together.
@@ -172,38 +164,7 @@ To only program a board, without the test: `python program_zuboard.py` or `pytho
 
 ### Results
 
-Server with a full licence, Python client 3.14.0 with the `skraft` API of this repository, on Windows 11, one board on JTAG at a time, 10 attach + release repeats, 2026-11-18. Median of each test, in ms.
+The results of the last runs are in the files that the scripts wrote:
 
-| | Basys 3 (XC7A35T) | PYNQ-Z2 (XC7Z020) | ZUBoard 1CG (XCZU1CG) | TE0841-02 (XCKU040) |
-| --- | --- | --- | --- | --- |
-| CRAM frames x words | 5,568 x 101 | 10,262 x 101 | 7,997 x 93 | 32,592 x 123 |
-| CRAM bits | 17,995,776 | 33,166,784 | 23,799,072 | 128,282,112 |
-| Essential bits | 18,563 | 18,893 | 67,609 | 71,970 |
-| Bitstream | 2.19 MB | 4.05 MB | 2.98 MB | 15.88 MB |
-| `get_devices` (JTAG scan) | 209 | 236 | 174 | 487 |
-| `attach`, 1st | 145 | 169 | 144 | 536 |
-| `attach`, 2nd | 133 | 214 | 124 | 378 |
-| `attach`, median of 10 | 140 | 163 | 140 | 374 |
-| `upload` (bit, ebd, ll, xdc) | 128 | 385 | 257 | 715 |
-| `program` | 1,544 | 2,792 | 2,032 | 10,530 |
-| `read_1` / `read_100` | 1.13 / 26.4 | 1.21 / 27.4 | 1.30 / 24.6 | 1.46 / 32.4 |
-| `write_1` / `write_100_seq` | 0.86 / 84.9 | 0.89 / 92.9 | 1.05 / 105.9 | 0.96 / 96.9 |
-| `inject_at` | 1.63 | 1.86 | 1.99 | 1.85 |
-| `inject_random_ess` | 1.68 | 1.97 | 1.96 | 1.82 |
-| `inject_random_pblock` | 1.65 | 1.82 | 2.08 | 1.82 |
-| `inject_random_exclude` | 2.44 | 2.58 | 3.35 | 2.94 |
-| `inject_random_ff` / `inject_at_ff` | 3.53 / 3.53 | 3.72 / 3.73 | 8.66 / 8.81 | 8.39 / 8.24 |
-| `readback_full` | 1,678 | 3,148 | 2,248 | 12,665 |
-| `readback_full`, per frame | 0.301 | 0.307 | 0.281 | 0.389 |
-| Server RSS after `program` | 172 MB | 243 MB | 214 MB | 1,191 MB |
-| Server, `get_devices` (peak - before) | +22 MB | +61 MB | +26 MB | +199 MB |
-| Client, `readback_full` (peak - before) | +58 MB | +104 MB | +80 MB | +425 MB |
-| Failed attaches, changed test frames, wrong pblock injections | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
-
-- **Attach** takes 120 to 210 ms on the Basys 3, the PYNQ-Z2 and the ZUBoard, and 350 to 540 ms on the TE0841. The 1st and the 2nd attach take about the same time, except on the TE0841, where the 1st takes about 160 ms more.
-- In these runs, the 1st attach of the Basys 3, the ZUBoard and the PYNQ-Z2 was not the first since the server started: an earlier run on the same server had attached the board. Their first runs gave the same 140 to 160 ms. The TE0841 run was the first attach of the board on the server.
-- **The calls on one frame** (reads, writes, `inject_at`, injections in essential bits, also limited to a pblock) take 1 to 2 ms on the four boards. Limiting the injection to a pblock costs nothing; excluding pblocks costs 0.6 to 1.4 ms, for the two extra calls (`FpgaExcludePblocks`, `FpgaIncludePblocks`).
-- **The injections in flip-flops** take about 2.4 times longer on the UltraScale and UltraScale+ devices (8.3 to 8.8 ms) than on the 7 series boards (3.5 to 3.7 ms).
-- **`readback_full`** takes about 0.3 ms per frame (0.39 ms for the 123-word frames of the XCKU040), so its time, and the memory of the client, grow with the device.
-- **Memory**: the server is at 170 to 250 MB after the programming on the small devices, and at 1.2 GB on the XCKU040.
-- **Essential bits**: the same 16 LUTs and 55 FFs give 3.6 to 3.9 times more essential bits on the UltraScale and UltraScale+ devices than on the 7 series boards.
+- `src/results_boards_targeted_top.md`: `multi_board.py --design targeted_top` on the ZUBoard 1CG.
+- `src/results_attach.md`: `attach_test.py` on the four boards.

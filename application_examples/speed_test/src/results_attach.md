@@ -16,5 +16,3 @@ Time in ms. connect, get_devices and the 1st and 2nd attach are single measureme
 | attach, median of the repeats | 112.1 | 153.5 | 124.9 | 457.6 |
 | Repeats (failed) | 1 (0) | 1 (0) | 10 (0) | 1 (0) |
 | Server, 1st attach (peak - before) | +20.8 MB | +0.3 MB | +44.7 MB | +342.6 MB |
-
-ZUBoard 1CG (2026-12-03): the cache of the server is in %LOCALAPPDATA%\SolidKosmos\sk-raft\cache. The XCZU1CG file was moved away before the run. The first get_devices (7,614 ms) read the frame addresses and wrote the cache file (57,234 bytes), so the 1st attach found it. Server memory of a fresh start, before the first client: 59.1 MB.
